@@ -41,15 +41,20 @@ def _startup() -> None:
 class Application(BaseModel):
     app_id: str = Field(default="app")
     occupation: str = "farmer"
+    farmer_category: str = "owner_cultivator"
     kcc_registered: int = 1
-    landholding_acres: float = 2.0
+    activity: str = "crop_production"
     crop: str = "paddy"
+    landholding_acres: float = 2.0
     state: str = "Karnataka"
     annual_income: int = 180000
     existing_emi: int = 1500
     loan_amount: int = 150000
     credit_score: int = 600
     prior_default: int = 0
+    collateral_demanded: int = 0
+    rate_charged: float = 7.0
+    repaid_on_time: int = 1
 
 
 @app.get("/api/health")

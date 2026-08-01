@@ -62,10 +62,20 @@
       <div class="presets">
         <button onclick="preset('entitled')">Entitled farmer, thin file</button>
         <button onclick="preset('default')">Prior default</button>
-        <button onclick="preset('nonfarmer')">Non-farmer</button>
+        <button onclick="preset('tenant')">Tenant farmer + collateral</button>
       </div>
-      <label>Occupation</label>
-      <select id="occupation"><option value="farmer">farmer</option><option value="non_farmer">non_farmer</option></select>
+      <div class="row2">
+        <div><label>Occupation</label><select id="occupation"><option value="farmer">farmer</option><option value="non_farmer">non_farmer</option></select></div>
+        <div><label>Farmer category</label><select id="farmer_category"><option>owner_cultivator</option><option>tenant_farmer</option><option>oral_lessee</option><option>share_cropper</option><option>shg_member</option><option>jlg_member</option></select></div>
+      </div>
+      <div class="row2">
+        <div><label>Activity</label><select id="activity"><option>crop_production</option><option>animal_husbandry</option><option>fisheries</option><option>allied</option></select></div>
+        <div><label>Collateral demanded</label><select id="collateral_demanded"><option value="0">no</option><option value="1">yes</option></select></div>
+      </div>
+      <div class="row2">
+        <div><label>Rate charged (%)</label><input id="rate_charged" type="number" step="0.5" value="7.0"></div>
+        <div><label>Repaid on time</label><select id="repaid_on_time"><option value="1">yes</option><option value="0">no</option></select></div>
+      </div>
       <div class="row2">
         <div><label>KCC registered</label><select id="kcc_registered"><option value="1">yes</option><option value="0">no</option></select></div>
         <div><label>Crop</label><select id="crop"><option>paddy</option><option>wheat</option><option>cotton</option><option>sugarcane</option><option>groundnut</option><option>pulses</option><option>maize</option><option>horticulture</option></select></div>
@@ -96,21 +106,21 @@
 
 <script>
 const $ = id => document.getElementById(id);
-const FIELDS = ["occupation","kcc_registered","crop","landholding_acres","state","annual_income","existing_emi","loan_amount","credit_score","prior_default"];
+const FIELDS = ["occupation","farmer_category","activity","kcc_registered","crop","landholding_acres","state","annual_income","existing_emi","loan_amount","credit_score","prior_default","collateral_demanded","rate_charged","repaid_on_time"];
 let lastCert = null;
 
 function preset(kind){
   const P = {
-    entitled:{occupation:"farmer",kcc_registered:"1",crop:"pulses",landholding_acres:4.58,state:"Bihar",annual_income:373243,existing_emi:9052,loan_amount:175697,credit_score:343,prior_default:"0"},
-    default:{occupation:"farmer",kcc_registered:"1",crop:"wheat",landholding_acres:3.0,state:"Punjab",annual_income:220000,existing_emi:2000,loan_amount:180000,credit_score:640,prior_default:"1"},
-    nonfarmer:{occupation:"non_farmer",kcc_registered:"0",crop:"horticulture",landholding_acres:0.5,state:"Maharashtra",annual_income:300000,existing_emi:4000,loan_amount:250000,credit_score:560,prior_default:"0"},
+    entitled:{occupation:"farmer",farmer_category:"owner_cultivator",activity:"crop_production",kcc_registered:"1",crop:"groundnut",landholding_acres:1.2,state:"Karnataka",annual_income:190000,existing_emi:800,loan_amount:140000,credit_score:410,prior_default:"0",collateral_demanded:"0",rate_charged:7.0,repaid_on_time:"1"},
+    tenant:{occupation:"farmer",farmer_category:"tenant_farmer",activity:"crop_production",kcc_registered:"1",crop:"paddy",landholding_acres:0.0,state:"Bihar",annual_income:200000,existing_emi:1000,loan_amount:120000,credit_score:700,prior_default:"0",collateral_demanded:"1",rate_charged:9.5,repaid_on_time:"1"},
+    default:{occupation:"farmer",farmer_category:"owner_cultivator",activity:"crop_production",kcc_registered:"1",crop:"wheat",landholding_acres:3.0,state:"Punjab",annual_income:220000,existing_emi:2000,loan_amount:180000,credit_score:640,prior_default:"1",collateral_demanded:"0",rate_charged:7.0,repaid_on_time:"0"},
   }[kind];
   for(const k in P) $(k).value = P[k];
 }
 
 function payload(){
   const p = {app_id:"KCC-UI-"+Date.now()};
-  for(const f of FIELDS){ const el=$(f); p[f]=el.type==="number"?parseFloat(el.value):(["kcc_registered","prior_default"].includes(f)?parseInt(el.value):el.value);}
+  for(const f of FIELDS){ const el=$(f); p[f]=el.type==="number"?parseFloat(el.value):(["kcc_registered","prior_default","collateral_demanded","repaid_on_time"].includes(f)?parseInt(el.value):el.value);}
   return p;
 }
 
@@ -133,11 +143,13 @@ function render(a, cert){
     </div>
     <div class="kv">
       <div class="k">Controlling clause</div><div class="v">${a.controlling_clause}</div>
+      <div class="k">Cited instrument</div><div class="v">${a.citation} <b>[${a.authority_weight}]</b></div>
       <div class="k">Predicate</div><div class="v">${a.predicate}</div>
       <div class="k">Observed / threshold</div><div class="v">${a.observed} / ${a.threshold} (margin ${a.margin})</div>
       <div class="k">PSL entitled</div><div class="v">${a.psl_entitled}${a.effective_rate?` · effective rate ${a.effective_rate}%`:""}</div>
       <div class="k">Redressal</div><div class="v">${a.redressal_channel}</div>
       <div class="k">Reasoning trace</div><div class="v trace">${(a.trace||[]).join(" ∧ ")||"—"}</div>
+      <div class="k">Violations</div><div class="v">${(a.violations||[]).length? a.violations.map(v=>`${v.clause} [${v.weight}]`).join("<br>") : "none"}</div>
     </div>
     <div class="cert">
       <div class="t">✦ Verifiable compliance certificate #${cert.seq}</div>

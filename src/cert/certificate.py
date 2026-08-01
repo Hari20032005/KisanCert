@@ -28,11 +28,14 @@ PUB_KEY_PATH = os.path.join(KEY_DIR, "issuer_ed25519.pub")
 MODEL_VERSION = "risk_xgb.v1"
 
 # Fields of the audit result that become the immutable certificate payload.
+# The citation fields matter most: they let a farmer or a grievance officer look
+# up the actual RBI instrument behind the decision.
 _PAYLOAD_FIELDS = [
-    "final_decision", "bank_decision", "controlling_clause", "predicate",
-    "observed", "threshold", "margin", "redressal_channel", "gated",
-    "psl_entitled", "collateral_free", "effective_rate", "unlawful_denial",
-    "model_top_driver",
+    "final_decision", "bank_decision", "controlling_clause", "citation",
+    "citation_date", "authority_weight", "predicate", "observed", "threshold",
+    "margin", "redressal_channel", "gated", "kcc_eligible", "psl_entitled",
+    "collateral_free", "subvention_eligible", "effective_rate",
+    "unlawful_denial", "violations", "model_top_driver",
 ]
 
 

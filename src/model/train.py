@@ -27,7 +27,7 @@ META_PATH = os.path.join(MODEL_DIR, "risk_meta.json")
 # Features the bank's risk model is allowed to use (NO PSL / ground-truth leakage).
 NUMERIC = ["landholding_acres", "annual_income", "existing_emi", "loan_amount",
            "credit_score", "prior_default", "kcc_registered"]
-CATEGORICAL = ["occupation", "crop", "state"]
+CATEGORICAL = ["occupation", "farmer_category", "activity", "crop", "state"]
 TARGET = "repay_default_risk"
 DECISION_THRESHOLD = 0.5
 
