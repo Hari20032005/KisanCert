@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Models & data artifacts (regenerable)
+models/
+data/*.db
+data/synth/*.csv
+
+# SECRETS — never commit the signing key
+keys/*.pem
+keys/*.pub
+
+# Node / frontend
+node_modules/
+dist/
+
+# OS
+.DS_Store

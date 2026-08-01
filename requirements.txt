@@ -1,0 +1,10 @@
+xgboost>=2.0
+scikit-learn>=1.2
+pandas>=1.5
+numpy>=1.23
+pyswip>=0.2.11
+cryptography>=41.0
+fastapi>=0.110
+uvicorn>=0.27
+pydantic>=2.0
+pytest>=7.0

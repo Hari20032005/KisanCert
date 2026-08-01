@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KisanCert — Agricultural Credit Entitlement Auditor</title>
+<style>
+  :root{--bg:#f4f5f7;--card:#fff;--ink:#16202e;--muted:#5a6675;--line:#dde2e9;
+    --seal:#0e7c66;--seal-soft:#e2efec;--gold:#9a6f16;--gold-soft:#f3ecd9;
+    --good:#1f8a5b;--good-bg:#e7f3ec;--warn:#b0781c;--warn-bg:#f6efdd;--crit:#c0492f;--crit-bg:#f7e7e2;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
+    --serif:"Iowan Old Style",Palatino,Georgia,serif;}
+  @media(prefers-color-scheme:dark){:root{--bg:#0e131b;--card:#141b25;--ink:#eef1f5;--muted:#9aa6b4;--line:#253039;
+    --seal:#38ba9d;--seal-soft:#12241f;--gold:#d6ab48;--gold-soft:#251f10;
+    --good:#43b981;--good-bg:#12241a;--warn:#d3a23f;--warn-bg:#241f10;--crit:#e0705a;--crit-bg:#271612;}}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5}
+  .wrap{max-width:1000px;margin:0 auto;padding:28px 20px 80px}
+  header h1{font-family:var(--serif);font-size:28px;margin:0 0 4px}
+  header p{color:var(--muted);margin:0 0 8px;max-width:70ch}
+  .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--seal);font-weight:700}
+  .grid{display:grid;gap:20px;margin-top:24px}@media(min-width:820px){.grid{grid-template-columns:380px 1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+  h2{font-family:var(--serif);font-size:18px;margin:0 0 14px}
+  label{display:block;font-size:12px;color:var(--muted);margin:10px 0 3px;font-weight:600}
+  input,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:14px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+  .presets button{font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+  .presets button:hover{border-color:var(--seal);color:var(--seal)}
+  .btn{margin-top:16px;width:100%;padding:11px;border:none;border-radius:10px;background:var(--seal);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+  .btn:hover{filter:brightness(1.06)}
+  .verdict{border-radius:12px;padding:16px;border:1px solid var(--line);margin-bottom:14px}
+  .verdict .d{font-family:var(--serif);font-size:22px;font-weight:600}
+  .verdict.approve{border-left:4px solid var(--good);background:var(--good-bg)}
+  .verdict.deny{border-left:4px solid var(--crit);background:var(--crit-bg)}
+  .verdict.mandatory_review{border-left:4px solid var(--warn);background:var(--warn-bg)}
+  .gated{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:var(--gold);background:var(--gold-soft);padding:4px 10px;border-radius:999px}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13.5px;margin:12px 0}
+  .kv .k{color:var(--muted)}.kv .v{font-family:var(--mono);font-size:12.5px}
+  .cert{border:1.5px solid var(--gold);border-radius:12px;background:var(--gold-soft);padding:14px;margin-top:14px}
+  .cert .t{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:8px}
+  pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;font-family:var(--mono);font-size:11.5px;margin:0}
+  .verifyrow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .verifyrow button{padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:13px;font-weight:600}
+  .vres{margin-top:10px;font-size:13px;font-weight:600}
+  .vres.ok{color:var(--good)}.vres.bad{color:var(--crit)}
+  .empty{color:var(--muted);font-size:14px}
+  .trace{font-size:12px;color:var(--muted);font-family:var(--mono)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">KisanCert · Neuro-Symbolic Entitlement-Compliance Auditor</div>
+    <h1>Does this farm-loan decision obey the law?</h1>
+    <p>Audits a Kisan Credit Card / priority-sector loan decision against RBI KCC/PSL/MISS rules, blocks unlawful denials of entitled farmers, and issues a verifiable compliance certificate.</p>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Loan application</h2>
+      <div class="presets">
+        <button onclick="preset('entitled')">Entitled farmer, thin file</button>
+        <button onclick="preset('default')">Prior default</button>
+        <button onclick="preset('nonfarmer')">Non-farmer</button>
+      </div>
+      <label>Occupation</label>
+      <select id="occupation"><option value="farmer">farmer</option><option value="non_farmer">non_farmer</option></select>
+      <div class="row2">
+        <div><label>KCC registered</label><select id="kcc_registered"><option value="1">yes</option><option value="0">no</option></select></div>
+        <div><label>Crop</label><select id="crop"><option>paddy</option><option>wheat</option><option>cotton</option><option>sugarcane</option><option>groundnut</option><option>pulses</option><option>maize</option><option>horticulture</option></select></div>
+      </div>
+      <div class="row2">
+        <div><label>Landholding (acres)</label><input id="landholding_acres" type="number" step="0.1" value="2.0"></div>
+        <div><label>State</label><select id="state"><option>Karnataka</option><option>Punjab</option><option>Bihar</option><option>Maharashtra</option><option>Uttar_Pradesh</option><option>Tamil_Nadu</option></select></div>
+      </div>
+      <div class="row2">
+        <div><label>Annual income (₹)</label><input id="annual_income" type="number" value="180000"></div>
+        <div><label>Existing EMI (₹/mo)</label><input id="existing_emi" type="number" value="1500"></div>
+      </div>
+      <div class="row2">
+        <div><label>Loan amount (₹)</label><input id="loan_amount" type="number" value="150000"></div>
+        <div><label>Credit score</label><input id="credit_score" type="number" value="590"></div>
+      </div>
+      <label>Prior default</label>
+      <select id="prior_default"><option value="0">no</option><option value="1">yes</option></select>
+      <button class="btn" onclick="runAudit()">Audit decision →</button>
+    </div>
+
+    <div class="card">
+      <h2>Audit result</h2>
+      <div id="result"><p class="empty">Fill the form (or pick a preset) and click <b>Audit decision</b>.</p></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const FIELDS = ["occupation","kcc_registered","crop","landholding_acres","state","annual_income","existing_emi","loan_amount","credit_score","prior_default"];
+let lastCert = null;
+
+function preset(kind){
+  const P = {
+    entitled:{occupation:"farmer",kcc_registered:"1",crop:"pulses",landholding_acres:4.58,state:"Bihar",annual_income:373243,existing_emi:9052,loan_amount:175697,credit_score:343,prior_default:"0"},
+    default:{occupation:"farmer",kcc_registered:"1",crop:"wheat",landholding_acres:3.0,state:"Punjab",annual_income:220000,existing_emi:2000,loan_amount:180000,credit_score:640,prior_default:"1"},
+    nonfarmer:{occupation:"non_farmer",kcc_registered:"0",crop:"horticulture",landholding_acres:0.5,state:"Maharashtra",annual_income:300000,existing_emi:4000,loan_amount:250000,credit_score:560,prior_default:"0"},
+  }[kind];
+  for(const k in P) $(k).value = P[k];
+}
+
+function payload(){
+  const p = {app_id:"KCC-UI-"+Date.now()};
+  for(const f of FIELDS){ const el=$(f); p[f]=el.type==="number"?parseFloat(el.value):(["kcc_registered","prior_default"].includes(f)?parseInt(el.value):el.value);}
+  return p;
+}
+
+async function runAudit(){
+  const res = await fetch("/api/audit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload())});
+  const data = await res.json();
+  lastCert = data.certificate;
+  render(data.audit, data.certificate);
+}
+
+function render(a, cert){
+  const fd = a.final_decision;
+  const gatedBadge = a.gated ? `<div class="gated">⛔ Unlawful bank denial BLOCKED &amp; escalated</div>` : "";
+  const bankNote = a.bank_decision==="deny" ? `bank model wanted to <b>deny</b> (driver: <code>${a.model_top_driver}</code>)` : `bank model: <b>approve</b>`;
+  $("result").innerHTML = `
+    <div class="verdict ${fd}">
+      <div class="d">${fd.replace("_"," ").toUpperCase()}</div>
+      <div style="font-size:13.5px;color:var(--muted);margin-top:4px">${bankNote}</div>
+      ${gatedBadge}
+    </div>
+    <div class="kv">
+      <div class="k">Controlling clause</div><div class="v">${a.controlling_clause}</div>
+      <div class="k">Predicate</div><div class="v">${a.predicate}</div>
+      <div class="k">Observed / threshold</div><div class="v">${a.observed} / ${a.threshold} (margin ${a.margin})</div>
+      <div class="k">PSL entitled</div><div class="v">${a.psl_entitled}${a.effective_rate?` · effective rate ${a.effective_rate}%`:""}</div>
+      <div class="k">Redressal</div><div class="v">${a.redressal_channel}</div>
+      <div class="k">Reasoning trace</div><div class="v trace">${(a.trace||[]).join(" ∧ ")||"—"}</div>
+    </div>
+    <div class="cert">
+      <div class="t">✦ Verifiable compliance certificate #${cert.seq}</div>
+      <pre>${syntax(cert)}</pre>
+      <div class="verifyrow">
+        <button onclick="verify(false)">✓ Verify certificate</button>
+        <button onclick="verify(true)">⚠ Tamper test (flip decision)</button>
+      </div>
+      <div id="vres" class="vres"></div>
+    </div>`;
+}
+
+function syntax(cert){
+  const shown = {seq:cert.seq, app_id:cert.app_id, payload:cert.payload, prev_hash:cert.prev_hash.slice(0,16)+"…", hash:cert.hash.slice(0,16)+"…", signature:cert.signature.slice(0,16)+"…"};
+  return JSON.stringify(shown, null, 2);
+}
+
+async function verify(tamper){
+  let cert = JSON.parse(JSON.stringify(lastCert));
+  if(tamper){ cert.payload.final_decision = cert.payload.final_decision==="approve"?"deny":"approve"; }
+  const res = await fetch("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(cert)});
+  const data = await res.json();
+  const el = $("vres");
+  if(data.ok){ el.className="vres ok"; el.textContent="✓ VALID — certificate is authentic and untampered."; }
+  else { el.className="vres bad"; el.textContent="✗ INVALID — "+data.reasons.join("; "); }
+}
+</script>
+</body>
+</html>
