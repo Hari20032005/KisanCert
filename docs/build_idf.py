@@ -273,7 +273,7 @@ body("An application carries the applicant's category (owner cultivator, tenant 
 figure("fig2_gate.png",
        "Figure 1. The gate. The same entitled farmer, refused on two different grounds. A "
        "permitted ground stands; an impermissible one is stopped before the refusal is issued.",
-       5.2)
+       6.2)
 
 # ---------------- detail ----------------
 H("Description of the Invention in Detail")
