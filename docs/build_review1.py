@@ -144,13 +144,13 @@ para("KisanCert: A Neuro-Symbolic Entitlement-Compliance Auditor for "
 para(f"{REGNO} - {NAME}", 12, True, "c", 18)
 
 para("Under the Guidance of", 12, True, "c", 2)
-para("Dr. ____________________", 12, True, "c", 2)
+para("Dr. Priya V", 12, True, "c", 2)
 para("Designation", 12, True, "c", 2)
 para("SCORE", 12, True, "c", 30)
 
 para("", 12, space_after=24)
 para("     Guide Signature with date", 12, True, space_after=4)
-para("     Guide Name", 12, space_after=30)
+para("     Dr. Priya V", 12, space_after=30)
 
 para("Internal Examiner - 1                              Internal Examiner - 2",
      12, True, "c", 4)

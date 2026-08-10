@@ -145,7 +145,7 @@ put(t, "A Neuro-Symbolic Entitlement-Compliance Auditor for Priority-Sector "
 m = tb(s, 0.9, 3.95, 11.5, 2.4, align=PP_ALIGN.CENTER)
 put(m, "22MIS0340  –  Hariharan S", 20, True, INK, 12, first=True, align=PP_ALIGN.CENTER)
 put(m, "Under the Guidance of", 14, False, MUTED, 2, align=PP_ALIGN.CENTER)
-put(m, "Dr. ____________________", 16, True, INK, 14, align=PP_ALIGN.CENTER)
+put(m, "Dr. Priya V", 16, True, INK, 14, align=PP_ALIGN.CENTER)
 put(m, "SWE3004 – Software Design and Development Project    |    Review-1",
     14, False, INK, 3, align=PP_ALIGN.CENTER)
 put(m, "Department of Software and Systems Engineering", 13, False, MUTED, 2,
