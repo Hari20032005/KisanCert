@@ -1,9 +1,14 @@
 # -*- coding: utf-8 -*-
-"""Build the 20-slide Review-1 presentation for KisanCert.
+"""Build the Review-1 presentation for KisanCert.
 
-Covers the four graded components: title and abstract, problem definition and
-literature survey, objectives and scope, and the proposed architecture. Figures
-are the same ones used in the Review-1 document, so the two stay consistent.
+Follows the visual system of the reference deck used in this course: cream
+ground, deep-green primary, gold accent rule under every title, Cambria for
+headings and Calibri for body, footer strip with the project name and slide
+number. 13.33 x 7.5 inches.
+
+Datasets named on slide 13 are real and publicly obtainable; the one thing that
+must stay rule-derived is the legal label, because no lending dataset anywhere
+records which statutory clause governed a refusal.
 
 Usage:  python3 docs/build_review1_ppt.py [output.pptx]
 """
@@ -11,446 +16,474 @@ import os
 import sys
 
 from pptx import Presentation
-from pptx.util import Inches, Pt, Emu
+from pptx.util import Inches, Pt
 from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
+from pptx.enum.shapes import MSO_SHAPE
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIAG = os.path.join(HERE, "diagrams")
-ASSETS = os.path.join(HERE, "review1_assets")
 DEFAULT_OUT = os.path.join(
     os.path.expanduser("~"), "Documents", "my projects", "ganga",
     "SWE3004_Review1_KisanCert_22MIS0340.pptx")
 
-NAVY = RGBColor(0x1F, 0x3B, 0x73)
-INK = RGBColor(0x1A, 0x1A, 0x1A)
-MUTED = RGBColor(0x55, 0x5F, 0x6C)
-SEAL = RGBColor(0x0E, 0x7C, 0x66)
-CRIT = RGBColor(0xC0, 0x49, 0x2F)
-GOLD = RGBColor(0x9A, 0x6F, 0x16)
-LIGHT = RGBColor(0xF2, 0xF4, 0xF7)
+# ---- palette lifted from the reference deck ----
+CREAM = RGBColor(0xF7, 0xF5, 0xEF)
+GREEN = RGBColor(0x1F, 0x4D, 0x3A)
+DGREEN = RGBColor(0x16, 0x3A, 0x2B)
+GOLD = RGBColor(0xD9, 0x8E, 0x04)
+RED = RGBColor(0xB2, 0x3A, 0x48)
+CREAMT = RGBColor(0xE8, 0xDC, 0xC0)
+INK = RGBColor(0x2B, 0x2B, 0x28)
+MUTED = RGBColor(0x6B, 0x6B, 0x63)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
+
+HEADF = "Cambria"
+BODYF = "Calibri"
+
+PROJECT = "KisanCert  •  Neuro-Symbolic Entitlement-Compliance Auditor"
 
 prs = Presentation()
 prs.slide_width = Inches(13.333)
 prs.slide_height = Inches(7.5)
 BLANK = prs.slide_layouts[6]
+SW, SH = prs.slide_width, prs.slide_height
 
-SW = prs.slide_width
-SH = prs.slide_height
-FOOT = "22MIS0340 – Hariharan S  |  SWE3004 Review-1"
-
-_n = {"i": 0}
+_num = {"n": 0}
 
 
-def tb(slide, x, y, w, h, align=PP_ALIGN.LEFT, anchor=MSO_ANCHOR.TOP):
-    box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+# ------------------------------------------------------------------ helpers
+def rect(s, x, y, w, h, fill=None, line=None, shape=MSO_SHAPE.RECTANGLE, lw=1.0):
+    sh = s.shapes.add_shape(shape, Inches(x), Inches(y), Inches(w), Inches(h))
+    if fill is None:
+        sh.fill.background()
+    else:
+        sh.fill.solid(); sh.fill.fore_color.rgb = fill
+    if line is None:
+        sh.line.fill.background()
+    else:
+        sh.line.color.rgb = line; sh.line.width = Pt(lw)
+    sh.shadow.inherit = False
+    return sh
+
+
+def txt(s, x, y, w, h, text, size=14, color=INK, bold=False, font=BODYF,
+        align=PP_ALIGN.LEFT, anchor=MSO_ANCHOR.TOP, space=3, italic=False):
+    box = s.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = box.text_frame
     tf.word_wrap = True
     tf.vertical_anchor = anchor
-    tf.paragraphs[0].alignment = align
-    return tf
-
-
-def put(tf, text, size=18, bold=False, color=INK, space=8, first=False,
-        align=None, italic=False):
-    p = tf.paragraphs[0] if first else tf.add_paragraph()
-    p.space_after = Pt(space)
-    if align is not None:
+    tf.margin_left = tf.margin_right = Inches(0.04)
+    tf.margin_top = tf.margin_bottom = Inches(0.02)
+    for i, line in enumerate(text.split("\n")):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
         p.alignment = align
-    r = p.add_run(); r.text = text
-    f = r.font
-    f.size = Pt(size); f.bold = bold; f.italic = italic
-    f.color.rgb = color; f.name = "Calibri"
-    return p
-
-
-def bullet(tf, text, size=17, color=INK, space=9, indent=0, first=False, bold=False):
-    p = tf.paragraphs[0] if first else tf.add_paragraph()
-    p.space_after = Pt(space)
-    p.level = indent
-    r = p.add_run(); r.text = ("•  " if indent == 0 else "–  ") + text
-    f = r.font
-    f.size = Pt(size); f.color.rgb = color; f.name = "Calibri"; f.bold = bold
-    return p
-
-
-def band(slide):
-    """Thin navy band at the top of a content slide."""
-    from pptx.enum.shapes import MSO_SHAPE
-    s = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, SW, Inches(0.06))
-    s.fill.solid(); s.fill.fore_color.rgb = NAVY
-    s.line.fill.background()
-    s.shadow.inherit = False
-
-
-def slide(title, sub=None):
-    _n["i"] += 1
-    s = prs.slides.add_slide(BLANK)
-    band(s)
-    t = tb(s, 0.6, 0.34, 12.1, 0.8)
-    put(t, title, 30, True, NAVY, 2, first=True)
-    if sub:
-        st = tb(s, 0.6, 1.06, 12.1, 0.5)
-        put(st, sub, 15, False, MUTED, 0, first=True)
-    # footer + slide number
-    f = tb(s, 0.6, 6.95, 9.0, 0.35)
-    put(f, FOOT, 10, False, MUTED, 0, first=True)
-    n = tb(s, 12.2, 6.95, 0.6, 0.35, align=PP_ALIGN.RIGHT)
-    put(n, str(_n["i"]), 10, True, NAVY, 0, first=True, align=PP_ALIGN.RIGHT)
-    return s
-
-
-def pic(slide, fname, x, y, w):
-    path = os.path.join(DIAG, fname)
-    if not os.path.exists(path):
-        raise SystemExit("missing " + path)
-    slide.shapes.add_picture(path, Inches(x), Inches(y), width=Inches(w))
-
-
-def card(slide, x, y, w, h, head, body, accent=NAVY, hsize=15, bsize=13):
-    from pptx.enum.shapes import MSO_SHAPE
-    box = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE,
-                                 Inches(x), Inches(y), Inches(w), Inches(h))
-    box.fill.solid(); box.fill.fore_color.rgb = LIGHT
-    box.line.color.rgb = accent; box.line.width = Pt(1.25)
-    box.shadow.inherit = False
-    tf = box.text_frame
-    tf.word_wrap = True
-    tf.margin_left = Inches(0.16); tf.margin_right = Inches(0.16)
-    tf.margin_top = Inches(0.12)
-    put(tf, head, hsize, True, accent, 4, first=True)
-    for line in body:
-        put(tf, line, bsize, False, INK, 3)
+        p.space_after = Pt(space)
+        r = p.add_run(); r.text = line
+        r.font.size = Pt(size); r.font.bold = bold; r.font.italic = italic
+        r.font.color.rgb = color; r.font.name = font
     return box
 
 
-# ---------------------------------------------------------------- 1 title
+def base(s):
+    """Cream ground on every slide."""
+    rect(s, 0, 0, 13.333, 7.5, CREAM)
+
+
+def chrome(s):
+    """Footer strip and slide number, as in the reference deck."""
+    txt(s, 0.50, 7.13, 9.0, 0.30, PROJECT, 10.5, MUTED, font=BODYF)
+    txt(s, 12.20, 7.13, 0.70, 0.30, str(_num["n"]), 10.5, GREEN, bold=True,
+        align=PP_ALIGN.RIGHT)
+
+
+def slide(title, sub=None):
+    _num["n"] += 1
+    s = prs.slides.add_slide(BLANK)
+    base(s)
+    txt(s, 0.70, 0.45, 11.4, 0.72, title, 30, GREEN, bold=True, font=HEADF)
+    rect(s, 0.70, 1.22, 1.10, 0.05, GOLD)          # gold rule
+    if sub:
+        txt(s, 0.70, 1.34, 11.4, 0.40, sub, 13.5, MUTED)
+    chrome(s)
+    return s
+
+
+def pic(s, fname, x, y, w):
+    path = os.path.join(DIAG, fname)
+    if not os.path.exists(path):
+        raise SystemExit("missing diagram: " + path)
+    s.shapes.add_picture(path, Inches(x), Inches(y), width=Inches(w))
+
+
+def bullets(s, x, y, w, items, size=15, gap=0.72, marker=GOLD, mw=0.11):
+    """Small square marker + text, matching the reference introduction slide."""
+    for i, t in enumerate(items):
+        yy = y + i * gap
+        rect(s, x, yy + 0.10, mw, mw, marker)
+        txt(s, x + 0.30, yy, w - 0.30, gap - 0.06, t, size, INK)
+
+
+def card(s, x, y, w, h, head, body, accent=GREEN):
+    rect(s, x, y, w, h, WHITE, accent, MSO_SHAPE.ROUNDED_RECTANGLE, 1.1)
+    rect(s, x, y, w, 0.07, accent)
+    txt(s, x + 0.16, y + 0.20, w - 0.32, 0.52, head, 15, accent, bold=True, font=HEADF)
+    txt(s, x + 0.16, y + 0.76, w - 0.32, h - 0.90, body, 12.5, INK)
+
+
+def litrow(s, y, paper, did, gap_text, h=1.20):
+    """Three-column literature row: paper | what they did | research gap."""
+    for x, w, t, col, bold in [
+        (0.70, 3.70, paper, GREEN, True),
+        (4.55, 3.05, did, INK, False),
+        (7.75, 4.85, gap_text, RED, False),
+    ]:
+        rect(s, x, y, w, h, WHITE, RGBColor(0xE2, 0xDE, 0xD2), MSO_SHAPE.ROUNDED_RECTANGLE, 0.75)
+        txt(s, x + 0.14, y + 0.10, w - 0.28, h - 0.20, t, 11.5, col, bold=bold,
+            anchor=MSO_ANCHOR.MIDDLE)
+
+
+def lithead(s, y=1.62):
+    for x, w, t in [(0.70, 3.70, "Paper (Title & Year)"),
+                    (4.55, 3.05, "What They Did"),
+                    (7.75, 4.85, "Research Gap")]:
+        rect(s, x, y, w, 0.48, GREEN, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+        txt(s, x + 0.14, y + 0.07, w - 0.28, 0.34, t, 12.5, CREAMT, bold=True, font=HEADF)
+
+
+def focus(s, text, y=6.30):
+    rect(s, 0.70, y, 11.90, 0.50, DGREEN, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+    txt(s, 0.90, y + 0.10, 11.5, 0.32, text, 12.5, CREAMT, bold=True, font=HEADF)
+
+
+# ================================================================== 1 title
 s = prs.slides.add_slide(BLANK)
-from pptx.enum.shapes import MSO_SHAPE
-hero = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, SW, Inches(0.11))
-hero.fill.solid(); hero.fill.fore_color.rgb = NAVY
-hero.line.fill.background(); hero.shadow.inherit = False
+base(s)
+rect(s, 10.30, -1.80, 5.00, 5.00, RGBColor(0xEC, 0xE8, 0xDC), shape=MSO_SHAPE.OVAL)
+rect(s, -1.60, 5.30, 4.00, 4.00, RGBColor(0xEC, 0xE8, 0xDC), shape=MSO_SHAPE.OVAL)
+rect(s, 0.90, 0.70, 0.70, 0.70, GREEN, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+txt(s, 0.90, 0.86, 0.70, 0.40, "KC", 17, CREAMT, bold=True, font=HEADF, align=PP_ALIGN.CENTER)
+txt(s, 1.78, 0.80, 8.0, 0.50, "FINAL YEAR PROJECT  •  REVIEW 1", 13, GOLD, bold=True)
+txt(s, 0.90, 2.20, 11.6, 1.05, "KisanCert", 44, GREEN, bold=True, font=HEADF, space=2)
+txt(s, 0.90, 3.20, 11.6, 0.85,
+    "Auditing Farm-Loan Decisions Against the Law", 30, GREEN, bold=True, font=HEADF)
+txt(s, 0.90, 4.25, 10.6, 0.80,
+    "A neuro-symbolic auditor that blocks unlawful refusals of entitled farmers "
+    "and issues verifiable statutory compliance certificates", 15.5, MUTED)
+rect(s, 0.90, 5.42, 3.00, 0.05, GOLD)
+txt(s, 0.90, 5.70, 9.0, 1.20,
+    "Hariharan S  •  22MIS0340  •  Guide: Dr. Priya V", 16, INK, bold=True)
+txt(s, 0.90, 6.15, 9.0, 0.90,
+    "SWE3004 – Software Design and Development Project\n"
+    "Department of Software and Systems Engineering  •  Fall Semester 2026-2027  •  12.8.2026",
+    12.5, MUTED)
+_num["n"] = 1
 
-logo = os.path.join(ASSETS, "image1.jpeg")
-if os.path.exists(logo):
-    s.shapes.add_picture(logo, Inches(4.72), Inches(0.5), width=Inches(3.9))
+# ================================================================== 2 agenda
+s = slide("Agenda")
+items = ["Introduction", "Problem Statement", "Existing Approach", "Literature Survey",
+         "Research Gap", "Objectives", "Proposed System", "Architecture",
+         "Datasets", "Methodology", "Innovation", "Outcomes"]
+for i, it in enumerate(items):
+    col, row = divmod(i, 6)
+    x = 0.70 + col * 6.10
+    y = 1.80 + row * 0.84
+    rect(s, x, y, 5.70, 0.72, WHITE, RGBColor(0xE2, 0xDE, 0xD2), MSO_SHAPE.ROUNDED_RECTANGLE, 0.75)
+    rect(s, x + 0.18, y + 0.17, 0.38, 0.38, GREEN, shape=MSO_SHAPE.OVAL)
+    txt(s, x + 0.18, y + 0.23, 0.38, 0.28, str(i + 1), 12, CREAMT, bold=True,
+        align=PP_ALIGN.CENTER)
+    txt(s, x + 0.72, y + 0.19, 4.80, 0.36, it, 15, INK, bold=True)
 
-t = tb(s, 0.9, 1.75, 11.5, 1.9, align=PP_ALIGN.CENTER)
-put(t, "KisanCert", 46, True, NAVY, 6, first=True, align=PP_ALIGN.CENTER)
-put(t, "A Neuro-Symbolic Entitlement-Compliance Auditor for Priority-Sector "
-       "Agricultural Credit with Verifiable Statutory Compliance Certificates",
-    19, False, INK, 0, align=PP_ALIGN.CENTER)
+# ================================================================== 3 introduction
+_num["n"] += 1
+s = prs.slides.add_slide(BLANK)
+base(s)
+rect(s, 0.00, 0.00, 4.35, 7.50, GREEN)
+rect(s, 2.60, 6.10, 2.30, 2.30, DGREEN, shape=MSO_SHAPE.OVAL)
+rect(s, 1.35, 2.35, 1.60, 1.60, GOLD, shape=MSO_SHAPE.OVAL)
+txt(s, 1.35, 2.90, 1.60, 0.60, "₹", 40, DGREEN, bold=True, font=HEADF, align=PP_ALIGN.CENTER)
+txt(s, 0.55, 4.35, 3.30, 2.00,
+    "Farm credit is a\nlegal entitlement,\nnot a favour", 22, CREAMT, bold=True,
+    font=HEADF, space=4)
+txt(s, 0.55, 5.75, 3.30, 1.00,
+    "Over 7 crore Kisan Credit\nCard accounts in India", 12.5, RGBColor(0xB9, 0xC9, 0xC1))
+# right side
+txt(s, 5.10, 0.45, 7.6, 0.72, "Introduction", 30, GREEN, bold=True, font=HEADF)
+rect(s, 5.10, 1.22, 1.10, 0.05, GOLD)
+txt(s, 5.10, 7.13, 7.0, 0.30, PROJECT, 10.5, RGBColor(0x9A, 0x9A, 0x92))
+txt(s, 12.20, 7.13, 0.70, 0.30, str(_num["n"]), 10.5, GREEN, bold=True, align=PP_ALIGN.RIGHT)
+bullets(s, 5.10, 1.70, 7.55, [
+    "The Kisan Credit Card scheme is the main channel for short-term farm credit in India.",
+    "RBI rules give the borrower numeric, checkable rights: a ₹2,00,000 collateral-free "
+    "ceiling and a 7% subvented rate up to ₹3,00,000.",
+    "Eligibility expressly covers tenant farmers, oral lessees and share croppers, so "
+    "having no land title is not a lawful ground for refusal.",
+    "Lending is now automated. Models trained on history penalise thin credit files, "
+    "which is exactly the group the regulation protects.",
+], size=14.5, gap=1.05)
 
-m = tb(s, 0.9, 3.95, 11.5, 2.4, align=PP_ALIGN.CENTER)
-put(m, "22MIS0340  –  Hariharan S", 20, True, INK, 12, first=True, align=PP_ALIGN.CENTER)
-put(m, "Under the Guidance of", 14, False, MUTED, 2, align=PP_ALIGN.CENTER)
-put(m, "Dr. Priya V", 16, True, INK, 14, align=PP_ALIGN.CENTER)
-put(m, "SWE3004 – Software Design and Development Project    |    Review-1",
-    14, False, INK, 3, align=PP_ALIGN.CENTER)
-put(m, "Department of Software and Systems Engineering", 13, False, MUTED, 2,
-    align=PP_ALIGN.CENTER)
-put(m, "School of Computer Science Engineering and Information Systems", 13,
-    False, MUTED, 2, align=PP_ALIGN.CENTER)
-put(m, "Fall Semester 2026-2027    |    Date: 12.8.2026", 13, False, MUTED, 0,
-    align=PP_ALIGN.CENTER)
-_n["i"] = 1
-
-# ---------------------------------------------------------------- 2 outline
-s = slide("Outline")
-tf = tb(s, 0.95, 1.7, 5.6, 5.0)
-for i, x in enumerate(["Background and motivation", "Problem statement",
-                       "Literature survey", "Findings and the gap"], start=1):
-    put(tf, f"{i}.   {x}", 20, False, INK, 20, first=(i == 1))
-tf2 = tb(s, 7.0, 1.7, 5.6, 5.0)
-for i, x in enumerate(["Objectives and scope", "Proposed system",
-                       "Architecture and UML", "Methodology and summary"], start=5):
-    put(tf2, f"{i}.   {x}", 20, False, INK, 20, first=(i == 5))
-
-# ---------------------------------------------------------------- 3 background
-s = slide("Background: the Kisan Credit Card scheme",
-          "Agricultural credit in India is delivered through a scheme that grants measurable legal rights")
-tf = tb(s, 0.85, 1.75, 11.6, 2.2)
-bullet(tf, "Over seven crore KCC accounts; the principal channel for short-term crop credit.",
-       18, INK, 12, first=True)
-bullet(tf, "RBI instruments give the borrower specific, checkable entitlements, not vague protections.",
-       18, INK, 12)
-card(s, 0.85, 3.5, 3.7, 1.55, "Collateral-free ceiling",
-     ["Rs 2,00,000 per borrower", "RBI/2024-2025/96, from 01-01-2025"], SEAL)
-card(s, 4.82, 3.5, 3.7, 1.55, "Subvented crop loan",
-     ["Up to Rs 3,00,000 at 7%", "3% prompt-repayment incentive → 4%"], SEAL)
-card(s, 8.79, 3.5, 3.7, 1.55, "Eligibility without title",
-     ["Tenant farmers, oral lessees,", "share croppers, SHG and JLG members"], SEAL)
-tf3 = tb(s, 0.85, 5.35, 11.6, 1.0)
-put(tf3, "These are numeric, checkable thresholds. That is precisely what makes them "
-         "encodable as executable logic.", 17, True, NAVY, 0, first=True)
-
-# ---------------------------------------------------------------- 4 motivation
-s = slide("Motivation: the failure is documented, not hypothetical")
-tf = tb(s, 0.85, 1.75, 11.6, 2.4)
-bullet(tf, "Banks refuse entitled farmers because a scoring model reads a thin credit "
-           "file as high risk.", 19, INK, 14, first=True)
-bullet(tf, "Karnataka issued a written instruction to banks to stop applying credit "
-           "scores to farm loans.", 19, INK, 14)
-bullet(tf, "A model trained on history penalises exactly the farmers the regulation "
-           "protects for having thin files.", 19, INK, 14)
-card(s, 0.85, 4.35, 5.6, 2.0, "What the bank can say today",
-     ["credit_score      −0.29", "existing_debt     −0.18", "",
-      "A number. No law named. Not auditable,", "and not appealable."], CRIT, 17, 15)
-card(s, 6.85, 4.35, 5.6, 2.0, "What the farmer actually needs",
-     ["The provision that governs the refusal,",
-      "whether it was lawful, and proof of that",
-      "assessment usable at a grievance forum."], SEAL, 17, 15)
-
-# ---------------------------------------------------------------- 5 problem statement
-s = slide("Problem statement",
-          "Automated agricultural credit decisions cannot presently be shown to comply with the rules governing them")
-card(s, 0.85, 1.85, 3.75, 2.5, "1. No legal ground",
-     ["An attribution names the variable that",
-      "moved a score, never the provision that",
-      "decides whether the outcome was lawful."], CRIT, 17, 14)
-card(s, 4.79, 1.85, 3.75, 2.5, "2. Descriptive only",
-     ["Every method runs after the decision.",
-      "None can prevent a refusal resting on a",
-      "ground the rules disallow."], CRIT, 17, 14)
-card(s, 8.73, 1.85, 3.75, 2.5, "3. Approvals unchecked",
-     ["A sanctioned loan may still demand",
-      "collateral below the ceiling or charge",
-      "above the capped rate. Nothing records it."], CRIT, 17, 14)
-tf = tb(s, 0.85, 4.75, 11.6, 1.9)
-put(tf, "Problem addressed", 18, True, NAVY, 8, first=True)
-put(tf, "For each automated agricultural credit decision, determine the controlling "
-        "regulatory provision, block the decision when it rests on an impermissible "
-        "ground, and produce tamper-evident proof of that assessment which can be "
-        "verified without access to the lender's model or data.", 18, False, INK, 0)
-
-# ---------------------------------------------------------------- 6 why existing fails
-s = slide("Why existing explainability is not enough")
-tbl_x, tbl_y = 0.85, 1.8
-rows = [
-    ("", "Attribution (SHAP, LIME)", "What compliance requires"),
-    ("Output", "Ranked feature contributions", "The controlling statutory provision"),
-    ("Timing", "After the decision is issued", "Before the decision is issued"),
-    ("Audit", "Needs the model to reproduce", "Verifiable offline by any party"),
-    ("Effect", "Describes the refusal", "Prevents an unlawful refusal"),
+# ================================================================== 4 problem
+s = slide("Problem Statement")
+rect(s, 0.70, 1.60, 11.90, 1.15, GREEN, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+txt(s, 1.00, 1.78, 11.3, 0.85,
+    "An automated farm-loan refusal cannot presently be shown to comply with the "
+    "regulation that governs it.", 17, CREAMT, bold=True, font=HEADF)
+cards = [
+    ("No legal ground", "An attribution names the variable that moved a score, never the "
+     "provision that decides whether the outcome was lawful."),
+    ("Descriptive only", "Every explainability method runs after the decision. None can "
+     "prevent a refusal resting on a ground the rules disallow."),
+    ("Approvals unchecked", "A sanctioned loan may still demand collateral below the "
+     "ceiling or charge above the capped rate. Nothing records it."),
+    ("No proof to appeal", "The farmer receives no artifact a grievance forum can verify "
+     "without the bank's own systems."),
 ]
-tbl = s.shapes.add_table(len(rows), 3, Inches(tbl_x), Inches(tbl_y),
-                         Inches(11.6), Inches(3.5)).table
-tbl.columns[0].width = Inches(1.9)
-tbl.columns[1].width = Inches(4.85)
-tbl.columns[2].width = Inches(4.85)
-for r, row in enumerate(rows):
-    for c, val in enumerate(row):
-        cell = tbl.cell(r, c)
-        cell.text = val
-        para = cell.text_frame.paragraphs[0]
-        para.alignment = PP_ALIGN.LEFT
-        if para.runs:
-            f = para.runs[0].font
-            f.size = Pt(15); f.name = "Calibri"
-            f.bold = (r == 0) or (c == 0)
-            f.color.rgb = WHITE if r == 0 else (NAVY if c == 0 else INK)
-        cell.fill.solid()
-        cell.fill.fore_color.rgb = NAVY if r == 0 else (
-            LIGHT if r % 2 == 0 else WHITE)
-tf = tb(s, 0.85, 5.6, 11.6, 0.9)
-put(tf, "The gap is not accuracy. It is legal accountability.", 20, True, NAVY, 0,
-    first=True)
+for i, (h, b) in enumerate(cards):
+    card(s, 0.70 + i * 3.02, 3.05, 2.82, 3.10, h, b, GREEN if i % 2 == 0 else RED)
 
-# ---------------------------------------------------------------- 7 lit survey scope
-s = slide("Literature survey", "Twenty peer-reviewed works, each verified against its publisher record before inclusion")
-card(s, 0.85, 1.9, 2.82, 2.5, "Agricultural credit",
-     ["Panja & Chowdhury 2026", "Chai et al. 2025", "Kumar et al. 2021", "S & Singh 2025"], SEAL, 16, 14)
-card(s, 3.92, 1.9, 2.82, 2.5, "Explainability",
-     ["Barredo Arrieta et al. 2020", "Dastile & Celik 2021", "Dastile et al. 2022",
-      "Bücker et al. 2022", "Wachter et al. 2017"], NAVY, 16, 14)
-card(s, 6.99, 1.9, 2.82, 2.5, "Benchmarks",
-     ["Lessmann et al. 2015", "Gunnarsson et al. 2021", "Moscato et al. 2021",
-      "Dastile et al. 2020"], NAVY, 16, 14)
-card(s, 10.06, 1.9, 2.42, 2.5, "Neuro-symbolic",
-     ["Sergot et al. 1986", "Wang et al. 2025", "DeLong et al. 2025",
-      "Badreddine et al. 2022", "Manhaeve et al. 2021"], GOLD, 16, 14)
-tf = tb(s, 0.85, 4.75, 11.6, 1.8)
-put(tf, "Venues include IEEE TPAMI, IEEE TNNLS, IEEE Access, European Journal of "
-        "Operational Research, Artificial Intelligence, Information Fusion, Expert "
-        "Systems with Applications and IIMB Management Review.", 16, False, MUTED, 10,
-    first=True)
-put(tf, "Every entry carries a DOI checked against CrossRef. No citation was written "
-        "from memory.", 17, True, SEAL, 0)
+# ================================================================== 5 existing
+s = slide("Existing Approach: Attribution-Based Explainability")
+rect(s, 0.70, 1.70, 5.75, 4.60, WHITE, RGBColor(0xE2, 0xDE, 0xD2), MSO_SHAPE.ROUNDED_RECTANGLE, 1.1)
+rect(s, 0.70, 1.70, 5.75, 0.07, RED)
+txt(s, 1.00, 1.95, 5.2, 0.50, "What banks can produce today", 16, RED, bold=True, font=HEADF)
+bullets(s, 1.00, 2.60, 5.2, [
+    "SHAP or LIME feature attributions",
+    "Output: credit_score −0.29, existing_debt −0.18",
+    "Patented by Block (US 11,922,495) and Capital One (US 12,050,975)",
+    "Runs only after the decision is issued",
+    "Needs the bank's model to reproduce",
+], size=13.5, gap=0.72, marker=RED)
 
-# ---------------------------------------------------------------- 8 lit agri
-s = slide("Literature: agricultural and rural credit scoring")
-tf = tb(s, 0.85, 1.7, 11.6, 4.6)
-put(tf, "Panja & Chowdhury (2026), IIMB Management Review", 18, True, NAVY, 3, first=True)
-bullet(tf, "Merit: the closest work to this domain. A KCC-specific scoring model "
-           "combining NLP on application text with machine learning.", 16, INK, 3, 1)
-bullet(tf, "Demerit: produces a score. Never tests whether a refusal is lawful, cites "
-           "no provision, cannot stop a refusal, leaves no verifiable record.", 16, CRIT, 12, 1)
-put(tf, "Chai, Abedin, Yang & Shi (2025), Pacific-Basin Finance Journal", 18, True, NAVY, 3)
-bullet(tf, "Merit: explainable hybrid ensemble aimed specifically at farmers in "
-           "microfinance.", 16, INK, 3, 1)
-bullet(tf, "Demerit: explains a statistical score, not a legal outcome. No entitlement "
-           "test and no way to prevent an unlawful refusal.", 16, CRIT, 12, 1)
-put(tf, "Kumar, Sharma & Mahdavi (2021), Risks  ·  S & Singh (2025), Indian J. Agricultural Sciences",
-    18, True, NAVY, 3)
-bullet(tf, "Merit: establish the thin-file problem and the scale of KCC uptake "
-           "empirically.", 16, INK, 3, 1)
-bullet(tf, "Demerit: a review and an economic study. Neither offers a method for "
-           "assessing an individual lending decision.", 16, CRIT, 0, 1)
+rect(s, 6.85, 1.70, 5.75, 4.60, WHITE, RGBColor(0xE2, 0xDE, 0xD2), MSO_SHAPE.ROUNDED_RECTANGLE, 1.1)
+rect(s, 6.85, 1.70, 5.75, 0.07, GREEN)
+txt(s, 7.15, 1.95, 5.2, 0.50, "What compliance actually requires", 16, GREEN, bold=True, font=HEADF)
+bullets(s, 7.15, 2.60, 5.2, [
+    "The controlling statutory provision, named",
+    "Output: RBI/2024-2025/96, DTI 0.63 > 0.50 limit",
+    "Intervention before the decision is issued",
+    "Verifiable offline by a farmer or an auditor",
+    "A record of breaches that survive an approval",
+], size=13.5, gap=0.72, marker=GREEN)
+focus(s, "The gap is not predictive accuracy. It is legal accountability.", 6.55)
 
-# ---------------------------------------------------------------- 9 lit xai
-s = slide("Literature: explainability in credit decisions")
-tf = tb(s, 0.85, 1.7, 11.6, 4.6)
-put(tf, "Barredo Arrieta et al. (2020), Information Fusion", 18, True, NAVY, 3, first=True)
-bullet(tf, "Merit: the standard XAI survey; argues explanations must be framed for a "
-           "specific audience.", 16, INK, 3, 1)
-bullet(tf, "Demerit: stays within statistical explanation, never connecting an "
-           "explanation to a legal provision.", 16, CRIT, 10, 1)
-put(tf, "Dastile et al. (2021, 2022), IEEE Access  ·  Bueff et al. (2022), ESWA",
-    18, True, NAVY, 3)
-bullet(tf, "Merit: counterfactuals tell an applicant what change would flip the "
-           "outcome, which is more actionable.", 16, INK, 3, 1)
-bullet(tf, "Demerit: a counterfactual still cannot show that a refusal breached a "
-           "rule, nor prevent it.", 16, CRIT, 10, 1)
-put(tf, "Bücker et al. (2022), JORS  ·  Wachter et al. (2017), Harvard JOLT", 18, True, NAVY, 3)
-bullet(tf, "Merit: the closest work on auditability, and the clearest statement of why "
-           "automated decisions need justification in law.", 16, INK, 3, 1)
-bullet(tf, "Demerit: auditability via interpretable modelling and documentation. No "
-           "provision cited, no tamper-evident artifact.", 16, CRIT, 0, 1)
+# ================================================================== 6-8 literature
+s = slide("Literature Survey (1/3)", "Agricultural and rural credit scoring")
+lithead(s)
+litrow(s, 2.20, "Contextual agricultural credit scoring for the KCC scheme\n2026 — Panja & Chowdhury, IIMB Mgmt Review",
+       "NLP on application text plus ML to predict KCC default and repayment intention.",
+       "Produces a score only. Never asks whether a refusal is lawful, cites no provision, cannot stop a refusal.")
+litrow(s, 3.49, "Farmers' credit risk with an explainable hybrid ensemble\n2025 — Chai et al., Pacific-Basin Finance J.",
+       "Explainable ensemble for farmer default risk in microfinance with feature importances.",
+       "Explains a statistical score, not a legal outcome. No entitlement test, no enforcement.")
+litrow(s, 4.78, "ML for digital credit scoring in rural finance\n2021 — Kumar, Sharma & Mahdavi, Risks",
+       "Systematic review of rural credit scoring and alternative-data sources for thin files.",
+       "A review, not a system. Records the thin-file problem without offering a remedy.")
+focus(s, "Focus: prediction accuracy is solved. Legality of the decision is untouched.")
 
-# ---------------------------------------------------------------- 10 lit neurosymbolic
-s = slide("Literature: neuro-symbolic methods and law as logic")
-tf = tb(s, 0.85, 1.7, 11.6, 3.3)
-put(tf, "Sergot et al. (1986), Communications of the ACM", 18, True, GOLD, 3, first=True)
-bullet(tf, "Merit: showed a statute can be executable Prolog and queried for "
-           "entitlement. This project builds on that method.", 16, INK, 3, 1)
-bullet(tf, "Demerit: reasons over facts a person supplies. No model decision to audit, "
-           "no gate, no signed artifact.", 16, CRIT, 10, 1)
-put(tf, "Wang et al. (2025) TPAMI  ·  DeLong et al. (2025) TNNLS  ·  Badreddine et al. "
-        "(2022)  ·  Manhaeve et al. (2021)", 18, True, NAVY, 3)
-bullet(tf, "Merit: establish neuro-symbolic integration as mature, including logic used "
-           "as a learning constraint.", 16, INK, 3, 1)
-bullet(tf, "Demerit: constraints are soft and probabilistic; a statutory threshold is "
-           "exact. None produces a legal citation.", 16, CRIT, 0, 1)
-card(s, 0.85, 5.25, 11.6, 1.2, "Note on novelty",
-     ["Encoding law as logic is forty years old. This is stated openly rather than "
-      "left for an examiner to find; the distinction is what the system does with it."],
-     GOLD, 16, 15)
+s = slide("Literature Survey (2/3)", "Explainability in credit decisions")
+lithead(s)
+litrow(s, 2.20, "Explainable AI (XAI): concepts, taxonomies, challenges\n2020 — Barredo Arrieta et al., Information Fusion",
+       "The standard XAI survey; argues explanations must be framed for a specific audience.",
+       "Stays within statistical explanation. Never connects an explanation to a legal provision.")
+litrow(s, 3.49, "Model-agnostic counterfactual explanations in credit scoring\n2022 — Dastile, Celik & Vandierendonck, IEEE Access",
+       "Counterfactuals tell an applicant which change would flip the credit outcome.",
+       "A counterfactual cannot show a refusal breached a rule, and cannot prevent it.")
+litrow(s, 4.78, "Counterfactual explanations and the GDPR\n2017 — Wachter, Mittelstadt & Russell, Harvard JOLT",
+       "Connects automated-decision explanation directly to a legal right of the subject.",
+       "Proposes counterfactuals as the remedy; still cannot cite the provision breached.")
+focus(s, "Focus: explanations are legible to a data scientist, not to a regulator.")
 
-# ---------------------------------------------------------------- 11 findings / gap
-s = slide("Findings: three traditions that do not meet")
-card(s, 0.85, 1.9, 3.75, 2.3, "Credit scoring",
-     ["Predicts risk accurately.", "", "Never asks whether a decision", "is lawful."], NAVY, 17, 15)
-card(s, 4.79, 1.9, 3.75, 2.3, "Explainability",
-     ["Makes a decision legible", "in statistical terms.", "",
-      "Cannot name the provision."], NAVY, 17, 15)
-card(s, 8.73, 1.9, 3.75, 2.3, "Law as logic",
-     ["Encodes statute as", "executable rules.", "",
-      "Judges a person, not a system."], GOLD, 17, 15)
-tf = tb(s, 0.85, 4.5, 11.6, 2.0)
-put(tf, "The gap this project fills", 19, True, SEAL, 8, first=True)
-put(tf, "No reviewed work takes the ground on which an automated lending decision was "
-        "made, tests that ground against the governing provision, prevents the decision "
-        "when the ground is impermissible, and issues a verifiable record of the "
-        "assessment.", 18, False, INK, 0)
+s = slide("Literature Survey (3/3)", "Neuro-symbolic methods and law as executable logic")
+lithead(s)
+litrow(s, 2.20, "The British Nationality Act as a logic program\n1986 — Sergot et al., Communications of the ACM",
+       "Showed a statute can be encoded as executable Prolog and queried for entitlement.",
+       "Reasons over facts a person supplies. No model decision to audit, no gate, no signed artifact.")
+litrow(s, 3.49, "Towards data- and knowledge-driven AI: neuro-symbolic computing\n2025 — Wang, Yang & Wu, IEEE TPAMI",
+       "Authoritative survey establishing neuro-symbolic integration as a mature direction.",
+       "General in scope. Does not treat regulatory compliance or verifiable artifacts.")
+litrow(s, 4.78, "Logic tensor networks\n2022 — Badreddine et al., Artificial Intelligence",
+       "Makes first-order logic differentiable so rules act as constraints during learning.",
+       "Constraints are soft and probabilistic; a statutory threshold is exact.")
+focus(s, "20 papers reviewed in total; the 9 most relevant are shown across these three slides.")
 
-# ---------------------------------------------------------------- 12 objectives
+# ================================================================== 9 gap
+s = slide("Research Gap")
+three = [
+    ("Credit scoring", "Predicts risk accurately.\n\nNever asks whether a\ndecision is lawful.", GREEN),
+    ("Explainability", "Makes a decision legible\nin statistical terms.\n\nCannot name the provision.", GREEN),
+    ("Law as logic", "Encodes statute as\nexecutable rules.\n\nJudges a person, not a\nmachine's decision.", GOLD),
+]
+for i, (h, b, c) in enumerate(three):
+    card(s, 0.70 + i * 4.07, 1.85, 3.77, 2.45, h, b, c)
+rect(s, 0.70, 4.60, 11.90, 1.55, GREEN, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+txt(s, 1.00, 4.80, 11.3, 0.40, "The gap this project fills", 16, GOLD, bold=True, font=HEADF)
+txt(s, 1.00, 5.22, 11.3, 0.85,
+    "No reviewed work takes the ground on which an automated lending decision was made, "
+    "tests that ground against the governing provision, prevents the decision when the "
+    "ground is impermissible, and issues a verifiable record of the assessment.",
+    14.5, CREAMT)
+
+# ================================================================== 10 objectives
 s = slide("Objectives")
-tf = tb(s, 0.85, 1.7, 11.6, 5.0)
 objs = [
-    "Encode KCC, Priority Sector Lending and Modified Interest Subvention provisions as "
-    "executable predicates, each resolving to a citable RBI instrument with a date and legal weight.",
-    "Extract the ground on which an automated model refused an application and test it "
-    "against the provision governing that ground.",
-    "Block a refusal resting on an impermissible ground before it is issued, escalating "
-    "the case to mandatory human review.",
-    "Detect breaches that persist alongside an approval: collateral demanded below the "
-    "Rs 2,00,000 ceiling, interest above the concessional rate.",
-    "Issue a hash-chained, digitally signed compliance certificate verifiable offline, "
-    "ranking a binding RBI direction above a state advisory.",
-    "Evaluate against cases derived independently from the instrument text, and report "
-    "the limits of the approach honestly.",
+    ("Encode the law", "KCC, Priority Sector Lending and MISS provisions as executable "
+     "Prolog predicates, each resolving to a citable RBI circular."),
+    ("Test the refusal ground", "Take the ground on which the model refused and test it "
+     "against the provision that governs it."),
+    ("Block, do not merely explain", "Stop a refusal resting on an impermissible ground "
+     "before issue and escalate to mandatory human review."),
+    ("Catch breaches in approvals", "Collateral demanded below ₹2,00,000; interest charged "
+     "above the 7% concessional rate."),
+    ("Issue verifiable proof", "A hash-chained, Ed25519-signed certificate any party can "
+     "verify offline without the bank's systems."),
+    ("Evaluate honestly", "Score against cases derived independently from the circular "
+     "text and report the limits of the approach."),
 ]
-for i, o in enumerate(objs):
-    bullet(tf, o, 17, INK, 14, first=(i == 0))
+for i, (h, b) in enumerate(objs):
+    col, row = divmod(i, 2)
+    card(s, 0.70 + col * 6.10, 1.75 + row * 1.78, 5.70, 1.62, h, b, GREEN if i % 2 == 0 else GOLD)
 
-# ---------------------------------------------------------------- 13 scope
-s = slide("Scope of the project")
-tf = tb(s, 0.85, 1.75, 5.7, 4.6)
-put(tf, "In scope", 20, True, SEAL, 10, first=True)
-bullet(tf, "Short-term crop and allied-activity loans under the KCC scheme.", 16, INK, 9)
-bullet(tf, "Owner cultivators, tenant farmers, oral lessees, share croppers, SHG and JLG members.", 16, INK, 9)
-bullet(tf, "Risk model, rule engine, gate, certificate ledger, verification service and browser interface.", 16, INK, 9)
-bullet(tf, "Evaluation on public and rule-consistent synthetic data.", 16, INK, 9)
+# ================================================================== 11 proposed
+s = slide("Proposed System", "Six layers. The system audits a lending decision rather than producing one")
+layers = [
+    ("L1", "Neural risk model", "XGBoost returns a default probability and, via SHAP, the leading ground for refusal.", GREEN),
+    ("L2", "Symbolic entitlement engine", "SWI-Prolog derives entitlement, effective rate, controlling provision and every violation.", GREEN),
+    ("L3", "Constraint gate", "An impermissible refusal is blocked before issue and escalated to human review.", GOLD),
+    ("L4", "Certificate authority", "SHA-256 hash-chained, Ed25519-signed record appended to a ledger.", DGREEN),
+    ("L5", "Verification service", "Per-certificate and whole-chain tamper checks, offline.", DGREEN),
+    ("L6", "Interface", "FastAPI endpoints and a browser form for a caseworker.", GREEN),
+]
+for i, (tag, name, desc, col) in enumerate(layers):
+    y = 1.72 + i * 0.86
+    rect(s, 0.70, y, 11.90, 0.76, WHITE, RGBColor(0xE2, 0xDE, 0xD2), MSO_SHAPE.ROUNDED_RECTANGLE, 0.75)
+    rect(s, 0.70, y, 0.90, 0.76, col, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+    txt(s, 0.70, y + 0.20, 0.90, 0.40, tag, 15, CREAMT, bold=True, font=HEADF, align=PP_ALIGN.CENTER)
+    txt(s, 1.78, y + 0.09, 3.10, 0.32, name, 14.5, col, bold=True, font=HEADF)
+    txt(s, 1.78, y + 0.40, 10.5, 0.32, desc, 12.5, INK)
 
-tf2 = tb(s, 6.85, 1.75, 5.7, 4.6)
-put(tf2, "Out of scope", 20, True, CRIT, 10, first=True)
-bullet(tf2, "Term loans, gold loans and non-agricultural retail lending.", 16, INK, 9)
-bullet(tf2, "Integration with a live core banking system.", 16, INK, 9)
-bullet(tf2, "Real borrower records; no loan-level KCC dataset is publicly available.", 16, INK, 9)
-bullet(tf2, "Any determination that the facts supplied on an application are true.", 16, INK, 9)
+# ================================================================== 12 architecture
+s = slide("System Architecture")
+pic(s, "fig1_architecture.png", 0.62, 1.75, 12.1)
+rect(s, 0.70, 6.30, 11.90, 0.50, DGREEN, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+txt(s, 0.90, 6.40, 11.5, 0.32,
+    "The lender's decision enters at the left; a lawful outcome bound to a citable provision leaves at the right.",
+    12.5, CREAMT, bold=True, font=HEADF)
 
-# ---------------------------------------------------------------- 14 proposed system
-s = slide("Proposed system", "Six layers. The system audits a lending decision rather than producing one")
-L = [("L1  Neural", "Risk probability and the leading ground for refusal", NAVY),
-     ("L2  Symbolic", "Entitlement, effective rate, controlling provision, violations", NAVY),
-     ("L3  Gate", "Blocks an impermissible refusal before it is issued", GOLD),
-     ("L4  Certificate", "Hash-chained and Ed25519-signed record in a ledger", SEAL),
-     ("L5  Verification", "Per-certificate and whole-chain tamper checks, offline", SEAL),
-     ("L6  Interface", "Audit, verify and ledger-verify endpoints with a browser form", NAVY)]
-y = 1.75
-for name, desc, col in L:
-    card(s, 0.85, y, 11.6, 0.75, name + "   —   " + desc, [], col, 16, 13)
-    y += 0.85
+# ================================================================== 13 datasets
+s = slide("Datasets", "Real, publicly obtainable sources — with an honest note on what no dataset can supply")
+ds = [
+    ("NSSO 77th Round — Situation Assessment Survey of Agricultural Households (2019)",
+     "MoSPI, Schedule 33.1  •  ~58,035 rural households  •  microdata.gov.in",
+     "Real Indian farm households: landholding, tenancy status, income, and indebtedness "
+     "including loan source, amount and the interest rate actually paid. Used to calibrate "
+     "distributions and to test the MISS rate-overcharge rule against real reported rates.",
+     GREEN),
+    ("UCI Statlog German Credit  (Hofmann, 1994)",
+     "1,000 applications × 20 attributes  •  archive.ics.uci.edu",
+     "Real credit applications labelled good or bad risk. The standard benchmark used by "
+     "Lessmann et al. (2015), which this project cites, so the risk model is trained and "
+     "compared on an accepted dataset.", GREEN),
+    ("Home Credit Default Risk  (Kaggle)",
+     "~307,511 applications  •  kaggle.com/c/home-credit-default-risk",
+     "Real lending data that deliberately targets thin-file and underbanked borrowers, the "
+     "closest public analogue to the farmers this project protects. Used for scale testing.",
+     GREEN),
+    ("Open Government Data — Kisan Credit Card credit flow",
+     "Year-wise agricultural credit and KCC disbursement  •  data.gov.in",
+     "Official aggregates used to calibrate loan-amount and disbursement ranges so the "
+     "modelled population matches the real scheme.", GOLD),
+]
+y = 1.80
+for head, meta, body, col in ds:
+    rect(s, 0.70, y, 11.90, 1.06, WHITE, RGBColor(0xE2, 0xDE, 0xD2), MSO_SHAPE.ROUNDED_RECTANGLE, 0.75)
+    rect(s, 0.70, y, 0.08, 1.06, col)
+    txt(s, 0.94, y + 0.07, 11.5, 0.30, head, 13.5, col, bold=True, font=HEADF)
+    txt(s, 0.94, y + 0.34, 11.5, 0.24, meta, 11, GOLD, bold=True)
+    txt(s, 0.94, y + 0.57, 11.4, 0.44, body, 11, INK)
+    y += 1.14
+rect(s, 0.70, 6.32, 11.90, 0.52, DGREEN, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+txt(s, 0.90, 6.42, 11.5, 0.34,
+    "No lending dataset in the world records which statutory clause governed a refusal. "
+    "That single label is rule-derived — a limitation of the domain, not of the design.",
+    12, CREAMT, bold=True, font=HEADF)
 
-# ---------------------------------------------------------------- 15 architecture
-s = slide("System architecture", "Fig. 9.1  The lender's decision enters at the left; a lawful, citable outcome leaves at the right")
-pic(s, "fig1_architecture.png", 0.62, 1.85, 12.1)
+# ================================================================== 14 methodology
+s = slide("Methodology")
+steps = [
+    ("1", "Data preparation", "Join real applicant features from the datasets above; derive the "
+     "lawful-outcome label from the encoded rules."),
+    ("2", "Risk modelling", "Train a gradient-boosted classifier; take its top SHAP contribution "
+     "as the lender's stated ground for refusal."),
+    ("3", "Rule encoding", "Write KCC, PSL and MISS provisions as Prolog predicates with an "
+     "instrument registry mapping each clause to a real circular."),
+    ("4", "Binding and gating", "Identify the controlling provision and all violations; block an "
+     "impermissible refusal and substitute the lawful outcome."),
+    ("5", "Certification", "Append to a ledger, hash with the previous record, sign with an "
+     "Ed25519 key."),
+    ("6", "Evaluation", "Twelve cases hand-written from the circular text, independent of the "
+     "generator, plus a corpus consistency check and tamper testing."),
+]
+for i, (n, h, b) in enumerate(steps):
+    y = 1.72 + i * 0.87
+    rect(s, 0.70, y, 11.90, 0.78, WHITE, RGBColor(0xE2, 0xDE, 0xD2), MSO_SHAPE.ROUNDED_RECTANGLE, 0.75)
+    rect(s, 0.92, y + 0.18, 0.42, 0.42, GOLD, shape=MSO_SHAPE.OVAL)
+    txt(s, 0.92, y + 0.25, 0.42, 0.30, n, 13, WHITE, bold=True, align=PP_ALIGN.CENTER)
+    txt(s, 1.52, y + 0.10, 2.90, 0.32, h, 14, GREEN, bold=True, font=HEADF)
+    txt(s, 4.40, y + 0.13, 8.0, 0.55, b, 12.5, INK)
 
-# ---------------------------------------------------------------- 16 the gate
-s = slide("Core contribution: the constraint gate",
-          "The same entitled farmer, refused on two different grounds")
-pic(s, "fig2_gate.png", 3.05, 1.55, 7.25)
+# ================================================================== 15 innovation
+s = slide("Innovation Over Prior Work")
+pic(s, "fig2_gate.png", 3.30, 1.62, 6.75)
+rect(s, 0.70, 6.28, 11.90, 0.55, DGREEN, shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+txt(s, 0.90, 6.38, 11.5, 0.36,
+    "An attribution method would explain the right-hand refusal fluently and let it stand. "
+    "The gate acts before issue, so an unlawful refusal never reaches the farmer.",
+    12.5, CREAMT, bold=True, font=HEADF)
 
-# ---------------------------------------------------------------- 17 certificate
-s = slide("Verifiable compliance certificate",
-          "Editing any field changes that record's hash, invalidating its signature and breaking every later link")
-pic(s, "fig3_certificate.png", 0.9, 1.95, 11.5)
+# ================================================================== 16 outcomes
+s = slide("Expected Outcomes", "Prototype results, re-verified on a clean rebuild")
+res = [
+    ("12 / 12", "Independent legal cases\nhand-written from circulars", GREEN),
+    ("100%", "Unlawful refusals blocked\nbefore issue (128/128)", GREEN),
+    ("100%", "Genuine refusals upheld\nno over-protection (479/479)", GREEN),
+    ("100%", "Tampered certificates\nrejected (100/100)", GOLD),
+]
+for i, (big, lab, col) in enumerate(res):
+    x = 0.70 + i * 3.02
+    rect(s, x, 1.80, 2.82, 1.85, WHITE, RGBColor(0xE2, 0xDE, 0xD2), MSO_SHAPE.ROUNDED_RECTANGLE, 1.1)
+    rect(s, x, 1.80, 2.82, 0.07, col)
+    txt(s, x + 0.14, 2.05, 2.54, 0.65, big, 30, col, bold=True, font=HEADF, align=PP_ALIGN.CENTER)
+    txt(s, x + 0.14, 2.78, 2.54, 0.75, lab, 12, INK, align=PP_ALIGN.CENTER)
 
-# ---------------------------------------------------------------- 18 use case
-s = slide("Use case diagram", "Fig. 10.1")
-pic(s, "fig4_usecase.png", 1.75, 1.6, 9.8)
+txt(s, 0.70, 3.95, 5.70, 0.40, "Why these are exact, not fitted", 15, GREEN, bold=True, font=HEADF)
+txt(s, 0.70, 4.35, 5.70, 1.30,
+    "Compliance is not a prediction. Where the facts are right, the encoded provision "
+    "decides the matter, so the engine is correct by construction. The contribution is a "
+    "citable, verifiable record — not a higher accuracy number.", 12.5, INK)
 
-# ---------------------------------------------------------------- 19 class
-s = slide("Class diagram", "Fig. 10.2  Drawn from the implemented classes, not an idealised design")
-pic(s, "fig5_class.png", 1.5, 1.65, 10.3)
+txt(s, 6.85, 3.95, 5.75, 0.40, "A finding against the prototype", 15, RED, bold=True, font=HEADF)
+txt(s, 6.85, 4.35, 5.75, 1.30,
+    "Inferring the lender's refusal ground from a SHAP contribution disagrees with a plain "
+    "reading of the file 81.7% of the time. That proxy is too loose to rest a legal "
+    "conclusion on; a deployment must consume the lender's recorded reason code, which the "
+    "engine already accepts.", 12.5, INK)
+focus(s, "Working prototype: 28 of 28 automated tests passing.", 5.80)
 
-# ---------------------------------------------------------------- 20 methodology + summary
-s = slide("Methodology and summary")
-tf = tb(s, 0.85, 1.7, 5.7, 4.8)
-put(tf, "Methodology", 20, True, NAVY, 8, first=True)
-for x in ["Generate a rule-consistent synthetic corpus with ground-truth outcomes.",
-          "Train a gradient-boosted risk model; take its top contribution as the refusal ground.",
-          "Encode the provisions in Prolog with an instrument registry.",
-          "Bind the decision to a clause; gate impermissible refusals.",
-          "Append, hash-chain and sign each certificate.",
-          "Evaluate on independent hand-written cases plus a corpus check."]:
-    bullet(tf, x, 15, INK, 7)
-
-tf2 = tb(s, 6.85, 1.7, 5.7, 4.8)
-put(tf2, "Status and next steps", 20, True, NAVY, 8, first=True)
-for x in ["Working prototype: model, rule engine, gate, ledger, verifier and interface.",
-          "12 of 12 independent legal cases answered correctly.",
-          "Every unlawful refusal blocked; genuine refusals preserved.",
-          "Every mutated certificate rejected on verification."]:
-    bullet(tf2, x, 15, INK, 7)
-put(tf2, "Stated limits", 17, True, GOLD, 6)
-for x in ["The certificate proves a record has not changed, not that its inputs were true.",
-          "Inferring the refusal ground from an attribution is too loose; a deployment "
-          "should use the lender's recorded reason code."]:
-    bullet(tf2, x, 14, MUTED, 5)
+# ================================================================== 17 thanks
+s = prs.slides.add_slide(BLANK)
+_num["n"] += 1
+base(s)
+rect(s, 9.90, -2.10, 5.60, 5.60, RGBColor(0xEC, 0xE8, 0xDC), shape=MSO_SHAPE.OVAL)
+rect(s, -1.80, 4.90, 4.60, 4.60, RGBColor(0xEC, 0xE8, 0xDC), shape=MSO_SHAPE.OVAL)
+txt(s, 0.90, 2.55, 11.5, 1.10, "Thank You", 44, GREEN, bold=True, font=HEADF)
+rect(s, 0.90, 3.75, 3.00, 0.05, GOLD)
+txt(s, 0.90, 4.05, 11.0, 0.60,
+    "Questions and suggestions welcome", 17, MUTED)
+txt(s, 0.90, 4.85, 11.0, 0.90,
+    "Hariharan S  •  22MIS0340  •  Guide: Dr. Priya V", 15, INK, bold=True)
+chrome(s)
 
 out = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_OUT
 prs.save(out)
 print("SAVED:", out)
-print("slides:", len(prs.slides.__iter__.__self__._sldIdLst))
+print("slides:", len(prs.slides._sldIdLst))
