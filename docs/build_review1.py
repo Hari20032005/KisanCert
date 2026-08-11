@@ -135,7 +135,7 @@ para("Fall Semester 2026-2027", 16, True, "c", 10)
 para("Department of Software and Systems Engineering", 14, True, "c", 2)
 para("SWE3004 - Software Design and Development Project", 14, True, "c", 2)
 para("Review - 1", 14, True, "c", 2)
-para("Date: 13.8.2026", 14, True, "c", 18)
+para("Date: 12.8.2026", 14, True, "c", 18)
 
 para("KisanCert: A Neuro-Symbolic Entitlement-Compliance Auditor for "
      "Priority-Sector Agricultural Credit with Verifiable Statutory Compliance Certificates",

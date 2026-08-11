@@ -152,7 +152,7 @@ put(m, "Department of Software and Systems Engineering", 13, False, MUTED, 2,
     align=PP_ALIGN.CENTER)
 put(m, "School of Computer Science Engineering and Information Systems", 13,
     False, MUTED, 2, align=PP_ALIGN.CENTER)
-put(m, "Fall Semester 2026-2027    |    Date: 13.8.2026", 13, False, MUTED, 0,
+put(m, "Fall Semester 2026-2027    |    Date: 12.8.2026", 13, False, MUTED, 0,
     align=PP_ALIGN.CENTER)
 _n["i"] = 1
 
