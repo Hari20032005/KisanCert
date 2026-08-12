@@ -340,8 +340,9 @@ objs = [
      "text and report the limits of the approach."),
 ]
 for i, (h, b) in enumerate(objs):
-    col, row = divmod(i, 2)
-    card(s, 0.70 + col * 6.10, 1.75 + row * 1.78, 5.70, 1.62, h, b, GREEN if i % 2 == 0 else GOLD)
+    row, col = divmod(i, 2)          # 2 columns x 3 rows
+    card(s, 0.70 + col * 6.10, 1.72 + row * 1.74, 5.70, 1.58, h, b,
+         GREEN if col == 0 else GOLD)
 
 # ================================================================== 11 proposed
 s = slide("Proposed System", "Six layers. The system audits a lending decision rather than producing one")
