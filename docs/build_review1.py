@@ -559,14 +559,19 @@ para("KisanCert closes that gap by pairing a risk model with a rule base encodin
      "rest on impermissible grounds before they are issued, detects breaches that survive an "
      "approval, and issues a signed certificate that any party can verify without access to the "
      "lender's systems.", 12, align="j")
-para("A working prototype has been implemented and evaluated. Twelve cases derived independently "
-     "from the instrument text are answered correctly, every unlawful refusal in the evaluation "
-     "corpus is blocked, genuine refusals are preserved, and every mutated certificate is "
-     "rejected on verification. Two limits are recorded deliberately: the certificate attests "
-     "only that a record has not changed since issue and not that its inputs were true, and the "
-     "practice of inferring the lender's refusal ground from a model attribution is too loose to "
-     "rely on, so a deployment should consume the lender's own recorded reason code, which the "
-     "engine already accepts.", 12, align="j")
+para("The work planned for the remainder of the semester is the construction and evaluation of "
+     "this system. Success will be judged on four criteria: whether every case written by hand "
+     "from the circular text is answered with the correct controlling provision; whether every "
+     "refusal identified as unlawful is blocked before it is issued; whether refusals resting on "
+     "genuine prudential grounds are still preserved, so that the system does not over-protect; "
+     "and whether any alteration to a stored certificate is detected on verification.",
+     12, align="j")
+para("Two limits are recorded in advance rather than discovered late. The certificate can attest "
+     "only that a record has not changed since it was issued, not that the facts entered were "
+     "true. And inferring the lender's ground for refusal from a model attribution is a "
+     "convenience rather than a sound basis for a legal conclusion, so a deployment should "
+     "consume the lender's own recorded reason code, which the design already accommodates.",
+     12, align="j")
 
 # ---------- references ----------
 heading("REFERENCES:")

@@ -442,33 +442,48 @@ txt(s, 0.90, 6.38, 11.5, 0.36,
     12.5, CREAMT, bold=True, font=HEADF)
 
 # ================================================================== 16 outcomes
-s = slide("Expected Outcomes", "Prototype results, re-verified on a clean rebuild")
-res = [
-    ("12 / 12", "Independent legal cases\nhand-written from circulars", GREEN),
-    ("100%", "Unlawful refusals blocked\nbefore issue (128/128)", GREEN),
-    ("100%", "Genuine refusals upheld\nno over-protection (479/479)", GREEN),
-    ("100%", "Tampered certificates\nrejected (100/100)", GOLD),
+s = slide("Expected Outcomes", "What the project will deliver, and how success will be judged")
+
+txt(s, 0.70, 1.72, 5.70, 0.40, "Deliverables", 17, GREEN, bold=True, font=HEADF)
+dels = [
+    ("Encoded rule base", "KCC, PSL and MISS provisions as executable predicates, each "
+     "resolving to a citable RBI circular."),
+    ("Working prototype", "Risk model, entitlement engine, constraint gate, certificate "
+     "ledger, verifier and browser interface."),
+    ("Verifiable certificates", "Hash-chained and digitally signed records that any party "
+     "can check offline."),
+    ("Evaluation framework", "Legal cases written independently from the circular text, "
+     "plus corpus and tamper testing."),
 ]
-for i, (big, lab, col) in enumerate(res):
-    x = 0.70 + i * 3.02
-    rect(s, x, 1.80, 2.82, 1.85, WHITE, RGBColor(0xE2, 0xDE, 0xD2), MSO_SHAPE.ROUNDED_RECTANGLE, 1.1)
-    rect(s, x, 1.80, 2.82, 0.07, col)
-    txt(s, x + 0.14, 2.05, 2.54, 0.65, big, 30, col, bold=True, font=HEADF, align=PP_ALIGN.CENTER)
-    txt(s, x + 0.14, 2.78, 2.54, 0.75, lab, 12, INK, align=PP_ALIGN.CENTER)
+y = 2.20
+for h, b in dels:
+    rect(s, 0.70, y, 5.70, 0.98, WHITE, RGBColor(0xE2, 0xDE, 0xD2), MSO_SHAPE.ROUNDED_RECTANGLE, 0.75)
+    rect(s, 0.70, y, 0.07, 0.98, GREEN)
+    txt(s, 0.94, y + 0.09, 5.30, 0.28, h, 13.5, GREEN, bold=True, font=HEADF)
+    txt(s, 0.94, y + 0.37, 5.30, 0.55, b, 11.5, INK)
+    y += 1.06
 
-txt(s, 0.70, 3.95, 5.70, 0.40, "Why these are exact, not fitted", 15, GREEN, bold=True, font=HEADF)
-txt(s, 0.70, 4.35, 5.70, 1.30,
-    "Compliance is not a prediction. Where the facts are right, the encoded provision "
-    "decides the matter, so the engine is correct by construction. The contribution is a "
-    "citable, verifiable record — not a higher accuracy number.", 12.5, INK)
+txt(s, 6.85, 1.72, 5.75, 0.40, "How success will be measured", 17, GOLD, bold=True, font=HEADF)
+crit = [
+    ("Rule fidelity", "Every hand-written legal case, derived from the circulars, must be "
+     "answered with the correct controlling provision."),
+    ("Gate effectiveness", "Every refusal identified as unlawful must be blocked before it "
+     "is issued, with none allowed through."),
+    ("No over-protection", "Refusals resting on genuine prudential grounds, such as a prior "
+     "default, must still stand."),
+    ("Tamper detection", "Any alteration to a stored certificate must be detected on "
+     "verification, without exception."),
+]
+y = 2.20
+for h, b in crit:
+    rect(s, 6.85, y, 5.75, 0.98, WHITE, RGBColor(0xE2, 0xDE, 0xD2), MSO_SHAPE.ROUNDED_RECTANGLE, 0.75)
+    rect(s, 6.85, y, 0.07, 0.98, GOLD)
+    txt(s, 7.09, y + 0.09, 5.35, 0.28, h, 13.5, GOLD, bold=True, font=HEADF)
+    txt(s, 7.09, y + 0.37, 5.35, 0.55, b, 11.5, INK)
+    y += 1.06
 
-txt(s, 6.85, 3.95, 5.75, 0.40, "A finding against the prototype", 15, RED, bold=True, font=HEADF)
-txt(s, 6.85, 4.35, 5.75, 1.30,
-    "Inferring the lender's refusal ground from a SHAP contribution disagrees with a plain "
-    "reading of the file 81.7% of the time. That proxy is too loose to rest a legal "
-    "conclusion on; a deployment must consume the lender's recorded reason code, which the "
-    "engine already accepts.", 12.5, INK)
-focus(s, "Working prototype: 28 of 28 automated tests passing.", 5.80)
+focus(s, "Next: build the rule base and the gate, then evaluate against the independent "
+         "legal cases and report the limits honestly at Review-2.", 6.55)
 
 # ================================================================== 17 thanks
 s = prs.slides.add_slide(BLANK)
