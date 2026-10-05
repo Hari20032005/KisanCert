@@ -219,6 +219,20 @@ with observed outcomes. The in-domain 0.65 is measured against a label this proj
 generated and says nothing about the world. The risk model is deliberately ordinary
 either way: it stands in for the lender's engine, and nothing is claimed in it.
 
+**One ground is accepted but never tested — a third known gap.** `KNOWN_GROUNDS`
+contains `kcc_registered`, but no entry of `REASON_CODE_MAP` reaches it and no violation
+rule tests it: `kcc_registered/2` occurs once in the rule base, as a precondition of MISS
+interest subvention, which the rule base itself notes is *not* a precondition of priority
+sector entitlement. The consequence is measurable. A PSL-entitled owner-cultivator with
+1.5 acres and a clean record, refused solely for not holding a KCC, comes back
+`final_decision: deny`, `unlawful_denial: False`, **no violations** — the gate never
+fires. Under PSL-25 that refusal looks unlawful, because priority-sector entitlement does
+not require KCC registration. No rule has been written for it, because there is no
+instrument text in hand that settles it, and inventing one is the error that defects 18
+and 19 were about. It is recorded here and pinned by a test instead. This sits alongside
+the two gaps in `eval/real_cases.py` (no Tamil Nadu standing direction; a cooperative's
+no-objection demand is not a *reason* at all).
+
 The certificate proves only that a record has not been altered since issue. It does not
 attest that the facts entered were true, and it assumes the issuing key is held honestly
 — though the key registry now records rotation and revocation, so a reader can at least
@@ -258,7 +272,7 @@ python3 -m src.data.augment -n 5000      # calibrated corpus + ground truth
 python3 -m src.model.train               # German Credit benchmark + in-domain model
 python3 -m eval.evaluate                 # all six parts
 python3 -m src.model.train_reason_classifier   # optional: free-text refusal reasons
-python3 -m pytest                        # 344 tests (269 + 75 for the classifier, one more opt-in)
+python3 -m pytest                        # 345 tests (269 + 76 for the classifier, one more opt-in)
 
 python3 -m uvicorn src.api.main:app --port 8077
 # http://127.0.0.1:8077

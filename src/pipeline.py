@@ -94,8 +94,22 @@ REASON_CODE_MAP = {
     "loan_amount_above_policy_limit": "loan_amount",
 }
 
-#: Grounds the rule base can test against a provision. A reason code outside
-#: this set is carried through unchanged and simply matches no violation rule.
+#: Reason codes the auditor accepts as already being in the fact vocabulary, so
+#: they are taken at face value rather than sent to the text classifier. A code
+#: outside this set and outside REASON_CODE_MAP is carried through unchanged and
+#: matches no violation rule.
+#:
+#: This set is NOT the same thing as "grounds a violation rule tests", and one
+#: member proves it. No reason code in REASON_CODE_MAP reaches `kcc_registered`,
+#: and `kcc_registered/2` appears exactly once in the rule base -- inside
+#: `kcc_scheme_loan/1`, as a precondition of MISS interest subvention, which the
+#: rule base itself notes "is not a precondition of priority sector entitlement".
+#: So a lender that records `kcc_registered` as its ground for refusing a
+#: PSL-entitled farmer gets silence: the ground is accepted, no violation rule
+#: tests it, and the refusal stands. Whether that refusal is lawful is an open
+#: question here, not a settled one -- see README, "What the numbers mean,
+#: honestly". It is left unresolved on purpose: writing a violation rule without
+#: instrument text behind it is the error this project exists to avoid.
 KNOWN_GROUNDS = {"credit_score", "landholding", "annual_income", "existing_emi",
                  "prior_default", "loan_amount", "kcc_registered"}
 

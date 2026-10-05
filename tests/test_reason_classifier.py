@@ -25,8 +25,8 @@ from src.model.reason_classifier import (
     ACTIONABLE, DATASET_PATH, LABELS, MAX_CHARS, MIN_FLOOR, PROVENANCE_TIERS,
     Classification, ReasonClassifier, ReasonClassifierError, dataset_sha256,
     decide, fit, load_dataset, normalise)
-from src.pipeline import (GROUND_SOURCE_RANK, KNOWN_GROUNDS, KisanCert,
-                          check_ground_support, resolve_ground)
+from src.pipeline import (GROUND_SOURCE_RANK, KNOWN_GROUNDS, REASON_CODE_MAP,
+                          KisanCert, check_ground_support, resolve_ground)
 from eval.golden_cases import GOLDEN_CASES, GOLDEN_DATE
 from eval.real_cases import REAL_CASES
 
@@ -278,6 +278,42 @@ def test_every_row_has_a_label_a_known_provenance_and_a_group():
     for r in rows:
         assert r["label"] in LABELS and r["provenance"] in PROVENANCE_TIERS
         assert r["group"] and r["source"] and r["label_basis"]
+
+
+def test_kcc_registered_is_accepted_as_a_ground_but_no_rule_tests_it(kc):
+    """A third known gap, pinned so it cannot be forgotten.
+
+    `kcc_registered` is in KNOWN_GROUNDS, so a lender recording it is taken at
+    face value and never sent to the classifier. But no REASON_CODE_MAP entry
+    reaches it and no violation rule tests it: `kcc_registered/2` occurs once in
+    the rule base, as a precondition of MISS subvention, which the rule base
+    itself notes is not a precondition of priority sector entitlement.
+
+    So a PSL-entitled farmer refused purely for not holding a KCC is left
+    refused. Under PSL-25 that looks unlawful. No rule is written for it here
+    because no instrument text in hand settles it; this test records the
+    behaviour rather than papering over it. If a future change makes the gate
+    fire on this case, this test should fail and be rewritten deliberately."""
+    assert "kcc_registered" in KNOWN_GROUNDS
+    assert "kcc_registered" not in set(REASON_CODE_MAP.values())
+
+    app = dict(occupation="farmer", farmer_category="owner_cultivator",
+               activity="crop_production", kcc_registered=0, crop="paddy",
+               landholding_acres=1.5, state="Bihar", annual_income=200000,
+               existing_emi=1000, loan_amount=120000, credit_score=720,
+               prior_default=0, collateral_demanded=0, rate_charged=7.0,
+               repaid_on_time=1)
+    r = kc.audit(app, bank_decision="deny", deny_reason_code="kcc_registered",
+                 decision_date="2026-09-01", app_id="KCCREG-GAP")
+
+    assert r.psl_entitled is True
+    # Taken at face value, not classified.
+    assert (r.ground, r.ground_source) == ("kcc_registered", "recorded_reason_code")
+    # And then nothing tests it. This is the gap.
+    assert r.final_decision == "deny"
+    assert r.unlawful_denial is False
+    assert not r.violations
+    assert r.ground_supported is None
 
 
 def test_an_author_written_topic_group_never_mixes_labels():
