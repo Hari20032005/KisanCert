@@ -225,7 +225,9 @@ function render(d) {
     <div class="block">
       <h2>${ICONS.bank} ${esc(L.bank_said)}</h2>
       <p class="quote">“${esc(p.ground_label)}”</p>
-      ${p.recorded_reason_code ? `<p style="font-size:14px;color:var(--ink-3);
+      ${p.ground_source_note ? `<p style="font-size:14px;color:var(--ink-3);
+        margin-top:9px">${esc(p.ground_source_note)}</p>` : ""}
+      ${p.recorded_reason_code && !p.ground_source_note ? `<p style="font-size:14px;color:var(--ink-3);
         margin-top:9px">The bank wrote this as:
         <code style="font-family:var(--mono)">${esc(p.recorded_reason_code)}</code></p>` : ""}
       ${p.ground_supported === false ? `<div class="flag">

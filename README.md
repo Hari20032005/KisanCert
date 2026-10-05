@@ -193,7 +193,7 @@ on the size-class distribution.
 instrument effective *after* that decision date is added to the registry at run time, and
 the assessment is made again. The certificate payload is byte-identical.
 
-Plus **269 tests passing**, an audit in **5.4 ms** (p95 6.0 ms, 200 runs, warm engine), and two AUC figures:
+Plus **347 tests passing**, an audit in **5.4 ms** (p95 6.0 ms, 200 runs, warm engine), and two AUC figures:
 
 ```
 Risk model, UCI German Credit (real repayment outcomes) .... AUC 0.82
@@ -257,7 +257,8 @@ python3 -m src.data.extract_real         # rebuild every real table from them
 python3 -m src.data.augment -n 5000      # calibrated corpus + ground truth
 python3 -m src.model.train               # German Credit benchmark + in-domain model
 python3 -m eval.evaluate                 # all six parts
-python3 -m pytest                        # 269 tests
+python3 -m src.model.train_reason_classifier   # optional: free-text refusal reasons
+python3 -m pytest                        # 347 tests (269 + 78 for the classifier, one more opt-in)
 
 python3 -m uvicorn src.api.main:app --port 8077
 # http://127.0.0.1:8077
@@ -302,6 +303,8 @@ src/rules/engine.py     pyswip wrapper, citations, violations, trace
 src/gate/gating.py      constraint gate (one-directional)
 src/pipeline.py         end-to-end audit orchestrator, ground resolution
 src/model/train.py      XGBoost risk model + UCI German Credit benchmark
+src/model/reason_classifier.py  free-text refusal reason -> ground, with abstention
+src/model/train_reason_classifier.py  its held-out evaluation and committed summary
 src/cert/certificate.py hash-chained, Ed25519-signed ledger + dated key registry
 src/cert/verify.py      per-certificate and whole-chain verification
 src/api/                FastAPI backend + browser UI
@@ -310,9 +313,40 @@ src/api/explanations.py plain-language certificate text in 5 languages
 src/api/static/farmer.html  the farmer-facing certificate page
 eval/golden_cases.py    22 independent hand-written cases
 eval/real_cases.py      8 fact patterns reconstructed from reported incidents
+eval/reason_classifier_summary.json  the classifier's evaluation, with its limits
+data/reasons/           refusal phrasings, one provenance tier per row
 eval/evaluate.py        six-part evaluation harness
-tests/                  269 pytest cases
+tests/                  347 pytest cases
 ```
+
+## Free-text refusal reasons
+
+`REASON_CODE_MAP` matches exact strings, so `no_land_title` is tested and
+`patta not available` is not: the text passes through, no rule matches, and the farmer
+loses a protection without anyone being told. `src/model/reason_classifier.py` reads a
+ground from the words (TF-IDF over character n-grams, logistic regression) and plugs into
+one place, `resolve_ground()`, strictly after the exact-code lookup.
+
+* It proposes a ground; the Prolog and the gate decide lawfulness, and neither was touched.
+  It can only widen what the existing rules can see, never create a refusal.
+* It returns only `landholding` and `credit_score`, the two grounds any violation rule
+  tests. Everything else, including procedural barriers such as a no-objection
+  certificate, is `other`, and for `other` it **abstains** and behaviour is exactly what
+  it was before.
+* A result is acted on only above a confidence floor (0.93) chosen from held-out data. It
+  is recorded as `ground_source: classified_from_text`, `ground_inferred: true`, with the
+  probability in `ground_support_note`. No payload field was added; every existing
+  certificate hash is unchanged.
+* Opt-in: it is used only if `models/reason_classifier.joblib` exists.
+
+**Read the limits before relying on it.** The training data is 239 rows, of which 12 come
+from outside the author (headlines and journalists' descriptions, no bank-authored text)
+and 223 were written by the author. Scores on the author's rows measure self-consistency.
+Fresh phrasings of a regional record term mostly stay *below* the floor and stay silent;
+the classifier recognises terms it was shown and does not generalise to ones it was not.
+The numbers, per stratum, and what they do not support, are in
+[`eval/reason_classifier_summary.json`](eval/reason_classifier_summary.json) and
+[`data/reasons/README.md`](data/reasons/README.md).
 
 ## Corrections made after the Review-1 build
 
