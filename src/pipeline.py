@@ -17,6 +17,15 @@ not equally good.
       prefers. The conclusion then rests on the lender's own statement of why
       it refused.
 
+  classified_from_text -- the lender recorded its reason as free text rather
+      than as a code the exact-string map knows ("patta not available"), and a
+      text classifier read a ground from it with a confidence at or above a
+      floor chosen from held-out data. Always ground_inferred, because the
+      lender recorded words, not a category. Below the floor the classifier
+      abstains and the text passes through exactly as it did before the
+      classifier existed. See src/model/reason_classifier.py for what the
+      training data is, and is not.
+
   model_attribution -- the feature with the largest positive contribution in
       the risk model, used only where no reason code is available. This is a
       convenience. The evaluation harness measures how often it disagrees with
@@ -30,6 +39,7 @@ from dataclasses import dataclass, asdict, field
 from datetime import date
 from typing import Optional
 
+from src.model.reason_classifier import ReasonClassifier
 from src.model.train import RiskModel
 from src.rules.engine import EntitlementEngine
 from src.gate.gating import apply_gate
@@ -84,8 +94,22 @@ REASON_CODE_MAP = {
     "loan_amount_above_policy_limit": "loan_amount",
 }
 
-#: Grounds the rule base can test against a provision. A reason code outside
-#: this set is carried through unchanged and simply matches no violation rule.
+#: Reason codes the auditor accepts as already being in the fact vocabulary, so
+#: they are taken at face value rather than sent to the text classifier. A code
+#: outside this set and outside REASON_CODE_MAP is carried through unchanged and
+#: matches no violation rule.
+#:
+#: This set is NOT the same thing as "grounds a violation rule tests", and one
+#: member proves it. No reason code in REASON_CODE_MAP reaches `kcc_registered`,
+#: and `kcc_registered/2` appears exactly once in the rule base -- inside
+#: `kcc_scheme_loan/1`, as a precondition of MISS interest subvention, which the
+#: rule base itself notes "is not a precondition of priority sector entitlement".
+#: So a lender that records `kcc_registered` as its ground for refusing a
+#: PSL-entitled farmer gets silence: the ground is accepted, no violation rule
+#: tests it, and the refusal stands. Whether that refusal is lawful is an open
+#: question here, not a settled one -- see README, "What the numbers mean,
+#: honestly". It is left unresolved on purpose: writing a violation rule without
+#: instrument text behind it is the error this project exists to avoid.
 KNOWN_GROUNDS = {"credit_score", "landholding", "annual_income", "existing_emi",
                  "prior_default", "loan_amount", "kcc_registered"}
 
@@ -96,17 +120,52 @@ def compute_dti(app: dict) -> float:
                   + int(app.get("loan_amount", 0)) * 0.10) / income, 3)
 
 
+#: Where a ground can come from, best first. A rank, not a score: a higher source is
+#: always preferred and is never overridden by a lower one. Free text is read only
+#: where no recorded code matched, and the risk model is consulted only where the
+#: lender recorded nothing at all.
+GROUND_SOURCE_RANK = {
+    "recorded_reason_code": 3,
+    "classified_from_text": 2,
+    "model_attribution": 1,
+    "none": 0,
+}
+
+
 def resolve_ground(deny_reason_code: Optional[str],
-                   model_top_driver: Optional[str]) -> tuple[Optional[str], str, bool]:
+                   model_top_driver: Optional[str],
+                   classifier: Optional[ReasonClassifier] = None,
+                   trace: Optional[dict] = None
+                   ) -> tuple[Optional[str], str, bool]:
     """Return (ground, source, inferred).
 
-    A recorded reason code always wins. Model attribution is the fallback and
-    is flagged as inferred so the certificate can say so.
+    In order of preference:
+
+    1. A recorded reason code the exact-string map (or the fact vocabulary)
+       recognises. This always wins.
+    2. The lender's free text, read by `classifier` -- but only where the
+       classifier clears its confidence floor. Marked inferred.
+    3. Where the classifier abstains, or none is supplied, an unrecognised code
+       passes through unchanged, as before: the rule base matches nothing and the
+       refusal stands. Abstention never falls through to model attribution,
+       because the lender did record a reason.
+    4. Model attribution, only where no reason was recorded. Marked inferred.
+
+    `trace`, when given, receives the classifier's verdict under "classification"
+    when (and only when) it was acted on, so the caller can say how confident it
+    was without this function changing its return shape.
     """
     if deny_reason_code:
         code = str(deny_reason_code).strip().lower()
-        ground = REASON_CODE_MAP.get(code, code)
-        return ground, "recorded_reason_code", False
+        if code in REASON_CODE_MAP or code in KNOWN_GROUNDS:
+            return REASON_CODE_MAP.get(code, code), "recorded_reason_code", False
+        if classifier is not None:
+            verdict = classifier.classify(str(deny_reason_code))
+            if verdict.ground is not None:
+                if trace is not None:
+                    trace["classification"] = verdict
+                return verdict.ground, "classified_from_text", True
+        return code, "recorded_reason_code", False
     if model_top_driver:
         return model_top_driver, "model_attribution", True
     return None, "none", False
@@ -138,7 +197,8 @@ GROUND_SUPPORT_TESTS = {
 
 
 def check_ground_support(app: dict, ground: Optional[str],
-                         decision: str) -> tuple[Optional[bool], str]:
+                         decision: str, source: str = "recorded_reason_code"
+                         ) -> tuple[Optional[bool], str]:
     """Is the recorded ground borne out by the application's own data?
 
     Returns (supported, note). `supported` is None where the ground is not one
@@ -159,6 +219,11 @@ def check_ground_support(app: dict, ground: Optional[str],
     holds, contradiction = test
     if holds(app):
         return True, f"the application data bears out the ground {ground!r}"
+    if source == "classified_from_text":
+        # The lender did not record a category; a classifier read one from its
+        # words. A certificate must not say "recorded as" about that.
+        contradiction = contradiction.replace(
+            "recorded as", "read from the reason text as", 1)
     return False, contradiction
 
 
@@ -280,7 +345,7 @@ class AuditResult:
     model_top_driver: str
     # ground for the refusal
     ground: Optional[str]
-    ground_source: str               # recorded_reason_code | model_attribution | none
+    ground_source: str               # recorded_reason_code | classified_from_text | model_attribution | none
     ground_inferred: bool
     # L2 symbolic
     kcc_eligible: bool
@@ -328,9 +393,14 @@ class AuditResult:
 
 
 class KisanCert:
-    def __init__(self):
+    def __init__(self, reason_classifier="auto"):
+        """reason_classifier: "auto" loads models/reason_classifier.joblib if it has
+        been trained and otherwise runs without one; None disables free-text
+        classification; or pass a ReasonClassifier."""
         self.model = RiskModel()
         self.engine = EntitlementEngine()
+        self.reason_classifier = (ReasonClassifier.load()
+                                  if reason_classifier == "auto" else reason_classifier)
 
     def audit(self, app: dict, app_id: str = "app",
               bank_decision: Optional[str] = None,
@@ -356,8 +426,11 @@ class KisanCert:
         else:
             decision, decision_source = pred["decision"], "model_simulated"
 
+        trace: dict = {}
         ground, ground_source, inferred = resolve_ground(
-            deny_reason_code, pred["top_driver"] if decision == "deny" else None)
+            deny_reason_code, pred["top_driver"] if decision == "deny" else None,
+            classifier=self.reason_classifier if decision == "deny" else None,
+            trace=trace)
 
         eng_app = dict(app, dti=compute_dti(app))
         ent = self.engine.evaluate(
@@ -365,7 +438,17 @@ class KisanCert:
             deny_driver=ground if decision == "deny" else None,
             decision_date=on_date)
 
-        supported, support_note = check_ground_support(app, ground, decision)
+        supported, support_note = check_ground_support(app, ground, decision,
+                                                       ground_source)
+        verdict = trace.get("classification")
+        if verdict is not None:
+            # The signed record already carries this free-text field, so how the
+            # ground was obtained goes here rather than into a new payload field.
+            support_note = (support_note + "; " if support_note else "") + (
+                f"ground read from the lender's own words by a text classifier "
+                f"(probability {verdict.confidence:.2f}, floor "
+                f"{self.reason_classifier.floor:.2f}); the lender did not record "
+                f"this category")
 
         gate = apply_gate(decision, ent.lawful_decision,
                           ent.unlawful_denial, ent.controlling_clause)

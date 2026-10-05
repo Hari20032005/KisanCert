@@ -193,7 +193,7 @@ on the size-class distribution.
 instrument effective *after* that decision date is added to the registry at run time, and
 the assessment is made again. The certificate payload is byte-identical.
 
-Plus **269 tests passing**, an audit in **5.4 ms** (p95 6.0 ms, 200 runs, warm engine), and two AUC figures:
+Plus **347 tests passing**, an audit in **5.4 ms** (p95 6.0 ms, 200 runs, warm engine), and two AUC figures:
 
 ```
 Risk model, UCI German Credit (real repayment outcomes) .... AUC 0.82
@@ -218,6 +218,20 @@ an *upper bound* — and even there, the inferred ground is wrong in one refusal
 with observed outcomes. The in-domain 0.65 is measured against a label this project
 generated and says nothing about the world. The risk model is deliberately ordinary
 either way: it stands in for the lender's engine, and nothing is claimed in it.
+
+**One ground is accepted but never tested — a third known gap.** `KNOWN_GROUNDS`
+contains `kcc_registered`, but no entry of `REASON_CODE_MAP` reaches it and no violation
+rule tests it: `kcc_registered/2` occurs once in the rule base, as a precondition of MISS
+interest subvention, which the rule base itself notes is *not* a precondition of priority
+sector entitlement. The consequence is measurable. A PSL-entitled owner-cultivator with
+1.5 acres and a clean record, refused solely for not holding a KCC, comes back
+`final_decision: deny`, `unlawful_denial: False`, **no violations** — the gate never
+fires. Under PSL-25 that refusal looks unlawful, because priority-sector entitlement does
+not require KCC registration. No rule has been written for it, because there is no
+instrument text in hand that settles it, and inventing one is the error that defects 18
+and 19 were about. It is recorded here and pinned by a test instead. This sits alongside
+the two gaps in `eval/real_cases.py` (no Tamil Nadu standing direction; a cooperative's
+no-objection demand is not a *reason* at all).
 
 The certificate proves only that a record has not been altered since issue. It does not
 attest that the facts entered were true, and it assumes the issuing key is held honestly
@@ -257,7 +271,8 @@ python3 -m src.data.extract_real         # rebuild every real table from them
 python3 -m src.data.augment -n 5000      # calibrated corpus + ground truth
 python3 -m src.model.train               # German Credit benchmark + in-domain model
 python3 -m eval.evaluate                 # all six parts
-python3 -m pytest                        # 269 tests
+python3 -m src.model.train_reason_classifier   # optional: free-text refusal reasons
+python3 -m pytest                        # 345 tests (269 + 76 for the classifier, one more opt-in)
 
 python3 -m uvicorn src.api.main:app --port 8077
 # http://127.0.0.1:8077
@@ -302,6 +317,8 @@ src/rules/engine.py     pyswip wrapper, citations, violations, trace
 src/gate/gating.py      constraint gate (one-directional)
 src/pipeline.py         end-to-end audit orchestrator, ground resolution
 src/model/train.py      XGBoost risk model + UCI German Credit benchmark
+src/model/reason_classifier.py  free-text refusal reason -> ground, with abstention
+src/model/train_reason_classifier.py  its held-out evaluation and committed summary
 src/cert/certificate.py hash-chained, Ed25519-signed ledger + dated key registry
 src/cert/verify.py      per-certificate and whole-chain verification
 src/api/                FastAPI backend + browser UI
@@ -310,9 +327,57 @@ src/api/explanations.py plain-language certificate text in 5 languages
 src/api/static/farmer.html  the farmer-facing certificate page
 eval/golden_cases.py    22 independent hand-written cases
 eval/real_cases.py      8 fact patterns reconstructed from reported incidents
+eval/reason_classifier_summary.json  the classifier's evaluation, with its limits
+data/reasons/           refusal phrasings, one provenance tier per row
 eval/evaluate.py        six-part evaluation harness
-tests/                  269 pytest cases
+tests/                  347 pytest cases
 ```
+
+## Free-text refusal reasons
+
+`REASON_CODE_MAP` matches exact strings, so `no_land_title` is tested and
+`patta not available` is not: the text passes through, no rule matches, and the farmer
+loses a protection without anyone being told. `src/model/reason_classifier.py` reads a
+ground from the words (TF-IDF over character n-grams, logistic regression) and plugs into
+one place, `resolve_ground()`, strictly after the exact-code lookup.
+
+* It proposes a ground; the Prolog and the gate decide lawfulness, and neither was touched.
+  It can only widen what the existing rules can see, never create a refusal.
+* It returns only `landholding` and `credit_score`, the two grounds any violation rule
+  tests. Everything else, including procedural barriers such as a no-objection
+  certificate, is `other`, and for `other` it **abstains** and behaviour is exactly what
+  it was before.
+* A result is acted on only above a confidence floor (0.99) chosen from held-out data. It
+  is recorded as `ground_source: classified_from_text`, `ground_inferred: true`, with the
+  probability in `ground_support_note`. No payload field was added; every existing
+  certificate hash is unchanged.
+* Opt-in: it is used only if `models/reason_classifier.joblib` exists.
+
+**Read the limits before relying on it.** The training data is 274 rows. 35 were fetched
+with `curl` from named institutional and press sources — SLBC agendas and minutes, a state
+SLBC rejection-reason table, RBI working-group and Ombudsman findings, quoted farmer
+speech — and machine-checked to appear verbatim in the saved page. 12 older rows name a
+source whose page was never opened. 223 were written by the author, and scores on those
+measure self-consistency.
+
+On the 35 fetched rows the correct ground ranks first **31/35 = 88.6%** (95% CI
+0.74–0.955) with **zero unsafe decisions**. But adding them pushed the derived floor from
+0.93 to 0.99, because nothing lower stays clean on every held-out view once real text is
+in — and at 0.99 the classifier acts on only **1 of 17** actionable real phrasings. It is
+safe and nearly silent. Ranking the right ground and being confident enough to say so are
+different things, and only the first is demonstrated.
+
+Two gaps matter. There is still **no text a bank wrote to an applicant** — a rejection
+letter is not public, and a bankers' committee minute is a different register. And the
+**regional land-record vocabulary is still author-written**: every fetched page was
+searched for `patta`, `adangal`, `pahani`, `7/12`, `khatauni` and the rest, and those
+terms appear in land-administration contexts, not as a recorded ground of refusal. That
+vocabulary is the part of the classifier that matters most and the part with the least
+real evidence behind it.
+
+The numbers, per stratum, and what they do not support, are in
+[`eval/reason_classifier_summary.json`](eval/reason_classifier_summary.json) and
+[`data/reasons/README.md`](data/reasons/README.md).
 
 ## Corrections made after the Review-1 build
 

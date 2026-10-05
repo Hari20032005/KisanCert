@@ -419,6 +419,75 @@ _GROUND_FALLBACK = {
 }
 
 
+# ---------------------------------------------------------------------------
+# Where the ground came from, when the bank wrote words rather than a code
+#
+# When the lender's reason was free text and a classifier read a ground from it
+# (ground_source == "classified_from_text"), the farmer must see two different
+# things kept apart: what the bank actually wrote, in its own words, and the
+# category our system took it to mean. The second is an automated reading and
+# may be wrong, so it is labelled as such and never shown as if the bank said it.
+#
+# THE hi/kn/mr/ta TEXT BELOW IS NOT VERIFIED by a native speaker, exactly like
+# every other translated string in this file; the interface already shows the
+# unverified notice in those languages. English is authoritative.
+# ---------------------------------------------------------------------------
+GROUND_SOURCE_NOTES = {
+    "classified_from_text": {
+        "en": "The bank wrote this reason in its own words, not as a standard "
+              "code. Our system read it as a reason about \u201c{reading}\u201d. "
+              "This is an automated reading and may be wrong; the person "
+              "reviewing your case should check it against the bank's own words.",
+        "hi": "बैंक ने यह कारण अपने शब्दों में लिखा, किसी मानक कोड के रूप में नहीं। "
+              "हमारी प्रणाली ने इसे \u201c{reading}\u201d से जुड़ा कारण समझा। यह एक "
+              "स्वचालित अनुमान है और ग़लत हो सकता है; आपके मामले की समीक्षा करने वाला "
+              "व्यक्ति इसे बैंक के अपने शब्दों से मिलाकर जाँचे।",
+        "kn": "ಬ್ಯಾಂಕ್ ಈ ಕಾರಣವನ್ನು ತನ್ನದೇ ಮಾತುಗಳಲ್ಲಿ ಬರೆದಿದೆ, ಪ್ರಮಾಣಿತ ಕೋಡ್ ಆಗಿ "
+              "ಅಲ್ಲ. ನಮ್ಮ ವ್ಯವಸ್ಥೆ ಇದನ್ನು \u201c{reading}\u201d ಕುರಿತ ಕಾರಣವೆಂದು "
+              "ಓದಿಕೊಂಡಿದೆ. ಇದು ಸ್ವಯಂಚಾಲಿತ ಅರ್ಥೈಸುವಿಕೆ ಮತ್ತು ತಪ್ಪಾಗಿರಬಹುದು; ನಿಮ್ಮ "
+              "ಪ್ರಕರಣವನ್ನು ಪರಿಶೀಲಿಸುವವರು ಇದನ್ನು ಬ್ಯಾಂಕಿನ ಸ್ವಂತ ಮಾತುಗಳೊಂದಿಗೆ "
+              "ಹೋಲಿಸಿ ನೋಡಬೇಕು.",
+        "mr": "बँकेने हे कारण स्वतःच्या शब्दांत लिहिले आहे, प्रमाणित कोड म्हणून नाही. "
+              "आमच्या प्रणालीने याचा अर्थ \u201c{reading}\u201d संबंधीचे कारण असा लावला "
+              "आहे. हा स्वयंचलित अर्थ आहे आणि चुकीचा असू शकतो; तुमच्या प्रकरणाची "
+              "तपासणी करणाऱ्या व्यक्तीने तो बँकेच्या स्वतःच्या शब्दांशी ताडून पाहावा.",
+        "ta": "வங்கி இந்தக் காரணத்தைத் தனது சொந்த வார்த்தைகளில் எழுதியுள்ளது, "
+              "நிலையான குறியீடாக அல்ல. எங்கள் அமைப்பு இதை \u201c{reading}\u201d "
+              "தொடர்பான காரணமாகப் புரிந்துகொண்டது. இது தானியங்கி புரிதல்; "
+              "தவறாக இருக்கலாம். உங்கள் வழக்கை மறுபரிசீலனை செய்பவர் இதை வங்கியின் "
+              "சொந்த வார்த்தைகளுடன் ஒப்பிட்டுப் பார்க்க வேண்டும்.",
+    },
+}
+
+#: What the classifier's ground means, in a few words, for the note above. Only the
+#: grounds the classifier can return are listed.
+GROUND_READING = {
+    "landholding": {
+        "en": "land ownership or land records",
+        "hi": "भूमि का स्वामित्व या भूमि अभिलेख",
+        "kn": "ಭೂಮಿಯ ಒಡೆತನ ಅಥವಾ ಭೂ ದಾಖಲೆಗಳು",
+        "mr": "जमिनीची मालकी किंवा जमिनीच्या नोंदी",
+        "ta": "நில உரிமை அல்லது நில ஆவணங்கள்"},
+    "credit_score": {
+        "en": "credit score or credit history",
+        "hi": "क्रेडिट स्कोर या क्रेडिट इतिहास",
+        "kn": "ಕ್ರೆಡಿಟ್ ಸ್ಕೋರ್ ಅಥವಾ ಕ್ರೆಡಿಟ್ ಇತಿಹಾಸ",
+        "mr": "क्रेडिट स्कोअर किंवा क्रेडिट इतिहास",
+        "ta": "கடன் மதிப்பெண் அல்லது கடன் வரலாறு"},
+}
+
+
+def ground_source_note(source: str, ground: str, lang: str) -> str:
+    """The caution that goes with a ground the bank did not record as a category.
+    Empty for every other source, whose presentation is unchanged."""
+    table = GROUND_SOURCE_NOTES.get(source)
+    if not table:
+        return ""
+    reading = GROUND_READING.get(ground)
+    return _pick(table, lang).format(
+        reading=_pick(reading, lang) if reading else (ground or ""))
+
+
 def ground_label(recorded_code: str, ground: str, lang: str) -> str:
     """What the bank said, in words. Falls back to the raw code if unknown."""
     for key, table in ((recorded_code, GROUND_LABELS), (ground, _GROUND_FALLBACK)):
@@ -470,9 +539,14 @@ def explain(payload: dict, lang: str = "en") -> dict:
         "headline": headline,
         "detail": detail,
         "ground": payload.get("ground"),
+        "ground_source": payload.get("ground_source") or "",
+        "ground_source_note": ground_source_note(payload.get("ground_source") or "",
+                                                 payload.get("ground") or "", lang),
         "recorded_reason_code": payload.get("recorded_reason_code") or "",
-        "ground_label": ground_label(payload.get("recorded_reason_code") or "",
-                                     payload.get("ground") or "", lang),
+        "ground_label": (payload.get("recorded_reason_code") or ""
+                         if payload.get("ground_source") == "classified_from_text"
+                         else ground_label(payload.get("recorded_reason_code") or "",
+                                           payload.get("ground") or "", lang)),
         "ground_supported": payload.get("ground_supported"),
         "rule_text": _pick(meaning, lang) if meaning else "",
         "breaches": breaches,
