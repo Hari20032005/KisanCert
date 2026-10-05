@@ -1,0 +1,8 @@
+"# Agriculture Census 2015-16 (Phase-I), All India Report, Tables 1(a)-(c), 2015-16 column. Size groups: Marginal <1 ha, Small 1-2 ha, Semi-Medium 2-4 ha, Medium 4-10 ha, Large 10+ ha. Small and marginal together are 86.07% of all operational holdings."
+size_group,holdings_thousands,area_operated_thousand_ha,avg_size_ha,pct_of_holdings
+Marginal,100251,37923,0.38,68.45
+Small,25809,36151,1.4,17.62
+Semi-Medium,13993,37619,2.69,9.55
+Medium,5561,31810,5.72,3.8
+Large,838,14314,17.07,0.57
+All Sizes,146454,157817,1.08,100.0

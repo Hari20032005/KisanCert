@@ -1,0 +1,10 @@
+"# NSS Report 587, Statement 5.1A (NSS 77th round, 2019). Average monthly income per agricultural household by source, by size class ('paid out expenses' approach)."
+size_class_ha,wages,leasing_out_land,crop_production,farming_of_animals,non_farm_business,total_monthly_income_rs
+<0.01,6435,254,1660,2084,772,11204
+0.01-0.40,4491,189,977,1162,703,7522
+0.40-1.00,3906,76,2683,1335,570,8571
+1.01-2.00,3647,74,5269,1845,613,11449
+2.01-4.00,3548,146,9432,2551,758,16435
+4.01-10.00,4273,451,19645,3451,472,28292
+10.00+,3943,581,43599,11473,1162,60758
+allsizes,4063,134,3798,1582,641,10218

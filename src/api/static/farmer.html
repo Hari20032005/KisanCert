@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compliance certificate — KisanCert</title>
+<style>
+/* ---------------------------------------------------------------------------
+   Designed for a phone held outdoors by someone who may be reading it once,
+   under pressure, possibly with an official standing next to them. So: large
+   type, high contrast, one idea per block, and a print layout that fits on a
+   single sheet. Earth tones because the subject is farming, but muted — this
+   is a document someone hands to a grievance officer, not a brochure.
+--------------------------------------------------------------------------- */
+:root{
+  --paper:#fdfcf8; --card:#ffffff; --line:#ddd8c9;
+  --ink:#1a1712; --ink-2:#55503f; --ink-3:#86806c;
+  --soil:#6b4f2a; --wheat:#c8922a; --leaf:#2e6b3e;
+  --good:#1d6b3f; --good-bg:#e9f3ec;
+  --bad:#a33227;  --bad-bg:#faece9;
+  --warn:#8a5a12; --warn-bg:#fdf2de;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",
+         "Noto Sans Devanagari","Noto Sans Tamil","Noto Sans Kannada",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font:18px/1.6 var(--sans);-webkit-text-size-adjust:100%;
+}
+.wrap{max-width:660px;margin:0 auto;padding:16px 16px 56px}
+
+/* ---- header ---- */
+header{display:flex;align-items:center;gap:12px;padding:10px 0 18px}
+.mark{width:34px;height:34px;flex:none}
+.brand{font-weight:700;font-size:17px;letter-spacing:-.01em}
+.brand small{display:block;font-weight:500;font-size:13px;color:var(--ink-3)}
+.langbar{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.lang{
+  appearance:none;border:1.5px solid var(--line);background:var(--card);
+  color:var(--ink-2);font:inherit;font-size:15px;font-weight:600;
+  padding:7px 12px;border-radius:9px;cursor:pointer;min-height:42px;
+}
+.lang:hover{border-color:var(--soil)}
+.lang[aria-pressed="true"]{background:var(--soil);border-color:var(--soil);color:#fff}
+
+/* ---- the verdict ---- */
+.verdict{
+  border-radius:16px;padding:22px 20px;margin-bottom:18px;
+  border:2px solid var(--line);display:flex;gap:16px;align-items:flex-start;
+}
+.verdict.good{background:var(--good-bg);border-color:var(--good)}
+.verdict.bad{background:var(--bad-bg);border-color:var(--bad)}
+.verdict .ico{width:44px;height:44px;flex:none}
+.verdict h1{margin:0 0 6px;font-size:25px;line-height:1.25;letter-spacing:-.02em}
+.verdict.good h1{color:var(--good)}
+.verdict.bad h1{color:var(--bad)}
+.verdict p{margin:0;font-size:17px;color:var(--ink-2)}
+
+/* ---- blocks ---- */
+.block{
+  background:var(--card);border:1.5px solid var(--line);border-radius:14px;
+  padding:18px 20px;margin-bottom:14px;
+}
+.block h2{
+  margin:0 0 10px;font-size:14px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.08em;color:var(--ink-3);display:flex;align-items:center;gap:8px;
+}
+.block h2 svg{width:19px;height:19px;flex:none}
+.block p{margin:0;font-size:18px}
+.quote{
+  font-size:20px;font-weight:650;color:var(--soil);
+  padding:12px 16px;background:#f6f1e4;border-radius:10px;
+  border-left:5px solid var(--wheat);
+}
+.flag{
+  margin-top:12px;padding:12px 14px;border-radius:10px;font-size:16px;
+  background:var(--warn-bg);border-left:5px solid var(--warn);color:var(--ink);
+}
+.breach{padding:14px 0;border-top:1.5px solid var(--line)}
+.breach:first-of-type{border-top:0;padding-top:0}
+.breach p{font-size:17px;margin:0 0 6px}
+.breach code{font-family:var(--mono);font-size:14px;color:var(--ink-3)}
+.next{background:#eef4ea;border-color:var(--leaf)}
+.next .where{font-size:19px;font-weight:650;color:var(--leaf)}
+
+/* ---- the citation: never translated ---- */
+.official{background:#f4f2ec;border-style:dashed}
+.official .cite{
+  font-family:var(--mono);font-size:14.5px;line-height:1.55;color:var(--ink);
+  word-break:break-word;
+}
+.official .clause{font-weight:700;font-size:16px;display:block;margin-bottom:6px}
+.official .asat{margin-top:10px;font-size:14px;color:var(--ink-3)}
+
+/* ---- verify ---- */
+.verify{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.verify .qr{width:132px;height:132px;flex:none;background:#fff;padding:8px;
+  border:1.5px solid var(--line);border-radius:10px}
+.verify .qr svg{width:100%;height:100%;display:block}
+.verify .side{flex:1;min-width:190px}
+.verify .url{font-family:var(--mono);font-size:12.5px;color:var(--ink-3);
+  word-break:break-all;margin-top:8px}
+.ok-badge{display:inline-flex;align-items:center;gap:7px;font-weight:650;
+  font-size:16px;color:var(--good)}
+.ok-badge.bad{color:var(--bad)}
+
+/* ---- footers ---- */
+.meta{display:flex;gap:22px;flex-wrap:wrap;font-size:15px;color:var(--ink-3);
+  padding:4px 2px 14px}
+.meta b{color:var(--ink-2);font-weight:650}
+.caveat{font-size:15px;color:var(--ink-3);line-height:1.55;padding:0 2px}
+.unverified{
+  background:var(--warn-bg);border:1.5px solid var(--warn);border-radius:10px;
+  padding:11px 14px;font-size:15px;margin-bottom:16px;color:var(--ink);
+}
+.actions{display:flex;gap:10px;margin:22px 0 10px;flex-wrap:wrap}
+.btn{
+  appearance:none;border:0;background:var(--soil);color:#fff;font:inherit;
+  font-weight:650;font-size:17px;padding:14px 26px;border-radius:11px;
+  cursor:pointer;min-height:50px;
+}
+.btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.loading,.error{text-align:center;padding:70px 20px;color:var(--ink-3);font-size:17px}
+
+@media print{
+  body{background:#fff;font-size:12pt}
+  .langbar,.actions{display:none}
+  .wrap{max-width:100%;padding:0}
+  .block,.verdict{break-inside:avoid;border-color:#999}
+  .verdict{background:#fff !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="20" r="19" fill="#f6f1e4" stroke="#c8922a" stroke-width="2"/>
+      <path d="M20 31V15" stroke="#6b4f2a" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M20 21c0-4 3-7 7-7 0 4-3 7-7 7zM20 25c0-4-3-7-7-7 0 4 3 7 7 7z"
+            fill="#2e6b3e"/>
+    </svg>
+    <div class="brand">KisanCert<small id="brandSub">Compliance certificate</small></div>
+    <div class="langbar" id="langbar"></div>
+  </header>
+
+  <div id="root"><div class="loading">Loading…</div></div>
+</div>
+
+<script>
+"use strict";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SEQ = Number(location.pathname.split("/").filter(Boolean).pop());
+let lang = (() => {
+  const q = new URLSearchParams(location.search).get("lang");
+  if (q) return q;
+  try { return localStorage.getItem("kc-farmer-lang") || "en"; } catch(e) { return "en"; }
+})();
+
+const ICONS = {
+  shield: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+    stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`,
+  stop: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+    stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6"/></svg>`,
+  check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+    stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg>`,
+  bank: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+    stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18L12 4 3 10z"/><path d="M5 10v8m5-8v8m4-8v8m5-8v8M3 19h18"/></svg>`,
+  book: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+    stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z"/></svg>`,
+  alert: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+    stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4m0 3h.01"/></svg>`,
+  signpost: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+    stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h11l3 2.5L16 12H5z"/></svg>`,
+  seal: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+    stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="6"/><path d="m8.5 15.5-1 6 4.5-2.5 4.5 2.5-1-6"/></svg>`,
+};
+
+async function load() {
+  let d;
+  try {
+    const r = await fetch(`/api/certificate/${SEQ}?lang=${encodeURIComponent(lang)}`);
+    if (r.status === 404) {
+      document.getElementById("root").innerHTML =
+        `<div class="error">No certificate numbered ${esc(SEQ)}.</div>`;
+      return;
+    }
+    if (!r.ok) throw new Error(r.statusText);
+    d = await r.json();
+  } catch (e) {
+    document.getElementById("root").innerHTML =
+      `<div class="error">Could not load this certificate. ${esc(e.message)}</div>`;
+    return;
+  }
+  render(d);
+  loadQR();
+}
+
+function renderLangs(languages) {
+  document.getElementById("langbar").innerHTML = Object.entries(languages)
+    .map(([code, name]) =>
+      `<button class="lang" data-lang="${code}" aria-pressed="${code === lang}">${esc(name)}</button>`)
+    .join("");
+  document.querySelectorAll(".lang").forEach(b => b.onclick = () => {
+    lang = b.dataset.lang;
+    try { localStorage.setItem("kc-farmer-lang", lang); } catch(e) {}
+    history.replaceState(null, "", `?lang=${lang}`);
+    load();
+  });
+}
+
+function render(d) {
+  const p = d.plain, L = p.labels, c = d.certificate, v = d.verification;
+  document.documentElement.lang = p.lang;
+  document.getElementById("brandSub").textContent = L.title;
+  renderLangs(d.languages);
+
+  const notice = p.unverified_notice
+    ? `<div class="unverified">${esc(p.unverified_notice)}</div>` : "";
+
+  const ground = p.ground ? `
+    <div class="block">
+      <h2>${ICONS.bank} ${esc(L.bank_said)}</h2>
+      <p class="quote">“${esc(p.ground_label)}”</p>
+      ${p.recorded_reason_code ? `<p style="font-size:14px;color:var(--ink-3);
+        margin-top:9px">The bank wrote this as:
+        <code style="font-family:var(--mono)">${esc(p.recorded_reason_code)}</code></p>` : ""}
+      ${p.ground_supported === false ? `<div class="flag">
+        ${ICONS.alert} This reason is <b>not supported by your own application</b>.
+      </div>` : ""}
+    </div>` : "";
+
+  const rule = p.rule_text ? `
+    <div class="block">
+      <h2>${ICONS.book} ${esc(L.rule_says)}</h2>
+      <p>${esc(p.rule_text)}</p>
+    </div>` : "";
+
+  const breaches = p.breaches.length ? `
+    <div class="block">
+      <h2>${ICONS.alert} ${esc(L.breaches)}</h2>
+      ${p.breaches.map(b => `<div class="breach">
+        <p>${esc(b.text)}</p><code>${esc(b.clause)}</code></div>`).join("")}
+    </div>` : "";
+
+  document.getElementById("root").innerHTML = `
+    ${notice}
+    <div class="verdict ${esc(p.tone)}">
+      <span class="ico">${ICONS[p.icon] || ICONS.check}</span>
+      <div><h1>${esc(p.headline)}</h1><p>${esc(p.detail)}</p></div>
+    </div>
+
+    <div class="meta">
+      <span><b>${esc(L.cert_no)}:</b> ${esc(c.seq)}</span>
+      <span><b>${esc(L.decided_on)}:</b> ${esc(p.decision_date)}</span>
+    </div>
+
+    ${ground}
+    ${rule}
+    ${breaches}
+
+    <div class="block next">
+      <h2>${ICONS.signpost} ${esc(L.next)}</h2>
+      <p class="where">${esc(p.redressal)}</p>
+    </div>
+
+    <div class="block official">
+      <h2>${ICONS.seal} ${esc(L.official)}</h2>
+      <div class="cite">
+        <span class="clause">${esc(p.clause)}</span>
+        ${esc(p.citation)}
+        <div class="asat">Law applied as at ${esc(p.law_as_at)}</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h2>${ICONS.shield} ${esc(L.verify)}</h2>
+      <div class="verify">
+        <div class="qr" id="qr"></div>
+        <div class="side">
+          <span class="ok-badge ${v.ok ? "" : "bad"}">
+            ${v.ok ? ICONS.check : ICONS.alert}
+            ${v.ok ? "Verified — not altered" : "Could not be verified"}
+          </span>
+          <div class="url" id="qrurl"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" onclick="window.print()">${esc(L.print)}</button>
+    </div>
+
+    <p class="caveat">${esc(L.not_proof)}</p>`;
+}
+
+async function loadQR() {
+  try {
+    const d = await (await fetch(`/api/qr/${SEQ}`)).json();
+    document.getElementById("qrurl").textContent = d.url;
+    document.getElementById("qr").innerHTML = d.svg
+      || `<div style="font-size:12px;color:#86806c;padding:8px">
+            QR unavailable — use the address shown</div>`;
+  } catch (e) { /* the URL beside it is enough */ }
+}
+
+load();
+</script>
+</body>
+</html>

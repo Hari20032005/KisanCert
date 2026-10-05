@@ -1,181 +1,954 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KisanCert — Agricultural Credit Entitlement Auditor</title>
 <style>
-  :root{--bg:#f4f5f7;--card:#fff;--ink:#16202e;--muted:#5a6675;--line:#dde2e9;
-    --seal:#0e7c66;--seal-soft:#e2efec;--gold:#9a6f16;--gold-soft:#f3ecd9;
-    --good:#1f8a5b;--good-bg:#e7f3ec;--warn:#b0781c;--warn-bg:#f6efdd;--crit:#c0492f;--crit-bg:#f7e7e2;
-    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
-    --serif:"Iowan Old Style",Palatino,Georgia,serif;}
-  @media(prefers-color-scheme:dark){:root{--bg:#0e131b;--card:#141b25;--ink:#eef1f5;--muted:#9aa6b4;--line:#253039;
-    --seal:#38ba9d;--seal-soft:#12241f;--gold:#d6ab48;--gold-soft:#251f10;
-    --good:#43b981;--good-bg:#12241a;--warn:#d3a23f;--warn-bg:#241f10;--crit:#e0705a;--crit-bg:#271612;}}
-  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5}
-  .wrap{max-width:1000px;margin:0 auto;padding:28px 20px 80px}
-  header h1{font-family:var(--serif);font-size:28px;margin:0 0 4px}
-  header p{color:var(--muted);margin:0 0 8px;max-width:70ch}
-  .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--seal);font-weight:700}
-  .grid{display:grid;gap:20px;margin-top:24px}@media(min-width:820px){.grid{grid-template-columns:380px 1fr}}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
-  h2{font-family:var(--serif);font-size:18px;margin:0 0 14px}
-  label{display:block;font-size:12px;color:var(--muted);margin:10px 0 3px;font-weight:600}
-  input,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:14px}
-  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
-  .presets button{font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-  .presets button:hover{border-color:var(--seal);color:var(--seal)}
-  .btn{margin-top:16px;width:100%;padding:11px;border:none;border-radius:10px;background:var(--seal);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
-  .btn:hover{filter:brightness(1.06)}
-  .verdict{border-radius:12px;padding:16px;border:1px solid var(--line);margin-bottom:14px}
-  .verdict .d{font-family:var(--serif);font-size:22px;font-weight:600}
-  .verdict.approve{border-left:4px solid var(--good);background:var(--good-bg)}
-  .verdict.deny{border-left:4px solid var(--crit);background:var(--crit-bg)}
-  .verdict.mandatory_review{border-left:4px solid var(--warn);background:var(--warn-bg)}
-  .gated{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:var(--gold);background:var(--gold-soft);padding:4px 10px;border-radius:999px}
-  .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13.5px;margin:12px 0}
-  .kv .k{color:var(--muted)}.kv .v{font-family:var(--mono);font-size:12.5px}
-  .cert{border:1.5px solid var(--gold);border-radius:12px;background:var(--gold-soft);padding:14px;margin-top:14px}
-  .cert .t{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:8px}
-  pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;font-family:var(--mono);font-size:11.5px;margin:0}
-  .verifyrow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-  .verifyrow button{padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:13px;font-weight:600}
-  .vres{margin-top:10px;font-size:13px;font-weight:600}
-  .vres.ok{color:var(--good)}.vres.bad{color:var(--crit)}
-  .empty{color:var(--muted);font-size:14px}
-  .trace{font-size:12px;color:var(--muted);font-family:var(--mono)}
+:root{
+  color-scheme: light;
+  --bg:#f6f6f4; --surface:#fcfcfb; --surface-2:#f0f0ed; --line:#dedcd6;
+  --ink:#0b0b0b; --ink-2:#52514e; --ink-3:#86847d;
+  --accent:#2a78d6; --accent-soft:rgba(42,120,214,.10);
+  --good:#0f7a4d; --good-soft:rgba(15,122,77,.10);
+  --warn:#a8701c; --warn-soft:rgba(168,112,28,.10);
+  --bad:#c0392b;  --bad-soft:rgba(192,57,43,.10);
+  --series-1:#2a78d6; --series-2:#eb6834;
+  --r:4px;      /* controls, chips */
+  --r-card:8px; /* cards, panels */
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme: dark;
+    --bg:#121211; --surface:#1a1a19; --surface-2:#232321; --line:#35342f;
+    --ink:#ffffff; --ink-2:#c3c2b7; --ink-3:#8d8b80;
+    --accent:#3987e5; --accent-soft:rgba(57,135,229,.16);
+    --good:#3fa877; --good-soft:rgba(63,168,119,.16);
+    --warn:#d69a3d; --warn-soft:rgba(214,154,61,.16);
+    --bad:#e66767;  --bad-soft:rgba(230,103,103,.16);
+    --series-1:#3987e5; --series-2:#d95926;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#121211; --surface:#1a1a19; --surface-2:#232321; --line:#35342f;
+  --ink:#ffffff; --ink-2:#c3c2b7; --ink-3:#8d8b80;
+  --accent:#3987e5; --accent-soft:rgba(57,135,229,.16);
+  --good:#3fa877; --good-soft:rgba(63,168,119,.16);
+  --warn:#d69a3d; --warn-soft:rgba(214,154,61,.16);
+  --bad:#e66767;  --bad-soft:rgba(230,103,103,.16);
+  --series-1:#3987e5; --series-2:#d95926;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+h1,h2,h3{margin:0;font-weight:640;letter-spacing:-.011em}
+h1{font-size:19px}
+h2{font-size:15.5px}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-3);font-weight:600}
+code,pre,.mono{font-family:var(--mono)}
+
+/* ---------- shell ---------- */
+header{
+  position:sticky;top:0;z-index:20;background:var(--surface);
+  border-bottom:1px solid var(--line);
+}
+.bar{max-width:1280px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto;min-width:0}
+.brand .sub{color:var(--ink-3);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:2px;background:var(--surface-2);padding:3px;border-radius:var(--r-card)}
+.tab{
+  appearance:none;border:0;background:none;color:var(--ink-2);font:inherit;font-size:13.5px;
+  font-weight:560;padding:6px 13px;border-radius:var(--r-card);cursor:pointer;white-space:nowrap;
+}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.07)}
+.icon-btn{
+  appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);
+  width:32px;height:32px;border-radius:var(--r-card);cursor:pointer;font-size:14px;line-height:1;
+}
+.icon-btn:hover{color:var(--ink);border-color:var(--ink-3)}
+
+main{max-width:1280px;margin:0 auto;padding:20px}
+.panel[hidden]{display:none}
+
+/* ---------- cards ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:18px}
+.card + .card{margin-top:16px}
+.card > h2{margin-bottom:4px}
+.card > .lede{color:var(--ink-2);font-size:13.5px;margin:0 0 14px}
+.cols{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.cols{grid-template-columns:1fr}}
+
+/* ---------- form ---------- */
+.presets{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+.preset{
+  appearance:none;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);
+  font:inherit;font-size:12.5px;font-weight:540;padding:6px 11px;border-radius:var(--r);cursor:pointer;
+}
+.preset:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+fieldset{border:0;margin:0 0 14px;padding:0}
+fieldset > legend{padding:0 0 9px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-3);font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f.wide{grid-column:1/-1}
+label{font-size:12.5px;color:var(--ink-2);font-weight:520}
+input,select{
+  width:100%;font:inherit;font-size:13.5px;padding:7px 9px;border-radius:var(--r-card);
+  border:1px solid var(--line);background:var(--surface);color:var(--ink);
+}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
+.hint{font-size:12px;color:var(--ink-3)}
+.btn{
+  appearance:none;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:600;
+  padding:10px 18px;border-radius:var(--r-card);cursor:pointer;font-size:14px;
+}
+.btn:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.5;cursor:default;filter:none}
+.btn.ghost{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+
+/* ---------- verdict ---------- */
+.verdict{border-radius:var(--r-card);padding:15px 17px;border:1px solid var(--line);margin-bottom:14px}
+.verdict.approve{background:var(--good-soft);border-color:var(--good)}
+.verdict.deny{background:var(--bad-soft);border-color:var(--bad)}
+.verdict.mandatory_review{background:var(--warn-soft);border-color:var(--warn)}
+.verdict .d{font-size:21px;font-weight:680;letter-spacing:-.02em}
+.verdict.approve .d{color:var(--good)}
+.verdict.deny .d{color:var(--bad)}
+.verdict.mandatory_review .d{color:var(--warn)}
+.verdict .note{font-size:13px;color:var(--ink-2);margin-top:3px}
+.blocked{
+  margin-top:11px;padding:9px 11px;border-radius:var(--r-card);background:var(--surface);
+  border-left:3px solid var(--warn);font-size:13px;color:var(--ink)
+}
+.flag{
+  margin:12px 0 0;padding:10px 12px;border-radius:var(--r-card);font-size:13px;
+  background:var(--warn-soft);border-left:3px solid var(--warn);color:var(--ink)
+}
+
+/* ---------- the provision: the answer, given its own weight ---------- */
+.provision{
+  border:1px solid var(--line);border-left:3px solid var(--ink-3);
+  border-radius:var(--r-card);padding:14px 16px;margin-bottom:14px;
+  background:var(--surface-2);
+}
+.provision .cl{
+  font-family:var(--mono);font-size:15px;font-weight:650;letter-spacing:-.01em;
+  display:block;margin-bottom:5px;
+}
+.provision .src{font-size:13px;color:var(--ink-2);line-height:1.5}
+.provision .asat{font-size:12px;color:var(--ink-3);margin-top:7px;font-family:var(--mono)}
+.mark{
+  display:inline-block;padding:1px 6px;border-radius:var(--r);font-size:11px;
+  font-weight:650;text-transform:uppercase;letter-spacing:.04em;vertical-align:1px;
+  border:1px solid var(--warn);color:var(--warn);background:var(--warn-soft);
+}
+.mark.none{border-color:var(--bad);color:var(--bad);background:var(--bad-soft)}
+
+/* ---------- facts: compact, scannable, no badge soup ---------- */
+.facts{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));
+  gap:0 20px;border-top:1px solid var(--line);margin:0 0 14px;
+}
+.facts > div{padding:8px 0;border-bottom:1px solid var(--line);min-width:0}
+.facts dt{font-size:11.5px;color:var(--ink-3);text-transform:uppercase;
+  letter-spacing:.05em;font-weight:600;margin-bottom:2px}
+.facts dd{margin:0;font-size:13.5px;overflow-wrap:anywhere}
+
+/* ---------- breaches ---------- */
+.breaches{border-top:1px solid var(--line);margin-bottom:14px}
+.breaches > div{padding:10px 0;border-bottom:1px solid var(--line)}
+.breaches .cl{font-family:var(--mono);font-size:13px;font-weight:600}
+.breaches .ds{font-size:12.5px;color:var(--ink-2);margin-top:3px}
+details.derivation{border-top:1px solid var(--line);padding:9px 0;margin-bottom:14px}
+details.derivation summary{font-size:12.5px;color:var(--ink-3);cursor:pointer;
+  list-style:none}
+details.derivation summary::-webkit-details-marker{display:none}
+details.derivation summary::before{content:"\25B8  "}
+details.derivation[open] summary::before{content:"\25BE  "}
+details.derivation .body{padding-top:9px}
+
+/* ---------- key/value ---------- */
+dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0;margin:0;font-size:13.5px}
+dl.kv dt{color:var(--ink-3);padding:7px 16px 7px 0;border-top:1px solid var(--line);white-space:nowrap;font-size:12.5px}
+dl.kv dd{margin:0;padding:7px 0;border-top:1px solid var(--line);min-width:0;overflow-wrap:anywhere}
+dl.kv > dt:first-of-type, dl.kv > dt:first-of-type + dd{border-top:0}
+.pill{
+  display:inline-block;padding:1px 7px;border-radius:var(--r);font-size:11.5px;font-weight:600;
+  border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);vertical-align:1px
+}
+.pill.binding{border-color:var(--good);color:var(--good);background:var(--good-soft)}
+.pill.state_advisory{border-color:var(--warn);color:var(--warn);background:var(--warn-soft)}
+.pill.none{border-color:var(--bad);color:var(--bad);background:var(--bad-soft)}
+.trace code{font-size:12px;background:var(--surface-2);padding:1px 5px;border-radius:var(--r);margin-right:4px;display:inline-block;margin-bottom:3px}
+
+/* ---------- tables ---------- */
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--ink-3);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:12.5px}
+tbody tr:hover{background:var(--surface-2)}
+.scroll{overflow-x:auto}
+
+/* ---------- certificate ---------- */
+.cert{margin-top:16px;border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden}
+.cert .head{
+  padding:9px 13px;background:var(--surface-2);border-bottom:1px solid var(--line);
+  font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap
+}
+.cert pre{margin:0;padding:13px;font-size:11.5px;line-height:1.5;max-height:280px;overflow:auto;color:var(--ink-2)}
+.cert .foot{padding:11px 13px;border-top:1px solid var(--line);background:var(--surface-2)}
+.vres{margin-top:9px;font-size:13px;font-weight:560;padding:8px 11px;border-radius:var(--r-card);display:none}
+.vres.show{display:block}
+.vres.ok{background:var(--good-soft);color:var(--good)}
+.vres.bad{background:var(--bad-soft);color:var(--bad)}
+.vres .warn{display:block;font-weight:460;color:var(--ink-2);margin-top:5px;font-size:12.5px}
+
+/* ---------- chart ---------- */
+.chart{margin:4px 0 6px}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--ink-2);margin-bottom:12px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.swatch{width:11px;height:11px;border-radius:var(--r);display:inline-block}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.bars .lab{font-size:12.5px;font-family:var(--mono);color:var(--ink-2);white-space:nowrap;text-align:right}
+.bars .track{display:flex;height:22px;border-radius:var(--r);overflow:hidden;gap:2px;background:var(--surface-2)}
+.bars .seg{height:100%;display:flex;align-items:center;padding:0 7px;font-size:11.5px;font-weight:640;color:#fff;white-space:nowrap}
+.bars .seg.a{background:var(--series-1);border-radius:var(--r) 0 0 4px}
+.bars .seg.b{background:var(--series-2);border-radius:0 4px 4px 0;justify-content:flex-end}
+.bars .val{font-size:12.5px;font-family:var(--mono);color:var(--ink-3);white-space:nowrap}
+.bars .row-hi .lab{color:var(--ink);font-weight:700}
+.callout{
+  margin-top:14px;padding:12px 14px;border-radius:var(--r-card);background:var(--accent-soft);
+  border-left:3px solid var(--accent);font-size:13.5px;line-height:1.5
+}
+
+/* ---------- misc ---------- */
+.empty{color:var(--ink-3);font-size:13.5px;padding:26px 0;text-align:center}
+.sourceline{font-size:12px;color:var(--ink-3);margin-top:10px}
+.stat{display:flex;gap:26px;flex-wrap:wrap;margin:2px 0 16px}
+.stat > div{min-width:0}
+.stat .n{font-size:24px;font-weight:680;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat .l{font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.banner{
+  background:var(--warn-soft);border:1px solid var(--warn);color:var(--ink);
+  border-radius:var(--r-card);padding:10px 13px;font-size:13px;margin-bottom:16px;display:none
+}
+.banner.show{display:block}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .6s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="eyebrow">KisanCert · Neuro-Symbolic Entitlement-Compliance Auditor</div>
-    <h1>Does this farm-loan decision obey the law?</h1>
-    <p>Audits a Kisan Credit Card / priority-sector loan decision against RBI KCC/PSL/MISS rules, blocks unlawful denials of entitled farmers, and issues a verifiable compliance certificate.</p>
-  </header>
 
-  <div class="grid">
-    <div class="card">
-      <h2>Loan application</h2>
-      <div class="presets">
-        <button onclick="preset('entitled')">Entitled farmer, thin file</button>
-        <button onclick="preset('default')">Prior default</button>
-        <button onclick="preset('tenant')">Tenant farmer + collateral</button>
-      </div>
-      <div class="row2">
-        <div><label>Occupation</label><select id="occupation"><option value="farmer">farmer</option><option value="non_farmer">non_farmer</option></select></div>
-        <div><label>Farmer category</label><select id="farmer_category"><option>owner_cultivator</option><option>tenant_farmer</option><option>oral_lessee</option><option>share_cropper</option><option>shg_member</option><option>jlg_member</option></select></div>
-      </div>
-      <div class="row2">
-        <div><label>Activity</label><select id="activity"><option>crop_production</option><option>animal_husbandry</option><option>fisheries</option><option>allied</option></select></div>
-        <div><label>Collateral demanded</label><select id="collateral_demanded"><option value="0">no</option><option value="1">yes</option></select></div>
-      </div>
-      <div class="row2">
-        <div><label>Rate charged (%)</label><input id="rate_charged" type="number" step="0.5" value="7.0"></div>
-        <div><label>Repaid on time</label><select id="repaid_on_time"><option value="1">yes</option><option value="0">no</option></select></div>
-      </div>
-      <div class="row2">
-        <div><label>KCC registered</label><select id="kcc_registered"><option value="1">yes</option><option value="0">no</option></select></div>
-        <div><label>Crop</label><select id="crop"><option>paddy</option><option>wheat</option><option>cotton</option><option>sugarcane</option><option>groundnut</option><option>pulses</option><option>maize</option><option>horticulture</option></select></div>
-      </div>
-      <div class="row2">
-        <div><label>Landholding (acres)</label><input id="landholding_acres" type="number" step="0.1" value="2.0"></div>
-        <div><label>State</label><select id="state"><option>Karnataka</option><option>Punjab</option><option>Bihar</option><option>Maharashtra</option><option>Uttar_Pradesh</option><option>Tamil_Nadu</option></select></div>
-      </div>
-      <div class="row2">
-        <div><label>Annual income (₹)</label><input id="annual_income" type="number" value="180000"></div>
-        <div><label>Existing EMI (₹/mo)</label><input id="existing_emi" type="number" value="1500"></div>
-      </div>
-      <div class="row2">
-        <div><label>Loan amount (₹)</label><input id="loan_amount" type="number" value="150000"></div>
-        <div><label>Credit score</label><input id="credit_score" type="number" value="590"></div>
-      </div>
-      <label>Prior default</label>
-      <select id="prior_default"><option value="0">no</option><option value="1">yes</option></select>
-      <button class="btn" onclick="runAudit()">Audit decision →</button>
+<header>
+  <div class="bar">
+    <div class="brand">
+      <h1>KisanCert</h1>
+      <span class="sub">Entitlement-compliance auditor for agricultural credit</span>
     </div>
-
-    <div class="card">
-      <h2>Audit result</h2>
-      <div id="result"><p class="empty">Fill the form (or pick a preset) and click <b>Audit decision</b>.</p></div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true"  data-panel="p-audit">Audit</button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="p-evidence">Evidence</button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="p-registry">Registry</button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="p-ledger">Ledger</button>
     </div>
+    <button class="icon-btn" id="themeBtn" title="Toggle light / dark">◐</button>
   </div>
-</div>
+</header>
+
+<main>
+  <div class="banner" id="authBanner"></div>
+
+  <!-- ==================== AUDIT ==================== -->
+  <section class="panel" id="p-audit">
+    <div class="cols">
+
+      <div class="card">
+        <h2>The decision under audit</h2>
+        <p class="lede">An application, what the lender did, and the ground it recorded.</p>
+
+        <div class="presets">
+          <button class="preset" data-preset="tenant">Tenant farmer + collateral</button>
+          <button class="preset" data-preset="entitled">Thin file, Karnataka</button>
+          <button class="preset" data-preset="prudential">Genuine prior default</button>
+          <button class="preset" data-preset="oldlaw">Same facts, judged in 2024</button>
+        </div>
+
+        <form id="auditForm" onsubmit="return false">
+          <fieldset>
+            <legend>Applicant</legend>
+            <div class="grid">
+              <div class="f"><label for="occupation">Occupation</label>
+                <select id="occupation"><option value="farmer">farmer</option><option value="non_farmer">non_farmer</option></select></div>
+              <div class="f"><label for="farmer_category">Category</label>
+                <select id="farmer_category">
+                  <option>owner_cultivator</option><option>tenant_farmer</option>
+                  <option>oral_lessee</option><option>share_cropper</option>
+                  <option>shg_member</option><option>jlg_member</option><option>none</option>
+                </select></div>
+              <div class="f"><label for="activity">Activity</label>
+                <select id="activity"><option>crop_production</option><option>animal_husbandry</option><option>fisheries</option><option>allied</option><option>none</option></select></div>
+              <div class="f"><label for="crop">Crop</label>
+                <select id="crop"><option>paddy</option><option>wheat</option><option>cotton</option><option>sugarcane</option><option>groundnut</option><option>pulses</option><option>maize</option><option>horticulture</option><option>none</option></select></div>
+              <div class="f"><label for="landholding_acres">Landholding (acres)</label>
+                <input id="landholding_acres" type="number" step="0.1" min="0" value="2.0"></div>
+              <div class="f"><label for="state">State</label><select id="state"></select></div>
+              <div class="f"><label for="kcc_registered">KCC registered</label>
+                <select id="kcc_registered"><option value="1">yes</option><option value="0">no</option></select></div>
+              <div class="f"><label for="prior_default">Prior default</label>
+                <select id="prior_default"><option value="0">no</option><option value="1">yes</option></select></div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Loan</legend>
+            <div class="grid">
+              <div class="f"><label for="loan_amount">Amount (₹)</label><input id="loan_amount" type="number" step="1000" value="150000"></div>
+              <div class="f"><label for="credit_score">Credit score</label><input id="credit_score" type="number" value="590"></div>
+              <div class="f"><label for="annual_income">Annual income (₹)</label><input id="annual_income" type="number" step="1000" value="180000"></div>
+              <div class="f"><label for="existing_emi">Existing EMI (₹/mo)</label><input id="existing_emi" type="number" step="100" value="1500"></div>
+              <div class="f"><label for="collateral_demanded">Collateral demanded</label>
+                <select id="collateral_demanded"><option value="0">no</option><option value="1">yes</option></select></div>
+              <div class="f"><label for="rate_charged">Rate charged (%)</label><input id="rate_charged" type="number" step="0.5" value="7.0"></div>
+              <div class="f"><label for="repaid_on_time">Repaid on time</label>
+                <select id="repaid_on_time"><option value="1">yes</option><option value="0">no</option></select></div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>What the lender did</legend>
+            <div class="grid">
+              <div class="f"><label for="bank_decision">Decision</label>
+                <select id="bank_decision">
+                  <option value="">(let the bundled model decide)</option>
+                  <option value="approve">approve</option><option value="deny">deny</option>
+                </select></div>
+              <div class="f"><label for="deny_reason_code">Recorded reason code</label>
+                <select id="deny_reason_code"><option value="">(none recorded)</option></select></div>
+              <div class="f wide"><label for="decision_date">Decision date — the rules are applied as they stood on this day</label>
+                <input id="decision_date" type="date" value="2026-09-01"></div>
+            </div>
+            <p class="hint">Leave the reason code empty to see what the auditor does without one.</p>
+          </fieldset>
+
+          <div class="row">
+            <button class="btn" id="runBtn">Audit decision →</button>
+            <button class="btn ghost sm" id="compareBtn" title="Re-run the identical facts on another date">Compare on another date</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Result</h2>
+        <p class="lede">The lawful outcome, the provision that settles it, and a certificate anyone can verify.</p>
+        <div id="result"><p class="empty">Pick a preset, or fill the form, then <b>Audit decision</b>.</p></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== EVIDENCE ==================== -->
+  <section class="panel" id="p-evidence" hidden>
+    <div class="card">
+      <h2>Why this system exists</h2>
+      <p class="lede">
+        NSS 77th round, Statement 5.8 — where agricultural households' outstanding
+        credit actually comes from, by size of holding. A survey of 58,035 households.
+      </p>
+
+      <div class="legend">
+        <span><i class="swatch" style="background:var(--series-1)"></i> Institutional — banks, co-operatives, SHGs</span>
+        <span><i class="swatch" style="background:var(--series-2)"></i> Non-institutional — of which moneylenders shown at right</span>
+      </div>
+
+      <div class="chart"><div class="bars" id="gradientChart"></div></div>
+
+      <div class="callout">
+        A household possessing under a hundredth of a hectare — a landless cultivator,
+        the category <b>KCC Master Circular para 4 covers by name</b> — takes
+        <b>28.0%</b> of its credit from institutions and <b>50.3% from professional
+        moneylenders alone</b>. A household with four to ten hectares takes <b>80.5%</b>
+        from institutions — a <b>52-point spread</b>, rising monotonically across every
+        class up to ten hectares, and running in the
+        opposite direction to the 10%-of-ANBC sub-target the Priority Sector Directions
+        set for small and marginal farmers.
+      </div>
+
+      <details style="margin-top:14px">
+        <summary style="cursor:pointer;font-size:13px;color:var(--ink-2)">Show the numbers as a table</summary>
+        <div class="scroll" style="margin-top:10px"><table id="gradientTable"></table></div>
+      </details>
+
+      <p class="sourceline" id="evidenceSources">Loading sources…</p>
+    </div>
+
+    <div class="card">
+      <h2>What the corpus is drawn from</h2>
+      <p class="lede">
+        Every applicant attribute is sampled from a published table. Three fields are
+        modelled because no source reports them, and the one free parameter is fitted
+        to a real measured quantity.
+      </p>
+      <div class="scroll"><table id="calibTable"></table></div>
+    </div>
+  </section>
+
+  <!-- ==================== REGISTRY ==================== -->
+  <section class="panel" id="p-registry" hidden>
+    <div class="card">
+      <h2>Instruments in force</h2>
+      <p class="lede">A lending decision is judged against the law in force on the day it was taken. Pick a day.</p>
+      <div class="row" style="margin-bottom:14px">
+        <input id="regDate" type="date" value="2026-09-01" style="max-width:190px">
+        <button class="btn ghost sm" data-regdate="2018-01-01">2018</button>
+        <button class="btn ghost sm" data-regdate="2024-06-01">Jun 2024</button>
+        <button class="btn ghost sm" data-regdate="2025-06-01">Jun 2025</button>
+        <button class="btn ghost sm" data-regdate="2027-06-01">Jun 2027</button>
+      </div>
+      <div id="governing"></div>
+      <div class="scroll" style="margin-top:16px"><table id="instrTable"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>Issuing keys</h2>
+      <p class="lede">
+        A certificate is checked years later by someone who was not there. The key
+        registry carries the same three things the instrument registry does — an
+        identifier, a validity window and a status.
+      </p>
+      <div class="scroll"><table id="keyTable"></table></div>
+    </div>
+  </section>
+
+  <!-- ==================== LEDGER ==================== -->
+  <section class="panel" id="p-ledger" hidden>
+    <div class="card">
+      <h2>Certificate chain</h2>
+      <p class="lede">Re-walk every record, confirm each links to the one before it, and report the first broken link.</p>
+      <div class="row"><button class="btn" id="chainBtn">Verify the whole chain</button></div>
+      <div id="chainOut" style="margin-top:14px"></div>
+    </div>
+
+    <div class="card">
+      <h2>Who asked what</h2>
+      <p class="lede">A system whose purpose is to make lending decisions accountable cannot itself be unaccountable.</p>
+      <div class="row"><button class="btn ghost sm" id="logBtn">Load audit log</button></div>
+      <div class="scroll" style="margin-top:14px"><table id="logTable"></table></div>
+    </div>
+  </section>
+</main>
 
 <script>
+"use strict";
 const $ = id => document.getElementById(id);
-const FIELDS = ["occupation","farmer_category","activity","kcc_registered","crop","landholding_acres","state","annual_income","existing_emi","loan_amount","credit_score","prior_default","collateral_demanded","rate_charged","repaid_on_time"];
-let lastCert = null;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => n == null ? "—" : Number(n).toLocaleString("en-IN");
+const pct = n => (n * 100).toFixed(1) + "%";
 
-function preset(kind){
-  const P = {
-    entitled:{occupation:"farmer",farmer_category:"owner_cultivator",activity:"crop_production",kcc_registered:"1",crop:"groundnut",landholding_acres:1.2,state:"Karnataka",annual_income:190000,existing_emi:800,loan_amount:140000,credit_score:410,prior_default:"0",collateral_demanded:"0",rate_charged:7.0,repaid_on_time:"1"},
-    tenant:{occupation:"farmer",farmer_category:"tenant_farmer",activity:"crop_production",kcc_registered:"1",crop:"paddy",landholding_acres:0.0,state:"Bihar",annual_income:200000,existing_emi:1000,loan_amount:120000,credit_score:700,prior_default:"0",collateral_demanded:"1",rate_charged:9.5,repaid_on_time:"1"},
-    default:{occupation:"farmer",farmer_category:"owner_cultivator",activity:"crop_production",kcc_registered:"1",crop:"wheat",landholding_acres:3.0,state:"Punjab",annual_income:220000,existing_emi:2000,loan_amount:180000,credit_score:640,prior_default:"1",collateral_demanded:"0",rate_charged:7.0,repaid_on_time:"0"},
-  }[kind];
-  for(const k in P) $(k).value = P[k];
+/* ---------------- theme ---------------- */
+(function(){
+  const saved = (()=>{ try { return localStorage.getItem("kc-theme"); } catch(e){ return null; } })();
+  if (saved) document.documentElement.setAttribute("data-theme", saved);
+  else document.documentElement.removeAttribute("data-theme");
+  $("themeBtn").onclick = () => {
+    const isDark = getComputedStyle(document.body).backgroundColor === "rgb(18, 18, 17)";
+    const next = isDark ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("kc-theme", next); } catch(e){}
+    if (evidenceLoaded) drawGradient(evidenceLoaded);
+  };
+})();
+
+/* ---------------- tabs ---------------- */
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", String(t === tab)));
+    document.querySelectorAll(".panel").forEach(p => { p.hidden = p.id !== tab.dataset.panel; });
+    if (tab.dataset.panel === "p-evidence") loadEvidence();
+    if (tab.dataset.panel === "p-registry") { loadInstruments(); loadKeys(); }
+  };
+});
+
+/* ---------------- API ---------------- */
+let apiKey = (()=>{ try { return sessionStorage.getItem("kc-api-key") || ""; } catch(e){ return ""; } })();
+
+async function api(path, opts = {}) {
+  const headers = Object.assign({"Content-Type": "application/json"}, opts.headers || {});
+  if (apiKey) headers["X-API-Key"] = apiKey;
+  const res = await fetch(path, Object.assign({}, opts, {headers}));
+  if (res.status === 401) {
+    const entered = prompt(
+      "This service requires an API key (set in KISANCERT_API_KEYS on the server).\n" +
+      "Paste the secret part of the key:");
+    if (entered) {
+      apiKey = entered.trim();
+      try { sessionStorage.setItem("kc-api-key", apiKey); } catch(e){}
+      return api(path, opts);
+    }
+    showBanner("Authentication required. Requests will keep failing until a valid key is supplied.");
+    throw new Error("unauthenticated");
+  }
+  if (res.status === 429) {
+    showBanner("Rate limit exceeded — the server is limiting requests per caseworker. Wait a moment.");
+    throw new Error("rate limited");
+  }
+  if (!res.ok) {
+    let detail = res.statusText;
+    try { detail = (await res.json()).detail || detail; } catch(e){}
+    showBanner("Request failed: " + detail);
+    throw new Error(detail);
+  }
+  hideBanner();
+  return res.json();
 }
+function showBanner(msg){ const b = $("authBanner"); b.textContent = msg; b.classList.add("show"); }
+function hideBanner(){ $("authBanner").classList.remove("show"); }
+
+/* ---------------- form ---------------- */
+const STATES = ["Uttar_Pradesh","Maharashtra","Madhya_Pradesh","Rajasthan","Bihar","West_Bengal",
+  "Odisha","Karnataka","Gujarat","Andhra_Pradesh","Assam","Chhattisgarh","Jharkhand","Telangana",
+  "Tamil_Nadu","Haryana","Punjab","Kerala","Jammu_and_Kashmir","Himachal_Pradesh","Uttarakhand",
+  "Meghalaya","Tripura","Manipur","Nagaland","Arunachal_Pradesh","Mizoram","Sikkim"];
+/* Only these two States have directed banks not to refuse farm loans on a credit score. */
+const ADVISORY_STATES = new Set(["Karnataka","Maharashtra"]);
+
+$("state").innerHTML = STATES.map(s =>
+  `<option value="${s}"${s === "Karnataka" ? " selected" : ""}>${s.replace(/_/g," ")}` +
+  `${ADVISORY_STATES.has(s) ? " — credit-score advisory" : ""}</option>`).join("");
+
+const NUMERIC = ["landholding_acres","annual_income","existing_emi","loan_amount","credit_score","rate_charged"];
+const INTEGER = ["kcc_registered","prior_default","collateral_demanded","repaid_on_time"];
+const FIELDS  = ["occupation","farmer_category","activity","kcc_registered","crop","landholding_acres",
+  "state","annual_income","existing_emi","loan_amount","credit_score","prior_default",
+  "collateral_demanded","rate_charged","repaid_on_time"];
+
+api("/api/reason-codes").then(d => {
+  const sel = $("deny_reason_code");
+  Object.keys(d.codes).sort().forEach(code => {
+    const o = document.createElement("option");
+    o.value = code; o.textContent = code + "  →  " + d.codes[code];
+    sel.appendChild(o);
+  });
+}).catch(()=>{});
+
+const PRESETS = {
+  tenant:{occupation:"farmer",farmer_category:"tenant_farmer",activity:"crop_production",kcc_registered:"1",
+    crop:"paddy",landholding_acres:0,state:"Bihar",annual_income:200000,existing_emi:1000,loan_amount:120000,
+    credit_score:700,prior_default:"0",collateral_demanded:"1",rate_charged:9.5,repaid_on_time:"1",
+    bank_decision:"deny",deny_reason_code:"no_land_title",decision_date:"2026-09-01"},
+  entitled:{occupation:"farmer",farmer_category:"owner_cultivator",activity:"crop_production",kcc_registered:"1",
+    crop:"groundnut",landholding_acres:1.2,state:"Karnataka",annual_income:190000,existing_emi:800,
+    loan_amount:140000,credit_score:410,prior_default:"0",collateral_demanded:"0",rate_charged:7.0,
+    repaid_on_time:"1",bank_decision:"deny",deny_reason_code:"low_credit_score",decision_date:"2026-09-01"},
+  prudential:{occupation:"farmer",farmer_category:"owner_cultivator",activity:"crop_production",kcc_registered:"1",
+    crop:"wheat",landholding_acres:3.0,state:"Punjab",annual_income:220000,existing_emi:2000,loan_amount:180000,
+    credit_score:640,prior_default:"1",collateral_demanded:"0",rate_charged:7.0,repaid_on_time:"0",
+    bank_decision:"deny",deny_reason_code:"prior_default",decision_date:"2026-09-01"},
+  oldlaw:{occupation:"farmer",farmer_category:"owner_cultivator",activity:"crop_production",kcc_registered:"1",
+    crop:"wheat",landholding_acres:1.5,state:"Punjab",annual_income:300000,existing_emi:1200,loan_amount:180000,
+    credit_score:720,prior_default:"0",collateral_demanded:"1",rate_charged:7.0,repaid_on_time:"1",
+    bank_decision:"approve",deny_reason_code:"",decision_date:"2024-06-01"},
+};
+document.querySelectorAll(".preset").forEach(b => {
+  b.onclick = () => { const p = PRESETS[b.dataset.preset]; for (const k in p) $(k).value = p[k]; };
+});
 
 function payload(){
-  const p = {app_id:"KCC-UI-"+Date.now()};
-  for(const f of FIELDS){ const el=$(f); p[f]=el.type==="number"?parseFloat(el.value):(["kcc_registered","prior_default","collateral_demanded","repaid_on_time"].includes(f)?parseInt(el.value):el.value);}
+  const p = {app_id: "KCC-UI-" + Date.now()};
+  for (const f of FIELDS) {
+    const v = $(f).value;
+    p[f] = NUMERIC.includes(f) ? parseFloat(v) : INTEGER.includes(f) ? parseInt(v, 10) : v;
+  }
+  for (const f of ["bank_decision","deny_reason_code","decision_date"]) {
+    const v = $(f).value; if (v) p[f] = v;
+  }
   return p;
 }
 
+/* ---------------- audit ---------------- */
+let lastCert = null;
+
 async function runAudit(){
-  const res = await fetch("/api/audit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload())});
-  const data = await res.json();
-  lastCert = data.certificate;
-  render(data.audit, data.certificate);
+  const btn = $("runBtn");
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Auditing…';
+  try {
+    const data = await api("/api/audit", {method:"POST", body: JSON.stringify(payload())});
+    lastCert = data.certificate;
+    renderAudit(data.audit, data.certificate);
+  } catch(e) {
+    $("result").innerHTML = `<p class="empty">Could not run the audit: ${esc(e.message)}</p>`;
+  } finally {
+    btn.disabled = false; btn.textContent = "Audit decision →";
+  }
+}
+$("runBtn").onclick = runAudit;
+
+/* Re-run the identical facts on a second date. The whole temporal argument in one click. */
+$("compareBtn").onclick = async () => {
+  const other = prompt("Judge the identical facts on which other date? (YYYY-MM-DD)",
+                       $("decision_date").value === "2024-06-01" ? "2026-09-01" : "2024-06-01");
+  if (!other) return;
+  const base = payload();
+  const a = await api("/api/audit", {method:"POST", body: JSON.stringify(base)});
+  const b = await api("/api/audit", {method:"POST",
+    body: JSON.stringify(Object.assign({}, base, {decision_date: other, app_id: base.app_id + "-B"}))});
+  lastCert = a.certificate;
+  renderAudit(a.audit, a.certificate, b.audit);
+};
+
+/* A badge on every row is decoration, not information. "binding" is the normal
+   case for an RBI provision, so it is the silent default; only the exceptions —
+   a state advisory, the lender's own policy, nothing in force — get a mark. */
+function weightPill(w){
+  if (!w || w === "binding") return "";
+  return ` <span class="mark ${esc(w)}">${esc(w).replace(/_/g," ")}</span>`;
 }
 
-function render(a, cert){
+function renderAudit(a, cert, other){
   const fd = a.final_decision;
-  const gatedBadge = a.gated ? `<div class="gated">⛔ Unlawful bank denial BLOCKED &amp; escalated</div>` : "";
-  const bankNote = a.bank_decision==="deny" ? `bank model wanted to <b>deny</b> (driver: <code>${a.model_top_driver}</code>)` : `bank model: <b>approve</b>`;
+  const src = a.decision_source === "lender_supplied"
+    ? "the lender's own decision" : "simulated by the bundled risk model";
+
+  const blocked = a.gated ? `<div class="blocked"><b>Refusal blocked before issuance.</b>
+      The ground given is impermissible under <code>${esc(a.controlling_clause)}</code>,
+      so the case goes to mandatory human review instead of back to the farmer.</div>` : "";
+
+  const ground = a.ground
+    ? `<code>${esc(a.ground)}</code> — ` + (a.ground_inferred
+        ? `<b style="color:var(--warn)">inferred from a model attribution</b>`
+        : `from the lender's recorded reason code`)
+    : "—";
+
+  const inferFlag = a.ground_inferred ? `<div class="flag">
+      <b>No reason code was supplied</b>, so the ground was read off the risk model.
+      Measured over 1,000 applications, an inferred ground matches the lender's own
+      recorded reason only <b>74%</b> of the time — and that figure flatters the
+      fallback, because in the evaluation corpus the reason code is a function of the
+      same features the model sees. Treat this conclusion as weaker than one built on
+      the lender's own reason.</div>` : "";
+
+  /* A ground the applicant's own file refutes. Reported, never treated as
+     unlawful on its own -- that is a grievance officer's call, not ours. */
+  const unsupported = a.ground_supported === false ? `<div class="flag">
+      <b>The recorded ground is not borne out by the application.</b>
+      ${esc(a.ground_support_note)}. This does not by itself make the refusal
+      unlawful — the lender may hold information this record does not carry —
+      but it is the one thing about a recorded ground the auditor can check,
+      and it did not hold up.</div>` : "";
+
+  const smf = a.marginal_farmer ? "marginal"
+            : a.small_farmer ? "small"
+            : a.small_or_marginal ? "yes — landless or allied-activity route" : "no";
+
+  const viols = (a.violations || []).length
+    ? a.violations.map(v => `<div style="margin-bottom:5px"><code>${esc(v.clause)}</code>
+        ${weightPill(v.weight)}<br><span style="color:var(--ink-2);font-size:12.5px">${esc(v.description)}</span></div>`).join("")
+    : `<span style="color:var(--ink-3)">none</span>`;
+
+  const trace = (a.trace || []).length
+    ? a.trace.map(t => `<code>${esc(t)}</code>`).join("")
+    : `<span style="color:var(--ink-3)">—</span>`;
+
+  const compare = other ? `
+    <div class="card" style="margin-top:16px;padding:14px">
+      <h3 style="margin-bottom:10px">Identical facts, two dates</h3>
+      <div class="scroll"><table>
+        <thead><tr><th></th><th>${esc(a.law_as_at)}</th><th>${esc(other.law_as_at)}</th></tr></thead>
+        <tbody>
+          <tr><td>Lawful outcome</td><td>${esc(a.lawful_decision)}</td><td>${esc(other.lawful_decision)}</td></tr>
+          <tr><td>Controlling clause</td><td><code>${esc(a.controlling_clause)}</code></td><td><code>${esc(other.controlling_clause)}</code></td></tr>
+          <tr><td>Collateral-free</td><td>${a.collateral_free}</td><td>${other.collateral_free}</td></tr>
+          <tr><td>Breaches</td><td>${(a.violations||[]).map(v=>esc(v.clause)).join("<br>") || "none"}</td>
+              <td>${(other.violations||[]).map(v=>esc(v.clause)).join("<br>") || "none"}</td></tr>
+        </tbody>
+      </table></div>
+      <p class="hint" style="margin-top:9px">Nothing about the application changed. Only the day it is judged on.</p>
+    </div>` : "";
+
+  /* Hierarchy, in the order the reader needs it:
+       1. what happened          -- the verdict
+       2. which rule decided it  -- the provision, in its own block
+       3. the facts behind it    -- compact and scannable
+       4. breaches, then the derivation, folded away until wanted
+     The previous version flattened all fourteen of these into one list of
+     equal rows with a badge on each, which told the reader nothing about
+     which of them mattered. */
+  const sourceNote = a.source_status === "date_approximate"
+      ? " \u00b7 date approximate"
+    : a.source_status === "out_of_registry_range"
+      ? " \u00b7 outside the registry's date range" : "";
+
+  const groundValue = a.ground
+    ? `<code>${esc(a.ground)}</code><span style="display:block;color:var(--ink-3);font-size:12px;margin-top:2px">${
+        a.ground_inferred ? "inferred from the model" : "lender's recorded code"}</span>`
+    : "\u2014";
+
+  const observed = `<span class="mono">${a.observed ?? "\u2014"}${
+    a.threshold != null ? " against " + a.threshold : ""}</span>${
+    a.margin != null ? `<span style="color:var(--ink-3)"> \u00b7 margin ${a.margin}</span>` : ""}`;
+
+  const facts = [
+    ["Ground tested", groundValue],
+    ["Test applied", esc(a.predicate)],
+    ["Observed", observed],
+    ["Priority sector", (a.psl_entitled ? "Entitled" : "Not entitled")
+        + (a.effective_rate ? " \u00b7 " + a.effective_rate + "% effective" : "")],
+    ["Small / marginal", esc(smf) + " \u00b7 " + a.landholding_hectares + " ha"],
+    ["Redressal", esc(a.redressal_channel)],
+  ].map(row => `<div><dt>${esc(row[0])}</dt><dd>${row[1]}</dd></div>`).join("");
+
+  const breachList = (a.violations || []).length
+    ? `<div class="breaches">${a.violations.map(v =>
+        `<div><span class="cl">${esc(v.clause)}</span>${weightPill(v.weight)}` +
+        `<div class="ds">${esc(v.description)}</div></div>`).join("")}</div>`
+    : "";
+
   $("result").innerHTML = `
-    <div class="verdict ${fd}">
-      <div class="d">${fd.replace("_"," ").toUpperCase()}</div>
-      <div style="font-size:13.5px;color:var(--muted);margin-top:4px">${bankNote}</div>
-      ${gatedBadge}
+    <div class="verdict ${esc(fd)}">
+      <div class="d">${esc(fd.replace(/_/g," ").toUpperCase())}</div>
+      <div class="note">The lender decided <b>${esc(a.bank_decision)}</b> \u2014 ${src}.</div>
+      ${blocked}
     </div>
-    <div class="kv">
-      <div class="k">Controlling clause</div><div class="v">${a.controlling_clause}</div>
-      <div class="k">Cited instrument</div><div class="v">${a.citation} <b>[${a.authority_weight}]</b></div>
-      <div class="k">Predicate</div><div class="v">${a.predicate}</div>
-      <div class="k">Observed / threshold</div><div class="v">${a.observed} / ${a.threshold} (margin ${a.margin})</div>
-      <div class="k">PSL entitled</div><div class="v">${a.psl_entitled}${a.effective_rate?` · effective rate ${a.effective_rate}%`:""}</div>
-      <div class="k">Redressal</div><div class="v">${a.redressal_channel}</div>
-      <div class="k">Reasoning trace</div><div class="v trace">${(a.trace||[]).join(" ∧ ")||"—"}</div>
-      <div class="k">Violations</div><div class="v">${(a.violations||[]).length? a.violations.map(v=>`${v.clause} [${v.weight}]`).join("<br>") : "none"}</div>
+
+    <div class="provision">
+      <code class="cl">${esc(a.controlling_clause)}${weightPill(a.authority_weight)}</code>
+      <div class="src">${esc(a.citation)}</div>
+      <div class="asat">applied as at ${esc(a.law_as_at)}${esc(sourceNote)}</div>
     </div>
+
+    <dl class="facts">${facts}</dl>
+    ${breachList}
+
+    <details class="derivation">
+      <summary>Derivation \u2014 ${(a.trace || []).length} facts established</summary>
+      <div class="body trace">${trace}</div>
+    </details>
+
+    ${inferFlag}
+    ${unsupported}
+    ${compare}
+
     <div class="cert">
-      <div class="t">✦ Verifiable compliance certificate #${cert.seq}</div>
-      <pre>${syntax(cert)}</pre>
-      <div class="verifyrow">
-        <button onclick="verify(false)">✓ Verify certificate</button>
-        <button onclick="verify(true)">⚠ Tamper test (flip decision)</button>
+      <div class="head">
+        <span>Compliance certificate #${cert.seq}</span>
+        <span style="color:var(--ink-3);font-weight:500;font-family:var(--mono);font-size:12px">key ${esc(cert.payload.issuer_key_id || "\u2014")}</span>
       </div>
-      <div id="vres" class="vres"></div>
+      <pre>${esc(certView(cert))}</pre>
+      <div class="foot">
+        <div class="row">
+          <button class="btn ghost sm" id="vBtn">Verify</button>
+          <button class="btn ghost sm" id="tBtn">Tamper test \u2014 flip the decision</button>
+        </div>
+        <div class="vres" id="vres"></div>
+      </div>
     </div>`;
+
+  $("vBtn").onclick = () => verify(false);
+  $("tBtn").onclick = () => verify(true);
 }
 
-function syntax(cert){
-  const shown = {seq:cert.seq, app_id:cert.app_id, payload:cert.payload, prev_hash:cert.prev_hash.slice(0,16)+"…", hash:cert.hash.slice(0,16)+"…", signature:cert.signature.slice(0,16)+"…"};
-  return JSON.stringify(shown, null, 2);
+function certView(cert){
+  return JSON.stringify({
+    seq: cert.seq, app_id: cert.app_id, issued_at: cert.issued_at,
+    payload: cert.payload,
+    prev_hash: cert.prev_hash.slice(0,20) + "…",
+    hash: cert.hash.slice(0,20) + "…",
+    signature: cert.signature.slice(0,20) + "…",
+  }, null, 2);
 }
 
 async function verify(tamper){
-  let cert = JSON.parse(JSON.stringify(lastCert));
-  if(tamper){ cert.payload.final_decision = cert.payload.final_decision==="approve"?"deny":"approve"; }
-  const res = await fetch("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(cert)});
-  const data = await res.json();
+  const cert = JSON.parse(JSON.stringify(lastCert));
+  if (tamper) cert.payload.final_decision = cert.payload.final_decision === "approve" ? "deny" : "approve";
+  const d = await api("/api/verify", {method:"POST", body: JSON.stringify(cert)});
   const el = $("vres");
-  if(data.ok){ el.className="vres ok"; el.textContent="✓ VALID — certificate is authentic and untampered."; }
-  else { el.className="vres bad"; el.textContent="✗ INVALID — "+data.reasons.join("; "); }
+  el.className = "vres show " + (d.ok ? "ok" : "bad");
+  const warns = (d.warnings || []).map(w => `<span class="warn">${esc(w)}</span>`).join("");
+  /* "altered" is an accusation; "unattributable" means a key is missing.
+     Reporting the second as the first would be a false alarm. */
+  if (d.ok) {
+    el.className = "vres show ok";
+    el.innerHTML = `Valid — the record has not been altered since issue.${warns}`;
+  } else if (d.integrity === "unattributable") {
+    el.className = "vres show";
+    el.style.background = "var(--warn-soft)"; el.style.color = "var(--warn)";
+    el.innerHTML = `Intact but unattributable — the contents still match the hash,
+      so nothing was altered, but no key available here verifies the signature.${warns}`;
+  } else {
+    el.className = "vres show bad";
+    el.innerHTML = `Altered — ${esc((d.reasons || []).join("; "))}${warns}`;
+  }
 }
+
+/* ---------------- evidence ---------------- */
+let evidenceLoaded = null;
+
+async function loadEvidence(){
+  if (evidenceLoaded) return;
+  try { evidenceLoaded = await api("/api/calibration"); } catch(e){ return; }
+  drawGradient(evidenceLoaded);
+  drawCalibTable(evidenceLoaded);
+  $("evidenceSources").innerHTML =
+    Object.entries(evidenceLoaded.sources).map(([k,v]) => `<b>${esc(k)}</b> ${esc(v)}`).join("<br>");
+}
+
+function drawGradient(d){
+  const classes = d.size_classes;
+  const inst = d.institutional_share_by_size_class;
+  const ml   = d.moneylender_share_by_size_class;
+  const hi   = new Set(["<0.01","4.01-10.00"]);
+
+  $("gradientChart").innerHTML = classes.map(c => {
+    const a = inst[c], b = 1 - a;
+    /* Direct-label the institutional segment; the identity is never colour alone. */
+    return `<div class="lab${hi.has(c) ? " hi" : ""}" style="${hi.has(c) ? "color:var(--ink);font-weight:700" : ""}">${esc(c)}</div>
+      <div class="track" title="${esc(c)} ha — institutional ${pct(a)}, non-institutional ${pct(b)}, moneylenders ${pct(ml[c])}">
+        <div class="seg a" style="flex:${(a*100).toFixed(2)}">${pct(a)}</div>
+        <div class="seg b" style="flex:${(b*100).toFixed(2)}">${pct(b)}</div>
+      </div>
+      <div class="val">${pct(ml[c])} moneylender</div>`;
+  }).join("");
+
+  const ind = d.indebtedness_by_size_class, inc = d.monthly_income_by_size_class;
+  $("gradientTable").innerHTML = `
+    <thead><tr><th>Size class (ha)</th><th class="num">Institutional</th>
+      <th class="num">Non-institutional</th><th class="num">Moneylenders</th>
+      <th class="num">Mean loan (₹)</th><th class="num">Indebted</th>
+      <th class="num">Monthly income (₹)</th></tr></thead>
+    <tbody>${classes.concat(["allsizes"]).map(c => `<tr>
+      <td class="mono">${esc(c)}</td>
+      <td class="num">${pct(inst[c])}</td>
+      <td class="num">${pct(1 - inst[c])}</td>
+      <td class="num">${pct(ml[c])}</td>
+      <td class="num">${fmt(ind[c].avg_outstanding_loan_rs)}</td>
+      <td class="num">${ind[c].pct_indebted.toFixed(1)}%</td>
+      <td class="num">${fmt(inc[c])}</td></tr>`).join("")}</tbody>`;
+}
+
+function drawCalibTable(d){
+  const cat = d.farmer_category_shares;
+  const rows = [
+    ["State", "NSS 77 Statement 1.1.1 — agricultural households by State",
+     `${d.n_states} States, 93.09 m households`, "drawn"],
+    ["Landholding", "NSS 77 Statement 1.3.1 — size class of land possessed, by State",
+     "7 size classes", "drawn"],
+    ["Farmer category", "NSS 77 Statements 2.5 & 2.6 — leased-in land and terms of lease",
+     Object.entries(cat).map(([k,v]) => `${k.replace(/_/g," ")} ${pct(v)}`).join(" · "), "drawn"],
+    ["Loan amount", "NSS 77 Statement 5.7 — mean outstanding loan by size class",
+     "₹26,883 – ₹7,91,132", "drawn"],
+    ["Annual income", "NSS 77 Statement 5.1A — monthly income by size class",
+     "₹7,522 – ₹60,758 per month", "drawn"],
+    ["Small / marginal check", "Agriculture Census 2015-16 — 146.45 m operational holdings",
+     `${pct(d.agcensus_small_marginal_share)} at or below 2 ha`, "independent check"],
+    ["Credit score", "No source reports it. Latent, and its mean per size class is fitted so the share obtaining credit reproduces NSS Statement 5.8",
+     "fitted to a real measured quantity", "modelled"],
+    ["Lender decision", "Follows from the score and the prudential test, under the same calibration",
+     "—", "modelled"],
+    ["Reason code", "No published distribution of adverse-action codes exists for Indian agricultural credit",
+     "—", "modelled"],
+  ];
+  $("calibTable").innerHTML = `
+    <thead><tr><th>Field</th><th>Source</th><th>Value</th><th>Status</th></tr></thead>
+    <tbody>${rows.map(([f,s,v,st]) => `<tr>
+      <td><b>${esc(f)}</b></td><td style="color:var(--ink-2)">${esc(s)}</td>
+      <td class="mono" style="font-size:12px">${esc(v)}</td>
+      <td><span class="pill ${st === "modelled" ? "state_advisory" : "binding"}">${esc(st)}</span></td>
+    </tr>`).join("")}</tbody>`;
+}
+
+/* ---------------- registry ---------------- */
+async function loadInstruments(){
+  const d = await api("/api/instruments?on_date=" + encodeURIComponent($("regDate").value));
+  const g = d.governing_clauses;
+  $("governing").innerHTML = Object.keys(g).length
+    ? `<dl class="kv">${Object.entries(g).map(([fam, clause]) =>
+        `<dt>${esc(fam.replace(/_/g," "))}</dt><dd><code>${esc(clause)}</code></dd>`).join("")}</dl>`
+    : `<p class="flag">No instrument in the registry was in force on ${esc(d.as_at)} for any rule family.
+        A decision taken that day resolves to <code>REGISTRY/no-instrument-in-force</code> — the record
+        says so rather than borrowing a provision that did not govern it.</p>`;
+
+  $("instrTable").innerHTML = `
+    <thead><tr><th>Tag</th><th>Instrument</th><th>In force from</th><th>Until</th>
+      <th>Weight</th><th>On ${esc(d.as_at)}</th></tr></thead>
+    <tbody>${d.instruments.map(i => `<tr style="${i.in_force ? "" : "opacity:.5"}">
+      <td class="mono"><b>${esc(i.tag)}</b></td>
+      <td style="color:var(--ink-2);font-size:12.5px">${esc(i.citation)}</td>
+      <td class="mono">${esc(i.effective_from)}</td>
+      <td class="mono">${i.effective_until === "open" ? "—" : esc(i.effective_until)}</td>
+      <td>${weightPill(i.weight)}</td>
+      <td>${i.in_force ? '<b style="color:var(--good)">in force</b>' : '<span style="color:var(--ink-3)">not in force</span>'}</td>
+    </tr>`).join("")}</tbody>`;
+}
+$("regDate").onchange = loadInstruments;
+document.querySelectorAll("[data-regdate]").forEach(b => {
+  b.onclick = () => { $("regDate").value = b.dataset.regdate; loadInstruments(); };
+});
+
+async function loadKeys(){
+  const d = await api("/api/keys");
+  $("keyTable").innerHTML = `
+    <thead><tr><th>Key</th><th>Status</th><th>Valid from</th><th>Until</th><th>Reason</th></tr></thead>
+    <tbody>${d.keys.map(k => `<tr>
+      <td class="mono">${esc(k.key_id)}${k.key_id === d.active_key_id ? " ←" : ""}</td>
+      <td><span class="pill ${k.status === "revoked" ? "none" : k.status === "active" ? "binding" : "state_advisory"}">${esc(k.status)}</span></td>
+      <td class="mono" style="font-size:11.5px">${esc((k.valid_from||"").slice(0,19))}</td>
+      <td class="mono" style="font-size:11.5px">${k.valid_until ? esc(k.valid_until.slice(0,19)) : "—"}</td>
+      <td style="color:var(--ink-2);font-size:12.5px">${esc(k.revocation_reason || "—")}</td>
+    </tr>`).join("")}</tbody>`;
+}
+
+/* ---------------- ledger ---------------- */
+$("chainBtn").onclick = async () => {
+  const btn = $("chainBtn");
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Walking the chain…';
+  try {
+    const d = await api("/api/ledger/verify");
+    const warns = (d.warnings || []).map(w => `<div class="flag">${esc(w)}</div>`).join("");
+    const unver = d.n_unverifiable
+      ? ` ${d.n_unverifiable} of them predate a key this ledger still holds and cannot be attributed to an issuer.`
+      : "";
+    $("chainOut").innerHTML = d.ok
+      ? `<div class="verdict approve"><div class="d">CHAIN INTACT</div>
+          <div class="note">${d.n_certificates} certificates, every link verified,
+            every record's contents still match its hash.${unver}</div></div>
+         ${keysSeen(d)}${warns}`
+      : `<div class="verdict deny"><div class="d">CHAIN BROKEN</div>
+          <div class="note">${d.n_certificates} certificates walked.</div></div>
+         <dl class="kv">${d.problems.map(p => `<dt>problem</dt><dd>${esc(p)}</dd>`).join("")}</dl>${warns}`;
+  } finally {
+    btn.disabled = false; btn.textContent = "Verify the whole chain";
+  }
+};
+function keysSeen(d){
+  if (!d.keys || !d.keys.length) return "";
+  return `<dl class="kv"><dt>Signed under</dt><dd>${d.keys.map(k =>
+    `<code>${esc(k.key_id)}</code> ${weightPill(k.status === "revoked" ? "none"
+      : k.status === "active" ? "binding" : "state_advisory")}`).join(" · ")}</dd></dl>`;
+}
+
+$("logBtn").onclick = async () => {
+  const d = await api("/api/audit-log?limit=50");
+  $("logTable").innerHTML = d.entries.length ? `
+    <thead><tr><th>At</th><th>Caseworker</th><th>Application</th><th>Judged as at</th>
+      <th>Outcome</th><th>Provision</th><th>Cert</th></tr></thead>
+    <tbody>${d.entries.map(e => `<tr>
+      <td class="mono" style="font-size:11.5px">${esc((e.at||"").slice(0,19).replace("T"," "))}</td>
+      <td><b>${esc(e.caseworker)}</b></td>
+      <td class="mono" style="font-size:12px">${esc(e.app_id || "—")}</td>
+      <td class="mono">${esc(e.decision_date || "—")}</td>
+      <td>${esc((e.final_decision||"—").replace(/_/g," "))}${e.gated ? ' <span class="pill state_advisory">gated</span>' : ""}</td>
+      <td class="mono" style="font-size:12px">${esc(e.controlling_clause || "—")}</td>
+      <td class="num">${e.certificate_seq ?? "—"}</td>
+    </tr>`).join("")}</tbody>`
+    : `<tbody><tr><td class="empty">Nothing recorded yet. Run an audit.</td></tr></tbody>`;
+};
 </script>
 </body>
 </html>

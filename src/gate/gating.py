@@ -1,31 +1,68 @@
 """KisanCert -- constraint gate (Layer 3).
 
-Given the bank's decision and the symbolic entitlement result, decide the
+Given the lender's decision and the symbolic entitlement result, decide the
 enforced outcome. An unlawful denial of an entitled farmer is blocked before
 issuance and escalated to mandatory human review: the system prevents the
 denial rather than explaining it afterwards.
+
+The gate is deliberately one-directional. It can stop a refusal; it can never
+create one. An earlier version set the enforced outcome to the lawful outcome
+unconditionally, which meant that where a lender had approved a loan and a
+prudential ground happened to hold, the auditor converted that approval into a
+refusal. That is wrong twice over: a lender may lend to whomever it chooses,
+and a prudential ground permits a refusal without ever requiring one. A
+compliance auditor that can worsen an applicant's outcome is not a compliance
+auditor.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 
+_OMBUDSMAN = "Banking Ombudsman under RB-IOS (cms.rbi.org.in)"
+
 _REDRESSAL = {
     "KA-ADV/no-credit-score-denial":
-        "Banking Ombudsman under RB-IOS (cms.rbi.org.in); State Level Bankers Committee",
-    "KCC-MC/eligibility/3.1":
-        "Banking Ombudsman under RB-IOS (cms.rbi.org.in); District Level Consultative Committee",
+        f"{_OMBUDSMAN}; State Level Bankers Committee, Karnataka",
+    "MH-ADV/no-credit-score-denial":
+        f"{_OMBUDSMAN}; State Level Bankers Committee, Maharashtra",
+    "KCC-MC/4":
+        f"{_OMBUDSMAN}; District Level Consultative Committee",
+    "KCC-MC/12.2":
+        f"{_OMBUDSMAN}; District Level Consultative Committee",
+    "KCC-D26/eligibility":
+        f"{_OMBUDSMAN}; District Level Consultative Committee",
+    "COLL-10/collateral-demand":
+        f"{_OMBUDSMAN}; NABARD grievance cell",
+    "COLL-10/collateral-free-limit":
+        f"{_OMBUDSMAN}; NABARD grievance cell",
+    "COLL-19/collateral-demand":
+        f"{_OMBUDSMAN}; NABARD grievance cell",
+    "COLL-19/collateral-free-limit":
+        f"{_OMBUDSMAN}; NABARD grievance cell",
+    "COLL-24/collateral-free-limit":
+        f"{_OMBUDSMAN}; NABARD grievance cell",
     "COLL-24/collateral-demand":
-        "Banking Ombudsman under RB-IOS (cms.rbi.org.in); NABARD grievance cell",
-    "MISS-25/rate-overcharge":
-        "Banking Ombudsman under RB-IOS (cms.rbi.org.in); lending bank nodal officer",
-    "PSL-25/agriculture/entitlement":
-        "Banking Ombudsman under RB-IOS (cms.rbi.org.in)",
-    "PSL-25/repayment-capacity":
-        "Banking Ombudsman under RB-IOS (cms.rbi.org.in)",
-    "RETAIL/creditworthiness":
-        "Banking Ombudsman under RB-IOS (cms.rbi.org.in)",
+        f"{_OMBUDSMAN}; NABARD grievance cell",
+    "MISS-2425/rate-overcharge":
+        f"{_OMBUDSMAN}; lending bank nodal officer",
+    "MISS-2526/rate-overcharge":
+        f"{_OMBUDSMAN}; lending bank nodal officer",
+    "MISS-2425/subvention-rate":
+        f"{_OMBUDSMAN}; lending bank nodal officer",
+    "MISS-2526/subvention-rate":
+        f"{_OMBUDSMAN}; lending bank nodal officer",
+    "PSL-25/9.1(A)(v)": _OMBUDSMAN,
+    "PSL-25/9.4": _OMBUDSMAN,
+    "PSL-20/farm-credit": _OMBUDSMAN,
+    "PSL-20/smf": _OMBUDSMAN,
+    "PSL-16/farm-credit": _OMBUDSMAN,
+    "PSL-16/smf": _OMBUDSMAN,
+    # No provision governed the decision, so there is no provision-specific
+    # forum. The Ombudsman remains open to the applicant regardless.
+    "REGISTRY/no-instrument-in-force": _OMBUDSMAN,
+    "PRUDENTIAL/repayment-capacity": _OMBUDSMAN,
+    "RETAIL/creditworthiness": _OMBUDSMAN,
 }
-_DEFAULT_REDRESSAL = "Banking Ombudsman under RB-IOS (cms.rbi.org.in)"
 
 
 @dataclass
@@ -33,13 +70,31 @@ class GateOutcome:
     final_decision: str      # approve | deny | mandatory_review
     gated: bool              # True when an unlawful denial was blocked
     redressal_channel: str
+    rationale: str
 
 
 def apply_gate(bank_decision: str, lawful_decision: str, unlawful_denial: bool,
                controlling_clause: str) -> GateOutcome:
-    redressal = _REDRESSAL.get(controlling_clause, _DEFAULT_REDRESSAL)
-    # The enforced decision always follows the lawful decision. When the bank
-    # denied and the lawful outcome differs, that denial never leaves the system.
-    return GateOutcome(final_decision=lawful_decision,
-                       gated=bool(unlawful_denial),
-                       redressal_channel=redressal)
+    """Enforce the lawful outcome where, and only where, a refusal is unlawful."""
+    redressal = _REDRESSAL.get(controlling_clause, _OMBUDSMAN)
+
+    if bank_decision == "deny" and unlawful_denial:
+        # The refusal rests on a ground the rules disallow. It never leaves the
+        # system; the case goes to a human instead.
+        return GateOutcome(
+            final_decision=lawful_decision,
+            gated=True,
+            redressal_channel=redressal,
+            rationale=(f"Refusal blocked: the ground given is impermissible under "
+                       f"{controlling_clause}. Escalated to mandatory human review."),
+        )
+
+    # Every other case stands as the lender decided it. Breaches that hold
+    # alongside the decision are still recorded on the certificate.
+    return GateOutcome(
+        final_decision=bank_decision,
+        gated=False,
+        redressal_channel=redressal,
+        rationale=(f"Lender decision upheld; controlling provision "
+                   f"{controlling_clause}."),
+    )

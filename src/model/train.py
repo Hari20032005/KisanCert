@@ -5,8 +5,20 @@ only (it never sees PSL status or the ground-truth clause columns). SHAP is used
 extract the top driver of each decision — this is how we later detect the unlawful
 pattern "denial driven by credit_score for a PSL-entitled farmer".
 
-The neural model is deliberately secondary: it simulates the bank's risk engine. The
-novelty of KisanCert lives in the symbolic + certificate layers, not here.
+The neural model is deliberately secondary: it stands in for the lender's own risk
+engine, and nothing is claimed in it. The novelty of KisanCert lives in the symbolic
+and certificate layers.
+
+Two numbers, and only one of them is external evidence
+------------------------------------------------------
+``train()`` fits the in-domain model on the calibrated corpus. Its repayment label
+is modelled, so its AUC measures self-consistency and is reported as such.
+
+``benchmark_german_credit()`` fits the *same configuration* on the UCI Statlog
+German Credit data — 1,000 real credit applications with observed good/bad
+outcomes (Hofmann, UCI ML Repository, DOI 10.24432/C5NC77). That AUC is measured
+against repayment outcomes this project did not generate, and it is the number to
+quote when asked whether the risk layer works on real data.
 """
 from __future__ import annotations
 
@@ -23,6 +35,14 @@ from sklearn.model_selection import train_test_split
 MODEL_DIR = "models"
 MODEL_PATH = os.path.join(MODEL_DIR, "risk_xgb.json")
 META_PATH = os.path.join(MODEL_DIR, "risk_meta.json")
+BENCHMARK_PATH = os.path.join(MODEL_DIR, "german_credit_benchmark.json")
+GERMAN_CREDIT_PATH = os.path.join("data", "raw", "german.data")
+
+#: XGBoost configuration, shared by the in-domain model and the benchmark so the
+#: two numbers are comparable.
+XGB_PARAMS = dict(n_estimators=250, max_depth=4, learning_rate=0.08,
+                  subsample=0.9, colsample_bytree=0.9, eval_metric="logloss",
+                  random_state=42)
 
 # Features the bank's risk model is allowed to use (NO PSL / ground-truth leakage).
 NUMERIC = ["landholding_acres", "annual_income", "existing_emi", "loan_amount",
@@ -63,11 +83,7 @@ def train(csv_path: str = "data/synth/kcc_applications.csv") -> TrainResult:
     y = df_enc[TARGET].astype(int)
 
     Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)
-    clf = xgb.XGBClassifier(
-        n_estimators=250, max_depth=4, learning_rate=0.08,
-        subsample=0.9, colsample_bytree=0.9, eval_metric="logloss",
-        random_state=42,
-    )
+    clf = xgb.XGBClassifier(**XGB_PARAMS)
     clf.fit(Xtr, ytr)
     proba = clf.predict_proba(Xte)[:, 1]
     auc = roc_auc_score(yte, proba)
@@ -79,6 +95,73 @@ def train(csv_path: str = "data/synth/kcc_applications.csv") -> TrainResult:
         json.dump({"cat_maps": cat_maps, "numeric": NUMERIC, "categorical": CATEGORICAL,
                    "threshold": DECISION_THRESHOLD, "features": NUMERIC + CATEGORICAL}, f, indent=2)
     return TrainResult(auc=auc, accuracy=acc, n_train=len(Xtr), n_test=len(Xte))
+
+
+# ---------------------------------------------------------------------------
+# External benchmark on real repayment outcomes
+# ---------------------------------------------------------------------------
+#: The 20 attributes of the Statlog German Credit data, in file order. Seven are
+#: numeric; the rest are the A-coded qualitative attributes described in
+#: data/raw/german.doc.
+_GERMAN_COLUMNS = [
+    "checking_status", "duration_months", "credit_history", "purpose",
+    "credit_amount", "savings_status", "employment_since", "installment_rate",
+    "personal_status_sex", "other_debtors", "residence_since", "property",
+    "age_years", "other_installment_plans", "housing", "existing_credits",
+    "job", "dependents", "telephone", "foreign_worker",
+]
+_GERMAN_NUMERIC = {"duration_months", "credit_amount", "installment_rate",
+                   "residence_since", "age_years", "existing_credits", "dependents"}
+
+
+def load_german_credit(path: str = GERMAN_CREDIT_PATH) -> tuple[pd.DataFrame, pd.Series]:
+    """UCI Statlog German Credit: 1,000 applications, real good/bad outcomes.
+
+    The published label is 1 = good credit, 2 = bad credit. It is recoded so
+    that 1 means the outcome the risk model predicts, which is default.
+    """
+    if not os.path.exists(path):
+        raise FileNotFoundError(
+            f"{path} is missing. Download the Statlog (German Credit Data) set "
+            f"from the UCI Machine Learning Repository "
+            f"(https://archive.ics.uci.edu/dataset/144) into data/raw/.")
+    df = pd.read_csv(path, sep=r"\s+", header=None,
+                     names=_GERMAN_COLUMNS + ["label"])
+    y = (df.pop("label").astype(int) == 2).astype(int)      # 2 = bad credit
+    for c in df.columns:
+        if c not in _GERMAN_NUMERIC:
+            df[c] = df[c].astype("category").cat.codes
+    return df, y
+
+
+def benchmark_german_credit(path: str = GERMAN_CREDIT_PATH) -> TrainResult:
+    """Fit the same configuration on real repayment outcomes and report AUC.
+
+    This is the external check on the risk layer. Nothing about the farmer
+    corpus enters it; the data are 1,000 real credit files with the outcome
+    actually observed.
+    """
+    X, y = load_german_credit(path)
+    Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25, random_state=42,
+                                          stratify=y)
+    clf = xgb.XGBClassifier(**XGB_PARAMS)
+    clf.fit(Xtr, ytr)
+    proba = clf.predict_proba(Xte)[:, 1]
+    res = TrainResult(auc=roc_auc_score(yte, proba),
+                      accuracy=accuracy_score(yte, (proba >= 0.5).astype(int)),
+                      n_train=len(Xtr), n_test=len(Xte))
+    os.makedirs(MODEL_DIR, exist_ok=True)
+    with open(BENCHMARK_PATH, "w") as f:
+        json.dump({
+            "dataset": "UCI Statlog (German Credit Data)",
+            "citation": "Hofmann, H. UCI Machine Learning Repository. "
+                        "DOI 10.24432/C5NC77",
+            "n_total": len(X), "n_train": res.n_train, "n_test": res.n_test,
+            "label": "1 = bad credit (default), as published",
+            "auc": round(res.auc, 4), "accuracy": round(res.accuracy, 4),
+            "note": "Real repayment outcomes, not generated by this project.",
+        }, f, indent=2)
+    return res
 
 
 class RiskModel:
@@ -131,9 +214,19 @@ class RiskModel:
 
 
 if __name__ == "__main__":
+    print("A. External benchmark — UCI Statlog German Credit (real outcomes)")
+    try:
+        b = benchmark_german_credit()
+        print(f"  AUC      : {b.auc:.4f}     <- measured on real repayment outcomes")
+        print(f"  Accuracy : {b.accuracy:.4f}")
+        print(f"  n_train  : {b.n_train}   n_test: {b.n_test}")
+        print(f"  saved    : {BENCHMARK_PATH}")
+    except FileNotFoundError as e:
+        print(f"  skipped: {e}")
+
+    print("\nB. In-domain model — calibrated agricultural corpus")
     res = train()
-    print(f"Trained XGBoost risk model:")
-    print(f"  AUC      : {res.auc:.4f}")
+    print(f"  AUC      : {res.auc:.4f}     <- modelled label; self-consistency only")
     print(f"  Accuracy : {res.accuracy:.4f}")
     print(f"  n_train  : {res.n_train}   n_test: {res.n_test}")
     print(f"  saved    : {MODEL_PATH}")

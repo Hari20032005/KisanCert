@@ -10,11 +10,11 @@
 ## The problem
 
 Farmers who qualify for priority-sector credit get refused because a lender's scoring
-model reads a thin credit file as high risk. The rules do not allow that. A registered
-KCC holder within the MISS ceiling holds an entitlement, loans up to ₹2,00,000 are
-collateral-free, and the KCC Master Circular covers tenant farmers and share croppers,
-so lack of land title is not a lawful ground either. Karnataka told banks in writing to
-stop using credit scores for farm loans. The gap is enforcement, not the rule.
+model reads a thin credit file as high risk. The rules do not allow that. Loans up to
+₹2,00,000 are collateral-free, the KCC scheme covers tenant farmers, oral lessees and
+share croppers, so lack of land title is not a lawful ground either, and Karnataka and
+Maharashtra have both told banks in writing to stop using credit scores for farm loans.
+The gap is enforcement, not the rule.
 
 Existing software does not close it. A KCC scoring model predicts default probability;
 SHAP reports which input moved it. Neither asks whether the refusal is lawful, names the
@@ -24,113 +24,335 @@ provision that settles it, or stops the refusal before it reaches the farmer.
 
 Given an application and a lender's decision, KisanCert:
 
-1. predicts default risk and extracts the leading ground for refusal (**L1**);
+1. takes the **ground** the lender recorded for a refusal (**L1**);
 2. evaluates the case against RBI KCC / PSL / MISS rules encoded as Prolog predicates,
-   each resolving to a **citable circular** (**L2**);
+   each resolving to a **citable circular** that was **in force on the decision date**
+   (**L2**);
 3. binds the decision to the controlling provision (**L3**);
 4. **blocks** an impermissible refusal before issuance and escalates it (**L3 gate**);
 5. issues a **hash-chained, Ed25519-signed compliance certificate** (**L4**) that anyone
    can verify offline (**L5**);
-6. serves the whole thing over an API and browser UI (**L6**).
+6. serves the whole thing over an API and browser UI, with authentication, rate
+   limiting and a per-caseworker audit log (**L6**).
 
 It also catches breaches that survive an approval — collateral demanded below the
 ₹2,00,000 ceiling, or interest charged above the 7% concessional rate.
 
+### Three properties that took work to get right
+
+**The ground comes from the lender, not from a model.** The engine's primary input is the
+lender's own recorded adverse-action reason code. Reading the ground off the risk model's
+largest SHAP contribution is a *fallback*, it is marked `ground_inferred` on the
+certificate, and the evaluation below measures exactly what it costs.
+
+**The law is applied as it stood on the decision date.** Instruments carry a validity
+window, so a ₹1,80,000 collateral demand is lawful when judged as at June 2024 (the
+ceiling was ₹1,60,000) and a breach when judged as at September 2026 (₹2,00,000). The
+same machinery hands KCC decisions over to the RBI (Kisan Credit Card) Directions, 2026
+on 1 January 2027 without any code change.
+
+**An assessment can be re-checked years later and give the same answer.** The registry is
+data, not program: a new circular is asserted into it and takes effect at its own
+effective date, with no rule rewritten and no model retrained. Because the version
+actually applied is bound into the signed payload, re-running an audit after the law has
+moved on reproduces the certificate byte for byte. Part F of the harness adds an
+instrument at run time and checks exactly that.
+
+## The data
+
+Three real datasets, each doing a job the others cannot, and one thing that does not
+exist anywhere. Provenance for every figure is in [`data/real/SOURCES.md`](data/real/SOURCES.md);
+`src/data/extract_real.py` rebuilds every table from the published PDFs, so the numbers
+can be checked against the source documents rather than taken on trust.
+
+| Source | Size | What it supplies |
+|---|---|---|
+| **NSS 77th round** — Situation Assessment of Agricultural Households, 2019 (NSO, MoSPI, Report No. 587) | **58,035 households** | State, landholding, farmer category, loan amount, income, tenancy — and the exclusion gradient below |
+| **Agriculture Census 2015-16** (DAC&FW, All India Report) | **146.45 million holdings** | Independent cross-check on the landholding distribution at the 2-hectare PSL boundary |
+| **UCI Statlog German Credit** (Hofmann, DOI 10.24432/C5NC77) | **1,000 credit files, real outcomes** | Benchmarks the risk model against repayment outcomes this project did not generate |
+
+### The finding the whole system rests on
+
+NSS 77 Statement 5.8, where agricultural households' outstanding credit actually comes
+from, by size of holding:
+
+| Size class (ha) | Institutional | Moneylenders | Mean outstanding loan |
+|---|---:|---:|---:|
+| **< 0.01** | **28.0%** | **56.0%** | ₹26,883 |
+| 0.01 – 0.40 | 62.5% | 21.1% | ₹33,220 |
+| 0.40 – 1.00 | 64.0% | 22.9% | ₹51,933 |
+| 1.01 – 2.00 | 70.8% | 20.3% | ₹94,498 |
+| 2.01 – 4.00 | 73.0% | 19.9% | ₹1,75,009 |
+| **4.01 – 10.00** | **80.5%** | **14.4%** | ₹3,26,766 |
+| All sizes | 69.6% | 20.5% | ₹74,121 |
+
+A household possessing under a hundredth of a hectare — a landless cultivator, the
+category KCC Master Circular para 4 covers by name — takes 28% of its credit from
+institutions and 50.3% from professional moneylenders alone. A household with four to ten
+hectares takes 80.5% from institutions. A **52-point spread**, rising monotonically across every class up to ten hectares,
+running in the opposite direction to the 10%-of-ANBC sub-target the Priority Sector
+Directions set for small and marginal farmers.
+
+[`docs/PROBLEM_RESEARCH.md`](docs/PROBLEM_RESEARCH.md) sets this out in full, and
+[`docs/EXPLAINED_FROM_SCRATCH.md`](docs/EXPLAINED_FROM_SCRATCH.md) explains the whole
+project from zero — start there if you have never seen it.
+
+### What no dataset has
+
+No public dataset anywhere records, at loan level, an Indian lender's **decision** on an
+agricultural credit application together with the **adverse-action reason code** recorded
+for a refusal. That record is exactly what this system audits. It sits inside lenders'
+origination systems and is not published.
+
+So the evaluation corpus is generated — but calibrated, not invented. State, landholding,
+farmer category, loan amount, income and activity are all drawn from the tables above.
+Three fields are modelled, and marked as modelled everywhere they appear:
+
+| Field | How it is constrained |
+|---|---|
+| `credit_score` | Latent. Its mean per size class is **fitted so that the share of applicants who obtain credit reproduces the institutional share NSS Statement 5.8 measured for that class.** The score is invented; the access rate it produces is real. |
+| `bank_decision` | Follows from the score and the prudential test, under the same calibration. |
+| `deny_reason_code` | Category mix set by hand. No published distribution exists for Indian agricultural credit. |
+
+Part E of the harness reports how close the result is. Currently: within **0.94 points**
+on access, **0.57 points** on the size-class distribution, and 87.95% small-and-marginal
+against the Agriculture Census figure of 86.07% — which comes from a separate enumeration
+of 146 million holdings, not from the survey the corpus was drawn from.
+
 ## Instruments encoded
 
-| Tag | Instrument | Weight |
-|---|---|---|
-| KCC-MC | Master Circular – KCC Scheme, FIDD.CO.FSD.BC.No.6/05.05.010/2018-19 | binding |
-| COLL-24 | Collateral free agricultural loans, RBI/2024-2025/96, FIDD.CO.FSD.BC.No.10/05.05.010/2024-25 (₹2,00,000 ceiling, eff. 01-01-2025) | binding |
-| PSL-25 | RBI (Priority Sector Lending – Targets and Classification) Directions, 2025 | binding |
-| MISS-25 | Modified Interest Subvention Scheme FY 2025-26 (₹3,00,000 ceiling, 7% rate, 3% PRI → 4% effective; allied activities ₹2,00,000) | binding |
-| KA-ADV | Karnataka advisory on not using credit scores for farm loans | state advisory |
+Every clause identifier resolves to a real instrument, with the paragraph number wherever
+that number has been checked against the published text.
 
-A binding direction outranks a state advisory, and the certificate records which applied.
+| Tag | Instrument | In force | Weight |
+|---|---|---|---|
+| COLL-10 | Credit Flow to Agriculture – Waiver of Margin/Security Requirements, RPCD.PLFS.BC.No.85/05.04.02/2009-10 (₹1,00,000) | 2010-06-18 → 2019-02-07 | binding |
+| PSL-16 | Master Direction – PSL Targets and Classification, RBI/FIDD/2016-17/33, FIDD.CO.Plan.1/04.09.01/2016-17 | 2016-07-07 → 2020-09-04 | binding |
+| KCC-MC | Master Circular – KCC Scheme, RBI/2018-19/10, FIDD.CO.FSD.BC.No.6/05.05.010/2018-19 (para 4 eligibility, para 12 security) | 2018-07-04 → 2027-01-01 | binding |
+| KCC-D26 | RBI (Kisan Credit Card) Directions, 2026, RBI/FIDD/2026-27/402, issued 19-06-2026 | 2027-01-01 → | binding |
+| COLL-19 | Collateral free agricultural loans, RBI/2018-19/118, FIDD.CO.FSD.BC.No.13/05.05.010/2018-19 (₹1,60,000) | 2019-02-07 → 2025-01-01 | binding |
+| COLL-24 | Collateral free agricultural loans, RBI/2024-2025/96, FIDD.CO.FSD.BC.No.10/05.05.010/2024-25 (₹2,00,000) | 2025-01-01 → | binding |
+| PSL-20 | PSL Directions, 2020, FIDD.CO.Plan.BC.5/04.09.01/2020-21 | 2020-09-04 → 2025-04-01 | binding |
+| PSL-25 | RBI (PSL – Targets and Classification) Directions, 2025, RBI/FIDD/2024-25/128, FIDD.CO.PSD.BC.No.12/04.09.001/2024-25 (para 9.1(A)(v), para 9.4) | 2025-04-01 → | binding |
+| MISS-2425 | Modified Interest Subvention Scheme FY 2024-25, RBI/2024-25/59, FIDD.CO.FSD.BC.No.8/05.02.001/2024-25 | 2024-04-01 → 2025-04-01 | binding |
+| MISS-2526 | Modified Interest Subvention Scheme FY 2025-26, RBI/2025-26/193, FIDD.CO.FSD.BC.No.10/05.02.001/2025-26 (₹3,00,000 ceiling, 7% rate, 3% PRI → 4% effective; allied ₹2,00,000) | 2025-04-01 → | binding |
+| KA-ADV | Karnataka Finance Department letter to SLBC on non-use of credit scores | c. 2020 → | state advisory |
+| MH-ADV | Maharashtra direction to banks on CIBIL scores for crop loans | 2024-06 → | state advisory |
+| LENDER | Lender credit policy — recorded so prudential refusals cite a named basis, not a statute | — | lender policy |
+| REGISTRY | Not an instrument. Marks a decision whose governing rule family had nothing in force on its date, so the record says so instead of borrowing a provision | — | none |
+
+A binding direction outranks a state advisory, which outranks the lender's own policy, and
+the certificate records which applied. The MISS FY 2025-26 ceiling stays at ₹3,00,000: the
+Union Budget 2025-26 announced ₹5,00,000, but the Cabinet approval of 28 May 2025
+continued the scheme at ₹3,00,000.
 
 ## Results
 
-Two tracks, and they do not carry equal weight.
+Six tracks, and they do not carry equal weight.
 
-**Independent golden cases** — 12 cases hand-written from the instrument text, independent
-of the data generator, so the engine can genuinely fail them:
-
-```
-passed 12/12
-```
-
-**Synthetic corpus** (1000 applications) — a consistency check between two implementations
-of the same reading, not external validation:
+**A. Independent golden cases** — 22 cases hand-written from the instrument text,
+independent of the data generator, so the engine can genuinely fail them.
 
 ```
-PSL entitlement agreement ....... 100.0%  (1000/1000)
-Collateral-free agreement ....... 100.0%  (1000/1000)
-Subvention agreement ............ 100.0%  (1000/1000)
-Clause binding accuracy ......... 100.0%  (400/400)
-Model/assumed driver divergence .  81.7%  (402/492)
-Farmer-protection rate .......... 100.0%  (240/240)
-Lawful-denial preservation ...... 100.0%  (479/479)
-Gate effectiveness .............. 100.0%  (128/128)
-Certificate tamper detection .... 100.0%  (100/100)
+passed 22/22
 ```
 
-Plus 28/28 tests passing and a held-out AUC of 0.70 on the neural model.
+**B. Calibrated corpus** (5,000 applications, 1,000 sampled), run twice over the same
+rows. Each row carries the date its own decision was taken, drawn across 2019 to 2027, so
+the corpus exercises supersession rather than judging everything under one day's law.
 
-### Two honest caveats
+```
+B1  Deployment path: lender's decision + recorded reason code
+  PSL entitlement agreement ......... 100.0%  (1000/1000)
+  Collateral-free agreement ......... 100.0%  (1000/1000)
+  Subvention agreement .............. 100.0%  (1000/1000)
+  Small/marginal agreement .......... 100.0%  (1000/1000)
+  Clause binding accuracy ........... 100.0%  (1000/1000)
+  Farmer-protection rate ............ 100.0%  (56/56)
+  Lawful-refusal preservation ....... 100.0%  (279/279)
+  Gate effectiveness ................ 100.0%  (56/56)
+  Approvals never worsened .......... 100.0%  (665/665)
 
-The exact figures are **deterministic, not fitted**. Compliance is not a prediction: where
-the facts are right, the encoded provision decides the matter. The contribution is a
-citable, verifiable record, not a better accuracy number.
+B2  Fallback path: no decision, no reason code (ground inferred)
+  Inferred ground matches record ....  74.0%  (248/335)
+  Clause binding accuracy ...........  94.5%  (945/1000)
+  Farmer-protection rate ............  98.2%  (55/56)
+```
 
-The **81.7% divergence figure is a finding against the prototype**, reported deliberately.
-Taking the model's leading SHAP contribution as the lender's legal ground for refusal is a
-convenience, and it disagrees with a plain reading of the file most of the time. That
-proxy is too loose to rest a legal conclusion on. In deployment the lender's own recorded
-reason code should feed the same predicate — the engine accepts it unchanged. The
-certificate also proves only that a record has not been altered since issue; it does not
-attest that the facts entered were true, and it assumes the issuing key is held honestly.
+**C. Certificate integrity** — `Tamper detection 100.0% (100/100)` under field mutation.
+
+**D. Law in force on the decision date** — `53/53` governing-clause assertions at every
+registry boundary, plus `13/13` outcome cases where the same facts are judged on
+different dates.
+
+**E. Corpus calibration** — how closely the generated population matches the published
+marginals. Largest deviation: **0.94 points** on access to formal credit, **0.57 points**
+on the size-class distribution.
+
+**F. Reproducibility after the law has moved on** — `5/5`. An assessment is made, a new
+instrument effective *after* that decision date is added to the registry at run time, and
+the assessment is made again. The certificate payload is byte-identical.
+
+Plus **269 tests passing**, an audit in **5.4 ms** (p95 6.0 ms, 200 runs, warm engine), and two AUC figures:
+
+```
+Risk model, UCI German Credit (real repayment outcomes) .... AUC 0.82
+Risk model, in-domain corpus (modelled label)  ............. AUC 0.65
+```
+
+### What the numbers mean, honestly
+
+**B1 is a consistency check, not external validation.** The corpus labels come from a
+Python mirror of the same reading of the same circulars that the Prolog rule base
+encodes. Two implementations agreeing is worth something — it caught defect 12 below —
+but it is not evidence that the reading is right. **The 22 golden cases are the
+meaningful test**, because they are written by hand from the instrument text and can
+genuinely disagree with the engine.
+
+**B2 flatters the fallback.** In this corpus the recorded reason code is a function of
+the same features the risk model sees, so the model can learn it. A real lender's
+adverse-action code comes from its own policy and would agree less often. Read 74.0% as
+an *upper bound* — and even there, the inferred ground is wrong in one refusal in four.
+
+**Only the German Credit AUC is external.** It is measured on 1,000 real credit files
+with observed outcomes. The in-domain 0.65 is measured against a label this project
+generated and says nothing about the world. The risk model is deliberately ordinary
+either way: it stands in for the lender's engine, and nothing is claimed in it.
+
+The certificate proves only that a record has not been altered since issue. It does not
+attest that the facts entered were true, and it assumes the issuing key is held honestly
+— though the key registry now records rotation and revocation, so a reader can at least
+see whether it was.
+
+## Two interfaces, two readers
+
+The **caseworker console** at `/` is dense on purpose: clause identifiers, the instrument
+registry, the ledger, the audit log. Its user is a grievance-desk officer or a lender,
+because the system's inputs — the lender's decision, its recorded adverse-action code,
+the decision date — are things only they hold.
+
+The **farmer certificate** at `/certificate/<n>` is for the other reader: the person the
+certificate is about, who will carry it to a grievance forum. One printable page, large
+type for a phone held outdoors, the bank's stated reason in plain words, what the rule
+says, where to take it, and a QR code an officer can scan to verify it.
+
+Available in **English, हिन्दी, ಕನ್ನಡ, मराठी and தமிழ்** — the three States with
+documented credit-score incidents, plus Hindi. **The citation is never translated.**
+Clause identifiers and circular numbers stay in English exactly as the Reserve Bank
+published them, because a translated circular number is worse than useless to the officer
+who has to look it up. Every non-English rendering carries a visible caution that the
+translation has not been checked by a native speaker; English is authoritative.
 
 ## Run it
 
+Everything below is wrapped in `./demo.sh` — run `./demo.sh check` before a review, and
+see [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) for a twelve-minute walkthrough.
+
 ```bash
 python3 -m pip install -r requirements.txt
-brew install swi-prolog libomp          # macOS
+brew install swi-prolog libomp poppler      # macOS; poppler supplies pdftotext
 
-python3 -m src.data.augment -n 5000     # synthetic corpus + ground truth
-python3 -m src.model.train              # XGBoost risk model
-python3 -m eval.evaluate                # golden cases + corpus + tamper
-python3 -m pytest                       # 28 tests
+python3 -m src.data.fetch_real           # the two source PDFs (~72 MB)
+python3 -m src.data.extract_real         # rebuild every real table from them
+python3 -m src.data.augment -n 5000      # calibrated corpus + ground truth
+python3 -m src.model.train               # German Credit benchmark + in-domain model
+python3 -m eval.evaluate                 # all six parts
+python3 -m pytest                        # 269 tests
 
 python3 -m uvicorn src.api.main:app --port 8077
-# http://127.0.0.1:8077  → try "Tenant farmer + collateral"
+# http://127.0.0.1:8077
+#   "Tenant farmer + collateral"    -> refusal blocked, cites KCC-MC para 4
+#   "Same facts, judged in 2024"    -> same collateral demand, no breach
+```
+
+`fetch_real` and `extract_real` only need running once; the extracted tables are
+committed, so the corpus and the evaluation work without the download.
+
+To run the API the way a deployment would, with authentication, rate limiting and a
+per-caseworker audit log:
+
+```bash
+export KISANCERT_API_KEYS="priya:$(openssl rand -hex 24)"
+python3 -m uvicorn src.api.main:app --port 8077
+```
+
+With no keys configured the service runs open and says so on startup. Keys are read from
+the environment and are never written to a file in this repository.
+
+Useful endpoints beyond the form:
+
+```bash
+curl "localhost:8077/api/instruments?on_date=2024-06-01"   # registry as at a date
+curl  localhost:8077/api/keys                              # issuing keys and their status
+curl  localhost:8077/api/calibration                       # the published marginals
+curl  localhost:8077/api/ledger/verify                     # re-walk the whole chain
+curl  localhost:8077/api/audit-log                         # who asked what, and the answer
 ```
 
 ## Layout
 
 ```
-src/data/augment.py     synthetic corpus + ground-truth labels
-src/model/train.py      XGBoost risk model, native SHAP driver
-src/rules/kcc_psl.pl    RBI rules + instrument registry (Prolog)
+data/real/              real tables extracted from the published PDFs + SOURCES.md
+src/data/fetch_real.py  downloads the NSS 77 and Agriculture Census reports
+src/data/extract_real.py  rebuilds every real table from those PDFs
+src/data/real_sources.py  the empirical distributions the corpus is drawn from
+src/data/augment.py     calibrated corpus + dated ground-truth labels + reason codes
+src/rules/kcc_psl.pl    RBI rules + temporal instrument registry (Prolog)
 src/rules/engine.py     pyswip wrapper, citations, violations, trace
-src/gate/gating.py      constraint gate
-src/pipeline.py         end-to-end audit orchestrator
-src/cert/certificate.py hash-chained, Ed25519-signed ledger
+src/gate/gating.py      constraint gate (one-directional)
+src/pipeline.py         end-to-end audit orchestrator, ground resolution
+src/model/train.py      XGBoost risk model + UCI German Credit benchmark
+src/cert/certificate.py hash-chained, Ed25519-signed ledger + dated key registry
 src/cert/verify.py      per-certificate and whole-chain verification
 src/api/                FastAPI backend + browser UI
-eval/golden_cases.py    independent hand-written cases
-eval/evaluate.py        three-part evaluation harness
-tests/                  pytest suite
+src/api/security.py     API keys from the environment, rate limit, audit log
+src/api/explanations.py plain-language certificate text in 5 languages
+src/api/static/farmer.html  the farmer-facing certificate page
+eval/golden_cases.py    22 independent hand-written cases
+eval/real_cases.py      8 fact patterns reconstructed from reported incidents
+eval/evaluate.py        six-part evaluation harness
+tests/                  269 pytest cases
 ```
+
+## Corrections made after the Review-1 build
+
+Each was found by checking the encoded rule against the published instrument text, and
+each is now covered by a regression test.
+
+| # | Was | Now | Instrument |
+|---|---|---|---|
+| 1 | Small/marginal ceiling compared acres against `2.0` as though acres were hectares, excluding every farmer between 2 and 4.94 acres | 2 hectares, converted from acres | PSL-25 para 9.4 |
+| 2 | Priority-sector entitlement capped at the ₹3,00,000 MISS ceiling | No cap; the ₹3,00,000 is the *subvention* ceiling, a separate test | PSL-25 para 9.1(A) |
+| 3 | Entitlement required a registered KCC | Farm credit to an individual farmer qualifies; MISS remains KCC-linked | PSL-25 para 9.1(A)(v) |
+| 4 | Collateral-free status tested loan size alone, so non-farmers were reported protected | Requires agricultural eligibility | COLL-24 |
+| 5 | The gate set the outcome to the lawful outcome unconditionally, so an approval could be converted into a refusal | The gate can stop a refusal, never create one | design |
+| 6 | Any refusal of an entitled farmer was treated as unlawful | Only refusals resting on a ground the rules disallow | design |
+| 7 | State credit-score advisory applied nationwide | Applies only in Karnataka and Maharashtra | KA-ADV, MH-ADV |
+| 8 | Prudential refusals cited `PSL-25/repayment-capacity`, a provision that does not exist | Cites the lender's credit policy at `lender_policy` weight | — |
+| 9 | Clause ids were invented (`KCC-MC/eligibility/3.1`) | Real paragraph numbers where verified; `KCC-D26/eligibility` says so where not | KCC-MC para 4 |
+| 10 | Instruments were scheme names with no validity window | Full circular numbers with effective-from/until | all |
+| 11 | The cut in `controlling_clause/3` fired before the clause lookup, so a decision dated before any priority-sector instrument existed failed the derivation silently and fell back on the lender's own credit policy — on a certificate recording the same applicant as entitled, and reporting a lawful `deny` where the lender had approved | Cut moved after the lookup; COLL-10 and PSL-16 registered so the pre-2020 period is citable; an explicit `REGISTRY/no-instrument-in-force` clause where the registry genuinely has nothing; the engine now raises instead of defaulting | COLL-10, PSL-16 |
+| 12 | The corpus labeller applied the Maharashtra credit-score direction of June 2024 to refusals dated 2020 and 2021 — it had no validity window on the state advisories at all | State advisories carry windows like every other instrument. Found by giving the corpus real decision dates: the Prolog engine, which does test `in_force/2`, disagreed with the labeller on 13 of 1,000 rows | KA-ADV, MH-ADV |
+| 13 | `clause_detail` matched whole clause ids against a hardcoded list, so every instrument added to the registry fell through to a credit-score predicate: a pre-2019 collateral demand quoted a ₹1,60,000 threshold when the ceiling was ₹1,00,000, and a PSL-16 entitlement was described on the certificate as "credit_score < 600 (lender credit policy)" | Dispatch keys on the clause family, so a new version inherits its family's detail; where a family has no predicate-level detail the certificate says so. Ceilings declared once and bound to the rule base by a test | COLL-10, PSL-16 |
+| 18 | **PSL-25 para 9.4(iii) as published covers landless categories only "whose share of landholding is within the limits prescribed for SMFs". The qualifier was dropped**, so a share cropper operating 20 hectares was classified small-and-marginal. Found by re-reading the encoded rule against the downloaded circular | The 2-hectare ceiling now applies to the landless route too. The landless tenant on 0 ha is unaffected — still SMF, still protected | PSL-25 para 9.4(iii) |
+| 19 | The MISS ₹2,00,000 allied sub-limit was applied to `animal_husbandry` and `fisheries` only. The circular reads "animal husbandry, dairy, fisheries, bee keeping **etc.**" — an open list — so a bee-keeper recorded as `allied` got the ₹3,00,000 crop ceiling | Sub-limit applies to every allied activity in the vocabulary | MISS-2526 |
+| 15 | Prolog facts *and queries* were built by f-string interpolation with only `'{v}'` quoting. A state recorded as "Jammu's" left an unterminated quoted atom the reader could not recover from; a decision date carrying a bracket turned `active_clause/3` into a conjunction. Found by fuzzing the string fields | Every value reaching a term goes through `_atom`, which escapes backslash then quote. 36 injection tests across five fields plus the deny ground. **No attempt ever forged an outcome or left a fact behind** — the reader rejected them all — but a legal-record system must not break on an apostrophe in a place name | design |
+| 16 | A malformed decision date **silently selected the wrong law**. Dates are compared lexically, so `01/09/2026` — the ordinary Indian format — sorted before every instrument: nothing in force, no protection, and a tenant farmer refused on absence of title was **left refused**. `garbage` sorted after everything and was judged under the 2027 Directions. Neither errored | `InvalidDecisionDate` raised at the one boundary every derivation passes through, and at the two registry lookups the API exposes; 422 at the API. 26 tests | design |
+| 17 | Submitting a non-certificate to `/api/verify` raised `KeyError` and returned 500 — "this cannot be checked" reported as a server fault | `require_certificate_shape` raises `MalformedCertificate` → 422. "Cannot be checked" and "fails verification" are different answers | design |
+| 14 | `_new_key` wrote to the module-level key directory rather than the instance's, so an isolated authority rotating its key overwrote the project's signing key — and `verify_chain` then reported the intact records it had signed as "invalid signature", which reads as tampering | Key paths derive from `self.key_dir`, with a test that fails if an isolated authority touches the shared directory. The verifier now distinguishes **intact**, **altered** and **unattributable**: a missing key is not evidence that anyone edited the record | design |
 
 ## Novelty
 
-Prior art splits three ways. Law-as-logic systems (Sergot et al., *The British Nationality
-Act as a logic program*, CACM 1986, DOI 10.1145/5689.5920; OpenFisca) reason about a person
-from facts a person supplies. Credit scoring for KCC (Panja & Chowdhury 2026) predicts risk.
-Adverse-action patents (US 11,922,495 B1 Block; US 12,050,975 B2 Capital One) explain a
-model's decision through SHAP and partial-dependence attributions.
+Prior art splits four ways. Law-as-logic systems (Sergot et al., *The British Nationality
+Act as a logic program*, CACM 1986, DOI 10.1145/5689.5920; OpenFisca; TCS US 10,339,537)
+reason about a person from facts a person supplies. Credit scoring for KCC (Panja &
+Chowdhury 2026) predicts risk. Adverse-action patents (US 11,922,495 B1 Block;
+US 12,050,975 B2) explain a model's decision through SHAP and partial-dependence
+attributions. And statutory rules engines for lending — closest of all, **US 7,752,124 B2**
+(Mavent / ICE Mortgage Technology) — derive rules from statutes with indexed source
+references and prevent non-compliant loans from being funded.
 
 None of them takes the ground on which an automated lending decision was made, tests it
-against the governing provision, stops the decision when the ground is impermissible, and
-issues a signed certificate the farmer can carry to a grievance forum. That combination is
-what the filing claims.
+against the provision **in force on the date of that decision**, stops the decision when
+the ground is impermissible, and issues a signed certificate the farmer can carry to a
+grievance forum. That combination is what the filing claims.

@@ -1,0 +1,33 @@
+"# NSS Report 587, Statement 1.1.1 (NSS 77th round, visit 1, 2019). Estimated number of agricultural households by State, in hundreds. All-India total 9,30,935 hundred = 93.09 million agricultural households."
+state,agricultural_households_hundreds,rural_households_hundreds,pct_agricultural
+Andhra Pradesh,31587,94612,33.4
+Arunachal Pradesh,1524,2207,69.1
+Assam,30999,57990,53.5
+Bihar,70123,157985,44.4
+Chhattisgarh,29851,44705,66.8
+Gujarat,40369,66027,61.1
+Haryana,19062,31054,61.4
+Himachal Pradesh,10280,14848,69.2
+Jammu & Kashmir,12557,16875,74.4
+Jharkhand,28080,50275,55.9
+Karnataka,42501,77586,54.8
+Kerala,14667,44240,33.2
+Madhya Pradesh,72738,109597,66.4
+Maharashtra,72941,134755,54.1
+Manipur,2412,3732,64.6
+Meghalaya,3647,4964,73.5
+Mizoram,764,1029,74.2
+Nagaland,1918,2402,79.9
+Odisha,48153,81576,59.0
+Punjab,14671,35170,41.7
+Rajasthan,70378,95126,74.0
+Sikkim,652,984,66.3
+Tamil Nadu,25825,97694,26.4
+Telangana,26557,48996,54.2
+Tripura,2893,6982,41.4
+Uttarakhand,9844,14595,67.4
+Uttar Pradesh,177583,271468,65.4
+West Bengal,66890,152691,43.8
+Group of N E States,13810,22299,61.9
+Group of UTs,897,2261,39.7
+all India,930935,1724433,54.0
