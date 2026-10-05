@@ -69,7 +69,10 @@ def RICH(parts, *, align=None, space_after=6, indent=None, size=BODY_SZ, line=No
     return p
 
 def H(text, *, size=BODY_SZ, before=14, after=8):
-    return P(text, bold=True, size=size, space_before=before, space_after=after)
+    """A heading must not be left stranded at the foot of a page."""
+    para = P(text, bold=True, size=size, space_before=before, space_after=after)
+    para.paragraph_format.keep_with_next = True
+    return para
 
 def _listpara(indent, marker):
     """The template carries no List styles, so bullets are drawn by hand with a
@@ -155,9 +158,11 @@ def FIG(path, caption, width=6.1):
         return
     p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_after = Pt(4)
+    p.paragraph_format.keep_with_next = True     # caption stays with the figure
     p.add_run().add_picture(path, width=Inches(width))
-    P(caption, bold=True, size=10.5, align=WD_ALIGN_PARAGRAPH.CENTER,
-      space_after=12)
+    cap = P(caption, bold=True, size=10.5, align=WD_ALIGN_PARAGRAPH.CENTER,
+            space_after=12)
+    cap.paragraph_format.keep_together = True
 
 def CODE(lines, size=8.8):
     t = d.add_table(rows=1, cols=1)
@@ -554,8 +559,7 @@ P("The empirical basis is official rather than academic. The NSS 77th round "
   "records are available. Chen and Guestrin (2016) supply the gradient-boosting "
   "method used for the stand-in risk model.", align=J)
 
-PAGEBREAK()
-H("[6.1]. FINDINGS IN LITERATURE SURVEY:", before=0)
+H("[6.1]. FINDINGS IN LITERATURE SURVEY:", before=16)
 TABLE(
  [["S.NO", "TITLE", "MERITS", "DEMERITS"],
   ["1", "Sergot et al., The British Nationality Act as a Logic Program (1986)",
@@ -661,7 +665,7 @@ RICH([("No reviewed work produces, for an individual credit decision, a "
      align=J)
 PAGEBREAK()
 # ============================ 7. METHODOLOGY ================================
-H("[7]. METHEDOLOGY:", before=0)
+H("[7]. METHODOLOGY:", before=0)
 
 H("7.1 Rule acquisition — read off the circular, not from memory", before=8, after=6)
 P("Each instrument was downloaded from rbi.org.in, converted to text, and the "
@@ -939,9 +943,8 @@ CODE([
  "    active_clause(collateral_breach, Date, Clause).",
 ])
 
-PAGEBREAK()
-H("11.3 TESTING STRATEGIES", before=0, after=6)
-P("Testing is organised in four layers, and the project deliberately reports "
+H("11.3 TESTING STRATEGIES", before=16, after=6)
+P("Testing is organised in nine layers, and the project deliberately reports "
   "the weakest evidence as weak. Agreement between two implementations of one "
   "reading is a consistency check, not validation; the cases written by hand "
   "from circular text are where the engine can actually be shown wrong.",
@@ -992,13 +995,13 @@ FIG(os.path.join(SHOTS, "shot3_registry_2018.png"),
     "the fourteen instruments were in force and no KCC eligibility rule "
     "existed yet; the system says so rather than borrowing a rule that did "
     "not govern.", width=6.1)
-PAGEBREAK()
-FIG(os.path.join(SHOTS, "shot2_farmer_tamil.png"),
+FIG(os.path.join(SHOTS, "shot2_farmer_tamil_3col.png"),
     "Fig. 11.3  The farmer's certificate, rendered in Tamil on a phone-width "
     "viewport. The citation KCC-MC/4 is deliberately left in English because a "
     "translated circular number is useless to the officer who must look it "
     "up, and an amber notice states that the translation has not been checked "
-    "by a native speaker.", width=3.2)
+    "by a native speaker. The single tall page is shown here as three "
+    "columns read left to right.", width=6.1)
 PAGEBREAK()
 # ============================== 12. SUMMARY =================================
 H("[12]. SUMMARY:", before=0)
