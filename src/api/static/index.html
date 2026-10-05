@@ -7,13 +7,14 @@
 <style>
 :root{
   color-scheme: light;
-  --bg:#f6f6f4; --surface:#fcfcfb; --surface-2:#f0f0ed; --line:#dedcd6;
-  --ink:#0b0b0b; --ink-2:#52514e; --ink-3:#86847d;
-  --accent:#2a78d6; --accent-soft:rgba(42,120,214,.10);
-  --good:#0f7a4d; --good-soft:rgba(15,122,77,.10);
+  --bg:#f2f7f3; --surface:#ffffff; --surface-2:#e9f1ea; --line:#d3e0d5;
+  --ink:#0e1a14; --ink-2:#46584e; --ink-3:#7b8d83;
+  --accent:#2d6a4f; --accent-soft:rgba(45,106,79,.10);
+  --on-accent:#ffffff;   /* text on an accent fill */
+  --good:#1b7a4f; --good-soft:rgba(27,122,79,.10);
   --warn:#a8701c; --warn-soft:rgba(168,112,28,.10);
-  --bad:#c0392b;  --bad-soft:rgba(192,57,43,.10);
-  --series-1:#2a78d6; --series-2:#eb6834;
+  --bad:#b3342a;  --bad-soft:rgba(179,52,42,.10);
+  --series-1:#2d6a4f; --series-2:#b0702c;
   --r:4px;      /* controls, chips */
   --r-card:8px; /* cards, panels */
   --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
@@ -22,13 +23,14 @@
 @media (prefers-color-scheme: dark){
   :root:where(:not([data-theme="light"])){
     color-scheme: dark;
-    --bg:#121211; --surface:#1a1a19; --surface-2:#232321; --line:#35342f;
-    --ink:#ffffff; --ink-2:#c3c2b7; --ink-3:#8d8b80;
-    --accent:#3987e5; --accent-soft:rgba(57,135,229,.16);
-    --good:#3fa877; --good-soft:rgba(63,168,119,.16);
-    --warn:#d69a3d; --warn-soft:rgba(214,154,61,.16);
-    --bad:#e66767;  --bad-soft:rgba(230,103,103,.16);
-    --series-1:#3987e5; --series-2:#d95926;
+    --bg:#0e1511; --surface:#16201a; --surface-2:#1e2a23; --line:#2e3d34;
+    --ink:#f2f7f3; --ink-2:#b5c7bb; --ink-3:#85998c;
+    --accent:#63c091; --accent-soft:rgba(99,192,145,.16);
+    --on-accent:#0e1511;   /* the dark accent needs dark text, not white */
+    --good:#63c091; --good-soft:rgba(99,192,145,.16);
+    --warn:#d6a855; --warn-soft:rgba(214,168,85,.16);
+    --bad:#e08276;  --bad-soft:rgba(224,130,118,.16);
+    --series-1:#63c091; --series-2:#cf9154;
   }
 }
 :root[data-theme="dark"]{
@@ -104,7 +106,8 @@ input,select{
 input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
 .hint{font-size:12px;color:var(--ink-3)}
 .btn{
-  appearance:none;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:600;
+  appearance:none;border:0;background:var(--accent);color:var(--on-accent);
+  font:inherit;font-weight:600;
   padding:10px 18px;border-radius:var(--r-card);cursor:pointer;font-size:14px;
 }
 .btn:hover{filter:brightness(1.07)}
