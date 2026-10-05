@@ -454,7 +454,7 @@ for i, it in enumerate(items):
     p = rich(tf, [("•  ", False, GREEN_MD)] + it, size=14, first=(i == 0),
              line=1.1)
     p.space_after = Pt(14)
-stat(sl, 9.05, y + 2.95, "100 / 100", "mutations detected", w=3.6, vsize=34)
+stat(sl, 9.05, y + 3.20, "100 / 100", "mutations detected", w=3.6, vsize=34)
 
 # ========================= 13 · TWO READERS ================================
 sl, y = slide("Two readers, two interfaces",
