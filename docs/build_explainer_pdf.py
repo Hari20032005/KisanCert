@@ -26,7 +26,7 @@ OUT = os.path.join(HERE, "KisanCert_Explained.pdf")
 
 # --- the figures, in one place so they can be checked -----------------------
 F = dict(
-    tests=269, golden=22, real_cases=8, real_addressed=6, real_gaps=2,
+    tests=345, golden=22, real_cases=8, real_addressed=6, real_gaps=2,
     instruments=14, clause_ids=24, families=7, defects=19,
     nss_households="58,035", agcensus="146.45 million",
     german=1000, auc_real="0.82", auc_domain="0.65",
@@ -36,7 +36,7 @@ F = dict(
     dev_access="0.94", dev_size="0.57",
     b2_ground="74.0", b2_binding="94.5",
     boundaries=53, outcomes=13, repro=5, tamper="100/100",
-    latency="5.4", p95="6.0", chain_ms=77, corpus=5000, loc="8,913",
+    latency="5.4", p95="6.0", chain_ms=77, corpus=5000, loc="9,192",
     languages=5, states=28,
 )
 
@@ -370,6 +370,40 @@ def story():
         f"applications the inferred ground matches the bank's own recorded reason "
         f"only <b>{F['b2_ground']}%</b> of the time — wrong in one refusal in "
         f"four. That is why the recorded code is primary."))
+
+    a(P("The machine-learning component, and what testing it revealed", "h2"))
+    a(P("A real bank does not write <font face='Courier'>no_land_title</font>. It "
+        "writes free text — \u201cApplicant could not furnish land ownership "
+        "documents\u201d, \u201cpatta not available\u201d. The exact-string map "
+        "could not read those, so the reason fell through, no rule tested it, and "
+        "<b>the farmer silently lost the protection the system exists to give</b>. "
+        "A supervised classifier (TF-IDF character n-grams and logistic regression) "
+        "now reads a ground from free text. It sits <b>after</b> the exact-code "
+        "lookup, so a recorded code always wins, and its verdict is stamped on the "
+        "certificate as <font face='Courier'>classified_from_text</font> with "
+        "<font face='Courier'>ground_inferred: true</font>."))
+    a(P("It works: \u201cApplicant could not furnish land ownership documents\u201d "
+        "now triggers KCC-MC/4 and stops the refusal, where before it passed "
+        "straight through."))
+    ex(CALLOUT("<b>The honest result, and it is a negative one.</b> To test the "
+              "classifier on text nobody on this project wrote, 35 real refusal "
+              "phrasings were fetched from State Level Bankers\u2019 Committee "
+              "agendas and RBI working-group and Ombudsman reports, each one "
+              "machine-checked to appear verbatim in the saved page. On those rows "
+              "the classifier ranks the correct ground first <b>31 of 35 times "
+              "(88.6%)</b> and makes <b>no unsafe decision</b>. But they forced the "
+              "safe confidence threshold up from 0.93 to 0.99 \u2014 nothing lower "
+              "stays clean once real text is included \u2014 and at 0.99 it acts on "
+              "only <b>1 of 17</b> real cases. It is safe and nearly silent. The "
+              "threshold was not lowered to make the coverage look better. Ranking "
+              "the right ground and being confident enough to act on it are "
+              "different things, and only the first is demonstrated."))
+    a(P("Two limits are recorded rather than hidden: there is still <b>no text a "
+        "bank wrote to an applicant</b> (a rejection letter is not public), and the "
+        "regional land-record vocabulary \u2014 <i>patta, adangal, pahani, 7/12, "
+        "khatauni</i> \u2014 is still author-written, because every fetched page was "
+        "searched for those terms and they appear in land-administration contexts, "
+        "never as a recorded ground of refusal."))
 
     a(P("L2 · The symbolic engine and the dated registry", "h2"))
     a(P("The RBI rules are written in Prolog, a logic programming language. A rule "

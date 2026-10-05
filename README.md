@@ -193,7 +193,7 @@ on the size-class distribution.
 instrument effective *after* that decision date is added to the registry at run time, and
 the assessment is made again. The certificate payload is byte-identical.
 
-Plus **347 tests passing**, an audit in **5.4 ms** (p95 6.0 ms, 200 runs, warm engine), and two AUC figures:
+Plus **345 tests passing**, an audit in **5.4 ms** (p95 6.0 ms, 200 runs, warm engine), and two AUC figures:
 
 ```
 Risk model, UCI German Credit (real repayment outcomes) .... AUC 0.82
@@ -330,7 +330,7 @@ eval/real_cases.py      8 fact patterns reconstructed from reported incidents
 eval/reason_classifier_summary.json  the classifier's evaluation, with its limits
 data/reasons/           refusal phrasings, one provenance tier per row
 eval/evaluate.py        six-part evaluation harness
-tests/                  347 pytest cases
+tests/                  345 pytest cases
 ```
 
 ## Free-text refusal reasons

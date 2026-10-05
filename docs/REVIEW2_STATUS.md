@@ -1,7 +1,7 @@
 # KisanCert — Project Status
 
 **SWE3004 Software Design and Development Project · Hariharan S · 22MIS0340**
-**Guide:** Dr. Priya V · **Status as at:** 17 September 2026
+**Guide:** Dr. Priya V · **Status as at:** 5 October 2026
 
 ---
 
@@ -30,10 +30,18 @@ Since Review 2 the work has gone in four directions.
    revocation, API hardening, and supersession chains for every rule family.
 4. **A new property: reproducibility.** An assessment re-run after the law has moved on
    reproduces its certificate byte for byte.
+5. **A free-text reason classifier, and a negative result worth more than the feature.**
+   The lender-adapter extension point is now partly built (see section 5). Real refusal
+   text was harvested to test it — 35 phrasings from SLBC agendas, RBI working-group and
+   Ombudsman reports, fetched and machine-checked verbatim — and the result was that the
+   safe confidence floor had to rise from 0.93 to 0.99, leaving the classifier accurate in
+   its ranking (31/35) but silent on 16 of 17 real cases. The floor was not lowered to
+   improve the number. A third known gap, `kcc_registered`, was also found by reading the
+   code and is recorded rather than patched.
 
 | Evidence | Review 1 | Review 2 | Now |
 |---|---:|---:|---:|
-| Automated tests | 28 | 63 | **269** |
+| Automated tests | 28 | 63 | **345** |
 | Independent golden cases | 12 | 22 | **22** |
 | Instruments encoded | 5 | 10 | **14** |
 | Rule families with a supersession chain | 0 | 5 of 7 | **7 of 7** |
@@ -285,7 +293,7 @@ put something wrong on a certificate. They are all now raises.
 | **Key management** — rotation and revocation not built | **Done.** Dated key registry with the same shape as the instrument registry: identifier, validity window, status. `key_id` sits inside the signed payload, so a certificate cannot be re-attributed. `rotate_key()` supersedes; `revoke_key()` records the date and reason. A revoked key does not invalidate a record — the signature still verifies and the verifier *reports* the revocation, which is what a grievance officer needs. 8 tests. |
 | **API hardening** — no authentication, rate limiting or per-user log | **Done.** API keys from `$KISANCERT_API_KEYS` (never from a file), per-caseworker token-bucket rate limiting, and an append-only audit log recording who asked what and what the auditor answered. 6 tests, including one that fails if a literal key is ever committed — and one that checks that guard actually catches a key. |
 | **More instruments** — MISS has no supersession chain | **Done.** MISS FY 2024-25 (RBI/2024-25/59) registered alongside FY 2025-26, plus COLL-10 and PSL-16 from defect 11. **All 7 rule families now have at least two versions**, tested. 14 instruments. |
-| **A lender adapter** | Extension point unchanged: `REASON_CODE_MAP`, exposed at `/api/reason-codes`. A real integration still needs one bank's code set. |
+| **A lender adapter** | **Partly built, and honestly reported.** `REASON_CODE_MAP` matched exact strings only, so free text — which is what a bank actually writes — fell through untestable and the farmer silently lost protection. A TF-IDF character n-gram classifier now reads a ground from free text, wired into `resolve_ground` strictly *after* the exact-code lookup, so a recorded code always wins, and recorded as `ground_source: classified_from_text` with `ground_inferred: true`. Verified effect: "Applicant could not furnish land ownership documents" now triggers KCC-MC/4 where it previously passed through. **But:** 35 refusal phrasings were then fetched from SLBC agendas and RBI reports and machine-checked verbatim, and they pushed the safe confidence floor from 0.93 to 0.99 — at which the classifier acts on only 1 of 17 real actionable phrasings. It is safe and nearly silent, and the committed summary says so. A real integration still needs one bank's code set. |
 | **Anonymised real decision records** | Still the binding constraint, and still a data-access problem. The population is now real; the decision layer is not. TRL 5 needs records through a lead bank or NABARD. |
 
 ---
@@ -293,7 +301,7 @@ put something wrong on a certificate. They are all now raises.
 ## 6. Test and evaluation summary
 
 ```
-pytest ............................. 269 passed
+pytest ............................. 345 passed
 Golden cases (independent) ......... 22/22
 Corpus B1 (deployment path) ........ 100% on all nine measures, n=1000
 Corpus B2 (fallback path) .......... 94.5% binding, 74.0% ground match
@@ -350,7 +358,7 @@ TRL 5 and belongs on the roadmap, not in the completion denominator.
 ## 8. Demonstration script
 
 ```bash
-python3 -m pytest                  # 269 passed
+python3 -m pytest                  # 345 passed
 python3 -m src.data.real_sources   # the real tables, on one screen
 python3 -m eval.evaluate           # all six parts
 export KISANCERT_API_KEYS="priya:$(openssl rand -hex 24)"
