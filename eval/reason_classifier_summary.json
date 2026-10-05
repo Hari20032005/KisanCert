@@ -1,21 +1,22 @@
 {
   "claims": {
     "not_supported": [
-      "Accuracy on real bank text. There is no bank-authored text in the dataset; the external rows are headlines and journalists' or regulators' descriptions, twelve in all, and landholding has two.",
-      "That the floor holds on real text. It was selected on data that is mostly written by the author, with two external other-class rows.",
+      "Accuracy on a bank's own rejection letter. No row is text a bank wrote to an applicant. The institutional rows are bankers'-committee minutes, rejection-reason tables and regulator findings -- the nearest public substitute, in a different register.",
       "Any claim about Indic-script text, which shares no n-grams with the training data and abstains.",
-      "Any claim about the five grounds with no rule behind them; they are folded into `other` and abstain by design."
+      "Any claim about the five grounds with no rule behind them; they are folded into `other` and abstain by design.",
+      "That the classifier is *useful* on real text. At the floor of 0.99 it acted on 1 of 17 actionable real phrasings -- it is safe but nearly silent. Ranking the ground correctly and being confident enough to say so are different things, and only the first is demonstrated."
     ],
     "supported": [
       "The pipeline runs end to end and abstains on text it has not seen.",
-      "On author-written rows, with whole regional-record and procedural groups held out, the figures in strata.author_written describe self-consistency of the author's own labelling."
+      "On author-written rows, with whole regional-record and procedural groups held out, the figures in strata.author_written describe self-consistency of the author's own labelling.",
+      "On 35 rows fetched from named institutional and press sources and machine-checked to appear verbatim in the saved page, the correct ground ranked first 31/35 times (88.6%, 95% CI [0.74, 0.955]), with 0 unsafe decisions at the floor. See strata.fetched_verified."
     ]
   },
   "confidence_floor": {
     "coverage_at_floor": {
-      "actionable_covered_leave_one_group_out": 54,
-      "actionable_total": 137,
-      "floor": 0.93,
+      "actionable_covered_leave_one_group_out": 32,
+      "actionable_total": 154,
+      "floor": 0.99,
       "unsafe_leave_one_group_out": 0,
       "unsafe_seen_vocabulary_by_repeat": [
         0,
@@ -28,162 +29,162 @@
     },
     "curve": [
       {
-        "actionable_covered_leave_one_group_out": 111,
-        "actionable_total": 137,
+        "actionable_covered_leave_one_group_out": 130,
+        "actionable_total": 154,
         "floor": 0.5,
-        "unsafe_leave_one_group_out": 25,
+        "unsafe_leave_one_group_out": 23,
         "unsafe_seen_vocabulary_by_repeat": [
-          17,
-          17,
-          14,
           16,
-          12
+          19,
+          16,
+          14,
+          16
         ],
-        "unsafe_total": 101
+        "unsafe_total": 104
       },
       {
-        "actionable_covered_leave_one_group_out": 104,
-        "actionable_total": 137,
+        "actionable_covered_leave_one_group_out": 123,
+        "actionable_total": 154,
         "floor": 0.6,
-        "unsafe_leave_one_group_out": 19,
+        "unsafe_leave_one_group_out": 21,
         "unsafe_seen_vocabulary_by_repeat": [
-          16,
+          14,
+          15,
+          11,
           10,
+          11
+        ],
+        "unsafe_total": 82
+      },
+      {
+        "actionable_covered_leave_one_group_out": 117,
+        "actionable_total": 154,
+        "floor": 0.7,
+        "unsafe_leave_one_group_out": 15,
+        "unsafe_seen_vocabulary_by_repeat": [
           10,
           11,
-          7
-        ],
-        "unsafe_total": 73
-      },
-      {
-        "actionable_covered_leave_one_group_out": 93,
-        "actionable_total": 137,
-        "floor": 0.7,
-        "unsafe_leave_one_group_out": 12,
-        "unsafe_seen_vocabulary_by_repeat": [
           10,
-          4,
-          5,
-          5,
-          4
+          8,
+          8
         ],
-        "unsafe_total": 40
+        "unsafe_total": 62
       },
       {
-        "actionable_covered_leave_one_group_out": 88,
-        "actionable_total": 137,
+        "actionable_covered_leave_one_group_out": 112,
+        "actionable_total": 154,
         "floor": 0.75,
-        "unsafe_leave_one_group_out": 6,
+        "unsafe_leave_one_group_out": 9,
         "unsafe_seen_vocabulary_by_repeat": [
+          9,
+          9,
           7,
+          6,
+          6
+        ],
+        "unsafe_total": 46
+      },
+      {
+        "actionable_covered_leave_one_group_out": 109,
+        "actionable_total": 154,
+        "floor": 0.8,
+        "unsafe_leave_one_group_out": 7,
+        "unsafe_seen_vocabulary_by_repeat": [
+          8,
+          8,
+          6,
           3,
-          3,
-          3,
-          2
+          5
+        ],
+        "unsafe_total": 37
+      },
+      {
+        "actionable_covered_leave_one_group_out": 96,
+        "actionable_total": 154,
+        "floor": 0.85,
+        "unsafe_leave_one_group_out": 5,
+        "unsafe_seen_vocabulary_by_repeat": [
+          6,
+          4,
+          4,
+          2,
+          3
         ],
         "unsafe_total": 24
       },
       {
-        "actionable_covered_leave_one_group_out": 82,
-        "actionable_total": 137,
-        "floor": 0.8,
-        "unsafe_leave_one_group_out": 2,
-        "unsafe_seen_vocabulary_by_repeat": [
-          4,
-          0,
-          0,
-          2,
-          1
-        ],
-        "unsafe_total": 9
-      },
-      {
-        "actionable_covered_leave_one_group_out": 73,
-        "actionable_total": 137,
-        "floor": 0.85,
-        "unsafe_leave_one_group_out": 1,
-        "unsafe_seen_vocabulary_by_repeat": [
-          1,
-          0,
-          0,
-          2,
-          0
-        ],
-        "unsafe_total": 4
-      },
-      {
-        "actionable_covered_leave_one_group_out": 66,
-        "actionable_total": 137,
+        "actionable_covered_leave_one_group_out": 89,
+        "actionable_total": 154,
         "floor": 0.9,
         "unsafe_leave_one_group_out": 1,
         "unsafe_seen_vocabulary_by_repeat": [
-          1,
+          5,
+          3,
+          3,
           0,
-          0,
-          1,
-          0
+          1
         ],
-        "unsafe_total": 3
+        "unsafe_total": 13
       },
       {
-        "actionable_covered_leave_one_group_out": 58,
-        "actionable_total": 137,
+        "actionable_covered_leave_one_group_out": 80,
+        "actionable_total": 154,
         "floor": 0.92,
-        "unsafe_leave_one_group_out": 0,
+        "unsafe_leave_one_group_out": 1,
         "unsafe_seen_vocabulary_by_repeat": [
+          3,
+          3,
+          3,
+          0,
+          1
+        ],
+        "unsafe_total": 11
+      },
+      {
+        "actionable_covered_leave_one_group_out": 78,
+        "actionable_total": 154,
+        "floor": 0.93,
+        "unsafe_leave_one_group_out": 1,
+        "unsafe_seen_vocabulary_by_repeat": [
+          3,
+          0,
+          3,
+          0,
+          1
+        ],
+        "unsafe_total": 8
+      },
+      {
+        "actionable_covered_leave_one_group_out": 76,
+        "actionable_total": 154,
+        "floor": 0.94,
+        "unsafe_leave_one_group_out": 1,
+        "unsafe_seen_vocabulary_by_repeat": [
+          3,
+          0,
+          2,
+          0,
+          1
+        ],
+        "unsafe_total": 7
+      },
+      {
+        "actionable_covered_leave_one_group_out": 68,
+        "actionable_total": 154,
+        "floor": 0.95,
+        "unsafe_leave_one_group_out": 1,
+        "unsafe_seen_vocabulary_by_repeat": [
+          3,
+          0,
           1,
           0,
-          0,
-          0,
-          0
+          1
         ],
-        "unsafe_total": 1
+        "unsafe_total": 6
       },
       {
-        "actionable_covered_leave_one_group_out": 54,
-        "actionable_total": 137,
-        "floor": 0.93,
-        "unsafe_leave_one_group_out": 0,
-        "unsafe_seen_vocabulary_by_repeat": [
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "unsafe_total": 0
-      },
-      {
-        "actionable_covered_leave_one_group_out": 46,
-        "actionable_total": 137,
-        "floor": 0.94,
-        "unsafe_leave_one_group_out": 0,
-        "unsafe_seen_vocabulary_by_repeat": [
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "unsafe_total": 0
-      },
-      {
-        "actionable_covered_leave_one_group_out": 42,
-        "actionable_total": 137,
-        "floor": 0.95,
-        "unsafe_leave_one_group_out": 0,
-        "unsafe_seen_vocabulary_by_repeat": [
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "unsafe_total": 0
-      },
-      {
-        "actionable_covered_leave_one_group_out": 13,
-        "actionable_total": 137,
+        "actionable_covered_leave_one_group_out": 32,
+        "actionable_total": 154,
         "floor": 0.99,
         "unsafe_leave_one_group_out": 0,
         "unsafe_seen_vocabulary_by_repeat": [
@@ -196,30 +197,34 @@
         "unsafe_total": 0
       }
     ],
-    "false_positive_rate_upper_95_bound_if_zero_observed": 0.031,
-    "other_rows_in_calibration_per_view": 98,
+    "false_positive_rate_upper_95_bound_if_zero_observed": 0.026,
+    "other_rows_in_calibration_per_view": 116,
     "rule": "lowest floor in 0.50..0.99 at which NO held-out row, in ANY view (leave-one-group-out and five seen-vocabulary repeats), is decided unsafely: a true `other` decided as an actionable ground, or one actionable class decided as the other.",
     "selected_on": "all train_eval rows, dominated by author-written text; only 2 of the other-class rows are external",
-    "value": 0.93
+    "value": 0.99
   },
   "dataset": {
     "by_provenance_and_label": {
       "author_written/credit_score": 47,
       "author_written/landholding": 80,
       "author_written/other": 96,
+      "source_institutional/credit_score": 6,
+      "source_institutional/landholding": 8,
+      "source_institutional/other": 18,
       "source_paraphrase/credit_score": 4,
       "source_paraphrase/landholding": 2,
       "source_paraphrase/other": 1,
+      "source_reported/landholding": 3,
       "source_verbatim/credit_score": 4,
       "source_verbatim/other": 1,
       "user_brief/credit_score": 1,
       "user_brief/landholding": 2,
       "user_brief/other": 1
     },
-    "groups": 43,
+    "groups": 53,
     "path": "data/reasons/refusal_phrasings.csv",
-    "rows": 239,
-    "sha256": "8a6f6275a829ec0bd93c45aebd1a9cd2f324ddc9320684834f81574b4f34ce5b"
+    "rows": 274,
+    "sha256": "53a7f9ace4978ea9508b9d379dae0db84fc2f8635eaf5a4a85f15caecea0425b"
   },
   "evaluation_design": "leave-one-group-out over train_eval rows: each regional record, procedural-barrier family and real-world event is held out in turn. Strata reported separately, never blended.",
   "external_rows_one_by_one": [
@@ -228,21 +233,21 @@
       "decision": "abstain",
       "id": "R01",
       "probs": {
-        "credit_score": 0.8208,
-        "landholding": 0.0661,
-        "other": 0.1131
+        "credit_score": 0.8567,
+        "landholding": 0.051,
+        "other": 0.0923
       },
       "text": "in many societies, staff members continued to demand a full credit score report, leaving most small-scale farmers without access to much-needed credit.",
       "true": "credit_score"
     },
     {
-      "correct": true,
-      "decision": "credit_score",
+      "correct": false,
+      "decision": "abstain",
       "id": "R02",
       "probs": {
-        "credit_score": 0.9343,
-        "landholding": 0.0109,
-        "other": 0.0548
+        "credit_score": 0.9722,
+        "landholding": 0.0098,
+        "other": 0.018
       },
       "text": "Stop considering credit scores for farm loans, Karnataka govt to banks",
       "true": "credit_score"
@@ -252,21 +257,21 @@
       "decision": "abstain",
       "id": "R03",
       "probs": {
-        "credit_score": 0.8253,
-        "landholding": 0.0613,
-        "other": 0.1134
+        "credit_score": 0.8859,
+        "landholding": 0.0597,
+        "other": 0.0544
       },
       "text": "After farmers' protest, TN govt says only CIBIL statement to be checked",
       "true": "credit_score"
     },
     {
-      "correct": true,
-      "decision": "credit_score",
+      "correct": false,
+      "decision": "abstain",
       "id": "R04",
       "probs": {
-        "credit_score": 0.9301,
-        "landholding": 0.0038,
-        "other": 0.0661
+        "credit_score": 0.9636,
+        "landholding": 0.0005,
+        "other": 0.0358
       },
       "text": "Farmers Raise Objections to CIBIL Score Rule for Loans from Cooperative Societies",
       "true": "credit_score"
@@ -276,9 +281,9 @@
       "decision": "abstain",
       "id": "R05",
       "probs": {
-        "credit_score": 0.0347,
-        "landholding": 0.008,
-        "other": 0.9574
+        "credit_score": 0.008,
+        "landholding": 0.0018,
+        "other": 0.9902
       },
       "text": "TN cooperative dept now seeks NOC from nationalised banks for PACS crop loans",
       "true": "other"
@@ -288,9 +293,9 @@
       "decision": "credit_score",
       "id": "R06",
       "probs": {
-        "credit_score": 0.9538,
-        "landholding": 0.0098,
-        "other": 0.0365
+        "credit_score": 0.9906,
+        "landholding": 0.003,
+        "other": 0.0064
       },
       "text": "told banks to stop rejecting farm loan proposals on CIBIL or similar scores",
       "true": "credit_score"
@@ -300,9 +305,9 @@
       "decision": "abstain",
       "id": "R07",
       "probs": {
-        "credit_score": 0.7917,
-        "landholding": 0.0508,
-        "other": 0.1574
+        "credit_score": 0.8634,
+        "landholding": 0.0273,
+        "other": 0.1093
       },
       "text": "mandated removal of the CIBIL score for crop loans and said it would file an FIR against institutions found rejecting farm loans on that basis",
       "true": "credit_score"
@@ -312,9 +317,9 @@
       "decision": "abstain",
       "id": "R08",
       "probs": {
-        "credit_score": 0.641,
-        "landholding": 0.0325,
-        "other": 0.3265
+        "credit_score": 0.7474,
+        "landholding": 0.0092,
+        "other": 0.2434
       },
       "text": "collect borrowers' CIBIL statements before sanctioning loans",
       "true": "credit_score"
@@ -324,21 +329,21 @@
       "decision": "abstain",
       "id": "R09",
       "probs": {
-        "credit_score": 0.5494,
-        "landholding": 0.1185,
-        "other": 0.3321
+        "credit_score": 0.5247,
+        "landholding": 0.0956,
+        "other": 0.3797
       },
       "text": "continued to demand a full credit report after the clarification",
       "true": "credit_score"
     },
     {
-      "correct": true,
-      "decision": "landholding",
+      "correct": false,
+      "decision": "abstain",
       "id": "R10",
       "probs": {
-        "credit_score": 0.0528,
-        "landholding": 0.9373,
-        "other": 0.0099
+        "credit_score": 0.015,
+        "landholding": 0.984,
+        "other": 0.001
       },
       "text": "in the absence of a land-leasing framework and proper records, landless labourers, share croppers, tenant farmers and oral lessees are unable to access institutional credit",
       "true": "landholding"
@@ -348,9 +353,9 @@
       "decision": "landholding",
       "id": "R11",
       "probs": {
-        "credit_score": 0.0064,
-        "landholding": 0.9825,
-        "other": 0.0112
+        "credit_score": 0.0012,
+        "landholding": 0.996,
+        "other": 0.0028
       },
       "text": "the landowner would not sign it",
       "true": "landholding"
@@ -360,70 +365,490 @@
       "decision": "abstain",
       "id": "R12",
       "probs": {
-        "credit_score": 0.0274,
-        "landholding": 0.0087,
-        "other": 0.9639
+        "credit_score": 0.0077,
+        "landholding": 0.0013,
+        "other": 0.991
       },
       "text": "cooperatives began requiring a no-objection certificate from a nationalised bank",
       "true": "other"
+    },
+    {
+      "correct": false,
+      "decision": "abstain",
+      "id": "F01",
+      "probs": {
+        "credit_score": 0.0304,
+        "landholding": 0.8232,
+        "other": 0.1464
+      },
+      "text": "In such states banks should not insist on submission of land title documents.",
+      "true": "landholding"
+    },
+    {
+      "correct": false,
+      "decision": "abstain",
+      "id": "F02",
+      "probs": {
+        "credit_score": 0.008,
+        "landholding": 0.9849,
+        "other": 0.0071
+      },
+      "text": "State governments should give access to banks to digitised land records in order to verify land title and create charge online.",
+      "true": "landholding"
+    },
+    {
+      "correct": false,
+      "decision": "abstain",
+      "id": "F03",
+      "probs": {
+        "credit_score": 0.0238,
+        "landholding": 0.9354,
+        "other": 0.0408
+      },
+      "text": "GoI should push state governments to complete the digitisation process and updation of land records in a time bound manner.",
+      "true": "landholding"
+    },
+    {
+      "correct": false,
+      "decision": "abstain",
+      "id": "F04",
+      "probs": {
+        "credit_score": 0.13,
+        "landholding": 0.8603,
+        "other": 0.0096
+      },
+      "text": "tenant farmers/ share croppers/ oral lessees/ landless labourers face difficulty in accessing institutional credit",
+      "true": "landholding"
+    },
+    {
+      "correct": false,
+      "decision": "abstain",
+      "id": "F05",
+      "probs": {
+        "credit_score": 0.0219,
+        "landholding": 0.7868,
+        "other": 0.1912
+      },
+      "text": "As these tenant farmers lack documentary evidence as well as suffer from fear of eviction",
+      "true": "landholding"
+    },
+    {
+      "correct": false,
+      "decision": "abstain",
+      "id": "F06",
+      "probs": {
+        "credit_score": 0.7408,
+        "landholding": 0.1664,
+        "other": 0.0928
+      },
+      "text": "Loan Eligibility Cards (LECs) are being issued to tenant farmers, making it possible for them to approach banks for credit",
+      "true": "landholding"
+    },
+    {
+      "correct": false,
+      "decision": "abstain",
+      "id": "F07",
+      "probs": {
+        "credit_score": 0.0538,
+        "landholding": 0.9129,
+        "other": 0.0333
+      },
+      "text": "Digitisation of land records has the potential to address various issues relating to agricultural credit, provided banks are given access to view land records online",
+      "true": "landholding"
+    },
+    {
+      "correct": true,
+      "decision": "abstain",
+      "id": "F08",
+      "probs": {
+        "credit_score": 0.1081,
+        "landholding": 0.8478,
+        "other": 0.044
+      },
+      "text": "tenant farmers, sharecroppers and landless labourers who are not able to offer collateral security to avail institutional credit",
+      "true": "other"
+    },
+    {
+      "correct": false,
+      "decision": "abstain",
+      "id": "F09",
+      "probs": {
+        "credit_score": 0.0036,
+        "landholding": 0.8953,
+        "other": 0.1011
+      },
+      "text": "non-availability of land",
+      "true": "landholding"
+    },
+    {
+      "correct": true,
+      "decision": "abstain",
+      "id": "F10",
+      "probs": {
+        "credit_score": 0.0048,
+        "landholding": 0.0408,
+        "other": 0.9544
+      },
+      "text": "multiple loans availed",
+      "true": "other"
+    },
+    {
+      "correct": true,
+      "decision": "abstain",
+      "id": "F11",
+      "probs": {
+        "credit_score": 0.0134,
+        "landholding": 0.0487,
+        "other": 0.9379
+      },
+      "text": "beyond service area",
+      "true": "other"
+    },
+    {
+      "correct": true,
+      "decision": "abstain",
+      "id": "F12",
+      "probs": {
+        "credit_score": 0.0281,
+        "landholding": 0.4787,
+        "other": 0.4932
+      },
+      "text": "applying loan without having animals",
+      "true": "other"
+    },
+    {
+      "correct": false,
+      "decision": "abstain",
+      "id": "F13",
+      "probs": {
+        "credit_score": 0.9715,
+        "landholding": 0.002,
+        "other": 0.0264
+      },
+      "text": "CIBIL issues",
+      "true": "credit_score"
+    },
+    {
+      "correct": true,
+      "decision": "credit_score",
+      "id": "F14",
+      "probs": {
+        "credit_score": 0.9999,
+        "landholding": 0.0,
+        "other": 0.0001
+      },
+      "text": "Inadequate CIBIL Score",
+      "true": "credit_score"
+    },
+    {
+      "correct": true,
+      "decision": "abstain",
+      "id": "F15",
+      "probs": {
+        "credit_score": 0.0508,
+        "landholding": 0.1543,
+        "other": 0.7948
+      },
+      "text": "Non cooperation of applicants for submission of documents.",
+      "true": "other"
+    },
+    {
+      "correct": true,
+      "decision": "abstain",
+      "id": "F16",
+      "probs": {
+        "credit_score": 0.0155,
+        "landholding": 0.0678,
+        "other": 0.9167
+      },
+      "text": "Applicant not interested.",
+      "true": "other"
+    },
+    {
+      "correct": true,
+      "decision": "abstain",
+      "id": "F17",
+      "probs": {
+        "credit_score": 0.0183,
+        "landholding": 0.3856,
+        "other": 0.5961
+      },
+      "text": "Project not viable.",
+      "true": "other"
+    },
+    {
+      "correct": true,
+      "decision": "abstain",
+      "id": "F18",
+      "probs": {
+        "credit_score": 0.0108,
+        "landholding": 0.0268,
+        "other": 0.9624
+      },
+      "text": "IMPROPER DPR",
+      "true": "other"
+    },
+    {
+      "correct": true,
+      "decision": "abstain",
+      "id": "F19",
+      "probs": {
+        "credit_score": 0.0675,
+        "landholding": 0.034,
+        "other": 0.8985
+      },
+      "text": "WRONG APPLICATION",
+      "true": "other"
+    },
+    {
+      "correct": true,
+      "decision": "abstain",
+      "id": "F20",
+      "probs": {
+        "credit_score": 0.2183,
+        "landholding": 0.1763,
+        "other": 0.6054
+      },
+      "text": "UNSATISFACTORY DUE DILLIGENCE",
+      "true": "other"
+    },
+    {
+      "correct": true,
+      "decision": "abstain",
+      "id": "F21",
+      "probs": {
+        "credit_score": 0.0364,
+        "landholding": 0.0543,
+        "other": 0.9093
+      },
+      "text": "COULDN'T REACH CUSTOMER",
+      "true": "other"
+    },
+    {
+      "correct": true,
+      "decision": "abstain",
+      "id": "F22",
+      "probs": {
+        "credit_score": 0.0091,
+        "landholding": 0.0164,
+        "other": 0.9746
+      },
+      "text": "APPLCIANT NOT INTERESTED",
+      "true": "other"
+    },
+    {
+      "correct": true,
+      "decision": "abstain",
+      "id": "F23",
+      "probs": {
+        "credit_score": 0.0292,
+        "landholding": 0.0133,
+        "other": 0.9575
+      },
+      "text": "INSUFFICIENT COLLATERALS",
+      "true": "other"
+    },
+    {
+      "correct": true,
+      "decision": "abstain",
+      "id": "F24",
+      "probs": {
+        "credit_score": 0.0934,
+        "landholding": 0.2199,
+        "other": 0.6866
+      },
+      "text": "INSUFFICIENT DOCUMENTS",
+      "true": "other"
+    },
+    {
+      "correct": true,
+      "decision": "abstain",
+      "id": "F25",
+      "probs": {
+        "credit_score": 0.0281,
+        "landholding": 0.0338,
+        "other": 0.9381
+      },
+      "text": "LOANS AVAILED OUTSIDE SAFAL",
+      "true": "other"
+    },
+    {
+      "correct": true,
+      "decision": "abstain",
+      "id": "F26",
+      "probs": {
+        "credit_score": 0.0035,
+        "landholding": 0.0078,
+        "other": 0.9887
+      },
+      "text": "KCC applications rejected due to the already availed KCC loan, Applicant in default NPA etc.",
+      "true": "other"
+    },
+    {
+      "correct": false,
+      "decision": "abstain",
+      "id": "F27",
+      "probs": {
+        "credit_score": 0.2303,
+        "landholding": 0.0456,
+        "other": 0.7241
+      },
+      "text": "delay in processing applications on account of incomplete documents in application / CIBIL Score",
+      "true": "credit_score"
+    },
+    {
+      "correct": false,
+      "decision": "abstain",
+      "id": "F28",
+      "probs": {
+        "credit_score": 0.8497,
+        "landholding": 0.0133,
+        "other": 0.137
+      },
+      "text": "CIBIL is being insisted by banks and requested banks not to insist for CIBIL",
+      "true": "credit_score"
+    },
+    {
+      "correct": false,
+      "decision": "abstain",
+      "id": "F29",
+      "probs": {
+        "credit_score": 0.9227,
+        "landholding": 0.0069,
+        "other": 0.0704
+      },
+      "text": "CIBIL need not be insisted",
+      "true": "credit_score"
+    },
+    {
+      "correct": false,
+      "decision": "abstain",
+      "id": "F30",
+      "probs": {
+        "credit_score": 0.9606,
+        "landholding": 0.0009,
+        "other": 0.0386
+      },
+      "text": "wrong reporting to CIBIL",
+      "true": "credit_score"
+    },
+    {
+      "correct": true,
+      "decision": "abstain",
+      "id": "F31",
+      "probs": {
+        "credit_score": 0.0059,
+        "landholding": 0.0355,
+        "other": 0.9586
+      },
+      "text": "non-issuance of no due certificate",
+      "true": "other"
+    },
+    {
+      "correct": true,
+      "decision": "abstain",
+      "id": "F32",
+      "probs": {
+        "credit_score": 0.0102,
+        "landholding": 0.8325,
+        "other": 0.1573
+      },
+      "text": "non-return of title deeds",
+      "true": "other"
+    },
+    {
+      "correct": false,
+      "decision": "abstain",
+      "id": "F33",
+      "probs": {
+        "credit_score": 0.0079,
+        "landholding": 0.9815,
+        "other": 0.0105
+      },
+      "text": "Banks are unwilling to give loans to tenant farmers as they do not own land.",
+      "true": "landholding"
+    },
+    {
+      "correct": false,
+      "decision": "abstain",
+      "id": "F34",
+      "probs": {
+        "credit_score": 0.0056,
+        "landholding": 0.9696,
+        "other": 0.0247
+      },
+      "text": "only those who own the land will get compensation. Because on entering the gata number or khasra number",
+      "true": "landholding"
+    },
+    {
+      "correct": false,
+      "decision": "abstain",
+      "id": "F35",
+      "probs": {
+        "credit_score": 0.0108,
+        "landholding": 0.986,
+        "other": 0.0032
+      },
+      "text": "being left out of the Agristack, the digital database for farmers that is based on land records alone",
+      "true": "landholding"
     }
   ],
   "external_support": {
-    "credit_score": 8,
-    "landholding": 2,
-    "other": 2
+    "credit_score": 14,
+    "landholding": 13,
+    "other": 20
   },
   "hardest_other_rows_out_of_fold": [
     {
       "id": "A185",
-      "max_actionable_prob": 0.911,
+      "max_actionable_prob": 0.965,
       "text": "Name mismatch between Aadhaar and bank record"
     },
     {
       "id": "A213",
-      "max_actionable_prob": 0.82,
+      "max_actionable_prob": 0.895,
       "text": "Written-off account found in credit report"
     },
     {
       "id": "A216",
-      "max_actionable_prob": 0.797,
+      "max_actionable_prob": 0.881,
       "text": "EC for last 13 years not produced"
     },
     {
-      "id": "A204",
-      "max_actionable_prob": 0.768,
-      "text": "Funds not available"
-    },
-    {
-      "id": "A214",
-      "max_actionable_prob": 0.766,
-      "text": "CIBIL shows multiple active loans, high exposure"
-    },
-    {
-      "id": "A208",
-      "max_actionable_prob": 0.757,
-      "text": "Refused by credit committee"
-    },
-    {
-      "id": "A170",
-      "max_actionable_prob": 0.749,
-      "text": "Co-borrower not available"
-    },
-    {
       "id": "A168",
-      "max_actionable_prob": 0.747,
+      "max_actionable_prob": 0.878,
       "text": "Guarantor not provided"
+    },
+    {
+      "id": "A210",
+      "max_actionable_prob": 0.876,
+      "text": "Wilful defaulter in CIBIL"
+    },
+    {
+      "id": "F08",
+      "max_actionable_prob": 0.848,
+      "text": "tenant farmers, sharecroppers and landless labourers who are not able to offer collateral security to avail institutional credit"
+    },
+    {
+      "id": "F32",
+      "max_actionable_prob": 0.833,
+      "text": "non-return of title deeds"
+    },
+    {
+      "id": "A204",
+      "max_actionable_prob": 0.776,
+      "text": "Funds not available"
     }
   ],
   "model": {
-    "C_selected": 30.0,
+    "C_selected": 100.0,
     "C_sweep_oof_logloss": {
-      "0.3": 0.8173,
-      "1.0": 0.6479,
-      "3.0": 0.5349,
-      "10.0": 0.4692,
-      "30.0": 0.4498,
-      "100.0": 0.4573
+      "0.3": 0.806,
+      "1.0": 0.6292,
+      "3.0": 0.5071,
+      "10.0": 0.4303,
+      "30.0": 0.3999,
+      "100.0": 0.398
     },
     "actionable": [
       "landholding",
@@ -431,8 +856,8 @@
     ],
     "classifier": "logistic regression, class_weight=balanced",
     "environment": {
-      "python": "3.11.15",
-      "sklearn": "1.9.1"
+      "python": "3.10.7",
+      "sklearn": "1.5.2"
     },
     "features": "TF-IDF, char_wb n-grams (2,5), sublinear tf",
     "labels": [
@@ -444,7 +869,7 @@
   "per_group_out_of_fold": {
     "adangal": {
       "argmax_correct": 5,
-      "decided_correctly_at_floor": 3,
+      "decided_correctly_at_floor": 0,
       "label": "landholding",
       "n": 6,
       "provenance": [
@@ -452,7 +877,7 @@
       ]
     },
     "application": {
-      "argmax_correct": 4,
+      "argmax_correct": 5,
       "decided_correctly_at_floor": 6,
       "label": "other",
       "n": 6,
@@ -480,7 +905,7 @@
     },
     "bureau_other": {
       "argmax_correct": 7,
-      "decided_correctly_at_floor": 4,
+      "decided_correctly_at_floor": 2,
       "label": "credit_score",
       "n": 7,
       "provenance": [
@@ -489,7 +914,7 @@
     },
     "chitta": {
       "argmax_correct": 6,
-      "decided_correctly_at_floor": 2,
+      "decided_correctly_at_floor": 1,
       "label": "landholding",
       "n": 6,
       "provenance": [
@@ -498,7 +923,7 @@
     },
     "cibil_cutoff": {
       "argmax_correct": 7,
-      "decided_correctly_at_floor": 7,
+      "decided_correctly_at_floor": 5,
       "label": "credit_score",
       "n": 7,
       "provenance": [
@@ -506,7 +931,7 @@
       ]
     },
     "collateral": {
-      "argmax_correct": 4,
+      "argmax_correct": 6,
       "decided_correctly_at_floor": 6,
       "label": "other",
       "n": 6,
@@ -516,7 +941,7 @@
     },
     "coop_credit": {
       "argmax_correct": 4,
-      "decided_correctly_at_floor": 2,
+      "decided_correctly_at_floor": 1,
       "label": "credit_score",
       "n": 4,
       "provenance": [
@@ -525,7 +950,7 @@
     },
     "creditworthiness_check": {
       "argmax_correct": 5,
-      "decided_correctly_at_floor": 4,
+      "decided_correctly_at_floor": 2,
       "label": "credit_score",
       "n": 5,
       "provenance": [
@@ -542,7 +967,7 @@
       ]
     },
     "emi": {
-      "argmax_correct": 4,
+      "argmax_correct": 5,
       "decided_correctly_at_floor": 6,
       "label": "other",
       "n": 6,
@@ -551,7 +976,7 @@
       ]
     },
     "encumbrance": {
-      "argmax_correct": 3,
+      "argmax_correct": 4,
       "decided_correctly_at_floor": 5,
       "label": "other",
       "n": 5,
@@ -570,7 +995,7 @@
     },
     "ev_ka_letter": {
       "argmax_correct": 2,
-      "decided_correctly_at_floor": 2,
+      "decided_correctly_at_floor": 1,
       "label": "credit_score",
       "n": 2,
       "provenance": [
@@ -587,23 +1012,114 @@
         "source_paraphrase"
       ]
     },
-    "ev_rbi_iwg": {
+    "ev_mongabay_landless": {
       "argmax_correct": 1,
-      "decided_correctly_at_floor": 1,
+      "decided_correctly_at_floor": 0,
       "label": "landholding",
       "n": 1,
       "provenance": [
+        "source_reported"
+      ]
+    },
+    "ev_mongabay_women": {
+      "argmax_correct": 1,
+      "decided_correctly_at_floor": 0,
+      "label": "landholding",
+      "n": 1,
+      "provenance": [
+        "source_reported"
+      ]
+    },
+    "ev_rbi_iwg": {
+      "argmax_correct": 8,
+      "decided_correctly_at_floor": 0,
+      "label": "landholding",
+      "n": 9,
+      "provenance": [
+        "source_institutional",
         "source_paraphrase"
+      ]
+    },
+    "ev_rbi_ombudsman_1314": {
+      "argmax_correct": 1,
+      "decided_correctly_at_floor": 0,
+      "label": "credit_score",
+      "n": 3,
+      "provenance": [
+        "source_institutional"
+      ]
+    },
+    "ev_slbc_ka164": {
+      "argmax_correct": 0,
+      "decided_correctly_at_floor": 0,
+      "label": "credit_score",
+      "n": 1,
+      "provenance": [
+        "source_institutional"
+      ]
+    },
+    "ev_slbc_ka165": {
+      "argmax_correct": 1,
+      "decided_correctly_at_floor": 1,
+      "label": "other",
+      "n": 1,
+      "provenance": [
+        "source_institutional"
+      ]
+    },
+    "ev_slbc_od169": {
+      "argmax_correct": 1,
+      "decided_correctly_at_floor": 1,
+      "label": "credit_score",
+      "n": 4,
+      "provenance": [
+        "source_institutional"
+      ]
+    },
+    "ev_slbc_od174": {
+      "argmax_correct": 8,
+      "decided_correctly_at_floor": 8,
+      "label": "other",
+      "n": 8,
+      "provenance": [
+        "source_institutional"
+      ]
+    },
+    "ev_slbc_tn176": {
+      "argmax_correct": 2,
+      "decided_correctly_at_floor": 0,
+      "label": "credit_score",
+      "n": 2,
+      "provenance": [
+        "source_institutional"
+      ]
+    },
+    "ev_slbc_ts42": {
+      "argmax_correct": 1,
+      "decided_correctly_at_floor": 0,
+      "label": "landholding",
+      "n": 5,
+      "provenance": [
+        "source_institutional"
       ]
     },
     "ev_tn_rcs_2025": {
       "argmax_correct": 5,
-      "decided_correctly_at_floor": 1,
+      "decided_correctly_at_floor": 0,
       "label": "credit_score",
       "n": 5,
       "provenance": [
         "source_paraphrase",
         "source_verbatim"
+      ]
+    },
+    "ev_tnm_ts_tenant": {
+      "argmax_correct": 1,
+      "decided_correctly_at_floor": 0,
+      "label": "landholding",
+      "n": 1,
+      "provenance": [
+        "source_reported"
       ]
     },
     "guarantor": {
@@ -617,7 +1133,7 @@
     },
     "hinglish_credit": {
       "argmax_correct": 5,
-      "decided_correctly_at_floor": 4,
+      "decided_correctly_at_floor": 3,
       "label": "credit_score",
       "n": 5,
       "provenance": [
@@ -625,7 +1141,7 @@
       ]
     },
     "holding_size": {
-      "argmax_correct": 2,
+      "argmax_correct": 3,
       "decided_correctly_at_floor": 0,
       "label": "landholding",
       "n": 6,
@@ -652,7 +1168,7 @@
       ]
     },
     "khatauni_jamabandi": {
-      "argmax_correct": 5,
+      "argmax_correct": 4,
       "decided_correctly_at_floor": 0,
       "label": "landholding",
       "n": 7,
@@ -661,7 +1177,7 @@
       ]
     },
     "kyc": {
-      "argmax_correct": 4,
+      "argmax_correct": 5,
       "decided_correctly_at_floor": 7,
       "label": "other",
       "n": 7,
@@ -698,7 +1214,7 @@
     },
     "mutation": {
       "argmax_correct": 4,
-      "decided_correctly_at_floor": 2,
+      "decided_correctly_at_floor": 1,
       "label": "landholding",
       "n": 6,
       "provenance": [
@@ -706,7 +1222,7 @@
       ]
     },
     "no_dues": {
-      "argmax_correct": 4,
+      "argmax_correct": 5,
       "decided_correctly_at_floor": 5,
       "label": "other",
       "n": 5,
@@ -715,8 +1231,8 @@
       ]
     },
     "no_history": {
-      "argmax_correct": 7,
-      "decided_correctly_at_floor": 4,
+      "argmax_correct": 6,
+      "decided_correctly_at_floor": 2,
       "label": "credit_score",
       "n": 7,
       "provenance": [
@@ -744,7 +1260,7 @@
     },
     "pahani_rtc": {
       "argmax_correct": 6,
-      "decided_correctly_at_floor": 1,
+      "decided_correctly_at_floor": 0,
       "label": "landholding",
       "n": 7,
       "provenance": [
@@ -752,8 +1268,8 @@
       ]
     },
     "patta": {
-      "argmax_correct": 5,
-      "decided_correctly_at_floor": 2,
+      "argmax_correct": 4,
+      "decided_correctly_at_floor": 1,
       "label": "landholding",
       "n": 6,
       "provenance": [
@@ -779,7 +1295,7 @@
       ]
     },
     "report_demand": {
-      "argmax_correct": 5,
+      "argmax_correct": 6,
       "decided_correctly_at_floor": 2,
       "label": "credit_score",
       "n": 6,
@@ -789,7 +1305,7 @@
     },
     "score_numeric": {
       "argmax_correct": 6,
-      "decided_correctly_at_floor": 5,
+      "decided_correctly_at_floor": 4,
       "label": "credit_score",
       "n": 6,
       "provenance": [
@@ -798,7 +1314,7 @@
     },
     "seven_twelve": {
       "argmax_correct": 6,
-      "decided_correctly_at_floor": 2,
+      "decided_correctly_at_floor": 0,
       "label": "landholding",
       "n": 7,
       "provenance": [
@@ -806,7 +1322,7 @@
       ]
     },
     "tenancy_proof": {
-      "argmax_correct": 6,
+      "argmax_correct": 7,
       "decided_correctly_at_floor": 1,
       "label": "landholding",
       "n": 8,
@@ -835,16 +1351,16 @@
   },
   "seen_vocabulary_cv": {
     "design": "5 x stratified 5-fold; author-written rows scored; optimistic (rows in a group share an author's template)",
-    "floor_used": 0.93,
-    "mean_actionable_coverage": 0.483,
-    "mean_argmax_accuracy": 0.866,
+    "floor_used": 0.99,
+    "mean_actionable_coverage": 0.32,
+    "mean_argmax_accuracy": 0.886,
     "per_repeat": [
       {
         "actionable_covered": [
-          62,
+          41,
           127
         ],
-        "argmax_accuracy": 0.857,
+        "argmax_accuracy": 0.897,
         "other_abstained": [
           96,
           96
@@ -853,10 +1369,10 @@
       },
       {
         "actionable_covered": [
-          62,
+          45,
           127
         ],
-        "argmax_accuracy": 0.857,
+        "argmax_accuracy": 0.879,
         "other_abstained": [
           96,
           96
@@ -865,10 +1381,10 @@
       },
       {
         "actionable_covered": [
-          59,
+          38,
           127
         ],
-        "argmax_accuracy": 0.874,
+        "argmax_accuracy": 0.888,
         "other_abstained": [
           96,
           96
@@ -877,22 +1393,22 @@
       },
       {
         "actionable_covered": [
-          60,
-          127
-        ],
-        "argmax_accuracy": 0.874,
-        "other_abstained": [
-          96,
-          96
-        ],
-        "unsafe_decisions": 0
-      },
-      {
-        "actionable_covered": [
-          64,
+          37,
           127
         ],
         "argmax_accuracy": 0.87,
+        "other_abstained": [
+          96,
+          96
+        ],
+        "unsafe_decisions": 0
+      },
+      {
+        "actionable_covered": [
+          42,
+          127
+        ],
+        "argmax_accuracy": 0.897,
         "other_abstained": [
           96,
           96
@@ -911,70 +1427,70 @@
   "strata": {
     "all_train_eval_rows": {
       "actionable_covered": [
-        54,
-        137,
+        32,
+        154,
         [
-          0.316,
-          0.478
+          0.151,
+          0.279
         ]
       ],
       "argmax_accuracy": [
-        187,
-        235,
-        0.796,
+        225,
+        270,
+        0.833,
         [
-          0.74,
-          0.842
+          0.784,
+          0.873
         ]
       ],
       "argmax_confusion": {
         "credit_score": {
-          "credit_score": 54,
+          "credit_score": 59,
           "landholding": 0,
           "no_vocab": 0,
-          "other": 1
+          "other": 2
         },
         "landholding": {
-          "credit_score": 0,
-          "landholding": 62,
+          "credit_score": 1,
+          "landholding": 72,
           "no_vocab": 0,
           "other": 20
         },
         "other": {
           "credit_score": 5,
-          "landholding": 22,
+          "landholding": 17,
           "no_vocab": 0,
-          "other": 71
+          "other": 94
         }
       },
       "by_label": {
-        "credit_score": 55,
-        "landholding": 82,
-        "other": 98
+        "credit_score": 61,
+        "landholding": 93,
+        "other": 116
       },
       "decision_confusion_at_floor": {
         "credit_score": {
-          "abstain": 20,
-          "credit_score": 35,
+          "abstain": 38,
+          "credit_score": 23,
           "landholding": 0
         },
         "landholding": {
-          "abstain": 63,
+          "abstain": 84,
           "credit_score": 0,
-          "landholding": 19
+          "landholding": 9
         },
         "other": {
-          "abstain": 98,
+          "abstain": 116,
           "credit_score": 0,
           "landholding": 0
         }
       },
-      "n": 235,
+      "n": 270,
       "other_abstained": [
-        98,
-        98,
+        116,
+        116,
         [
-          0.962,
+          0.968,
           1.0
         ]
       ],
@@ -982,20 +1498,20 @@
     },
     "author_written": {
       "actionable_covered": [
-        49,
+        29,
         127,
         [
-          0.306,
-          0.473
+          0.164,
+          0.309
         ]
       ],
       "argmax_accuracy": [
-        175,
+        182,
         223,
-        0.785,
+        0.816,
         [
-          0.726,
-          0.834
+          0.76,
+          0.861
         ]
       ],
       "argmax_confusion": {
@@ -1013,9 +1529,9 @@
         },
         "other": {
           "credit_score": 5,
-          "landholding": 22,
+          "landholding": 15,
           "no_vocab": 0,
-          "other": 69
+          "other": 76
         }
       },
       "by_label": {
@@ -1025,14 +1541,14 @@
       },
       "decision_confusion_at_floor": {
         "credit_score": {
-          "abstain": 15,
-          "credit_score": 32,
+          "abstain": 26,
+          "credit_score": 21,
           "landholding": 0
         },
         "landholding": {
-          "abstain": 63,
+          "abstain": 72,
           "credit_score": 0,
-          "landholding": 17
+          "landholding": 8
         },
         "other": {
           "abstain": 96,
@@ -1053,70 +1569,212 @@
     },
     "external_all": {
       "actionable_covered": [
-        5,
-        10,
+        3,
+        27,
         [
-          0.237,
-          0.763
+          0.039,
+          0.281
         ]
       ],
       "argmax_accuracy": [
-        12,
-        12,
-        1.0,
+        43,
+        47,
+        0.915,
         [
-          0.757,
-          1.0
+          0.801,
+          0.966
         ]
       ],
       "argmax_confusion": {
         "credit_score": {
-          "credit_score": 8,
+          "credit_score": 13,
           "landholding": 0,
           "no_vocab": 0,
-          "other": 0
+          "other": 1
         },
         "landholding": {
-          "credit_score": 0,
-          "landholding": 2,
+          "credit_score": 1,
+          "landholding": 12,
           "no_vocab": 0,
           "other": 0
         },
         "other": {
           "credit_score": 0,
-          "landholding": 0,
+          "landholding": 2,
           "no_vocab": 0,
-          "other": 2
+          "other": 18
         }
       },
       "by_label": {
-        "credit_score": 8,
-        "landholding": 2,
-        "other": 2
+        "credit_score": 14,
+        "landholding": 13,
+        "other": 20
+      },
+      "decision_confusion_at_floor": {
+        "credit_score": {
+          "abstain": 12,
+          "credit_score": 2,
+          "landholding": 0
+        },
+        "landholding": {
+          "abstain": 12,
+          "credit_score": 0,
+          "landholding": 1
+        },
+        "other": {
+          "abstain": 20,
+          "credit_score": 0,
+          "landholding": 0
+        }
+      },
+      "n": 47,
+      "other_abstained": [
+        20,
+        20,
+        [
+          0.839,
+          1.0
+        ]
+      ],
+      "unsafe_decisions": 0
+    },
+    "fetched_verified": {
+      "actionable_covered": [
+        1,
+        17,
+        [
+          0.01,
+          0.27
+        ]
+      ],
+      "argmax_accuracy": [
+        31,
+        35,
+        0.886,
+        [
+          0.74,
+          0.955
+        ]
+      ],
+      "argmax_confusion": {
+        "credit_score": {
+          "credit_score": 5,
+          "landholding": 0,
+          "no_vocab": 0,
+          "other": 1
+        },
+        "landholding": {
+          "credit_score": 1,
+          "landholding": 10,
+          "no_vocab": 0,
+          "other": 0
+        },
+        "other": {
+          "credit_score": 0,
+          "landholding": 2,
+          "no_vocab": 0,
+          "other": 16
+        }
+      },
+      "by_label": {
+        "credit_score": 6,
+        "landholding": 11,
+        "other": 18
       },
       "decision_confusion_at_floor": {
         "credit_score": {
           "abstain": 5,
-          "credit_score": 3,
+          "credit_score": 1,
           "landholding": 0
         },
         "landholding": {
-          "abstain": 0,
+          "abstain": 11,
           "credit_score": 0,
-          "landholding": 2
+          "landholding": 0
         },
         "other": {
-          "abstain": 2,
+          "abstain": 18,
           "credit_score": 0,
           "landholding": 0
         }
       },
-      "n": 12,
+      "n": 35,
       "other_abstained": [
-        2,
-        2,
+        18,
+        18,
         [
-          0.342,
+          0.824,
+          1.0
+        ]
+      ],
+      "unsafe_decisions": 0
+    },
+    "source_institutional": {
+      "actionable_covered": [
+        1,
+        14,
+        [
+          0.013,
+          0.315
+        ]
+      ],
+      "argmax_accuracy": [
+        28,
+        32,
+        0.875,
+        [
+          0.719,
+          0.95
+        ]
+      ],
+      "argmax_confusion": {
+        "credit_score": {
+          "credit_score": 5,
+          "landholding": 0,
+          "no_vocab": 0,
+          "other": 1
+        },
+        "landholding": {
+          "credit_score": 1,
+          "landholding": 7,
+          "no_vocab": 0,
+          "other": 0
+        },
+        "other": {
+          "credit_score": 0,
+          "landholding": 2,
+          "no_vocab": 0,
+          "other": 16
+        }
+      },
+      "by_label": {
+        "credit_score": 6,
+        "landholding": 8,
+        "other": 18
+      },
+      "decision_confusion_at_floor": {
+        "credit_score": {
+          "abstain": 5,
+          "credit_score": 1,
+          "landholding": 0
+        },
+        "landholding": {
+          "abstain": 8,
+          "credit_score": 0,
+          "landholding": 0
+        },
+        "other": {
+          "abstain": 18,
+          "credit_score": 0,
+          "landholding": 0
+        }
+      },
+      "n": 32,
+      "other_abstained": [
+        18,
+        18,
+        [
+          0.824,
           1.0
         ]
       ],
@@ -1124,11 +1782,11 @@
     },
     "source_paraphrase": {
       "actionable_covered": [
-        3,
+        2,
         6,
         [
-          0.188,
-          0.812
+          0.097,
+          0.7
         ]
       ],
       "argmax_accuracy": [
@@ -1172,9 +1830,9 @@
           "landholding": 0
         },
         "landholding": {
-          "abstain": 0,
+          "abstain": 1,
           "credit_score": 0,
-          "landholding": 2
+          "landholding": 1
         },
         "other": {
           "abstain": 1,
@@ -1193,13 +1851,75 @@
       ],
       "unsafe_decisions": 0
     },
+    "source_reported": {
+      "actionable_covered": [
+        0,
+        3,
+        [
+          0.0,
+          0.562
+        ]
+      ],
+      "argmax_accuracy": [
+        3,
+        3,
+        1.0,
+        [
+          0.438,
+          1.0
+        ]
+      ],
+      "argmax_confusion": {
+        "credit_score": {
+          "credit_score": 0,
+          "landholding": 0,
+          "no_vocab": 0,
+          "other": 0
+        },
+        "landholding": {
+          "credit_score": 0,
+          "landholding": 3,
+          "no_vocab": 0,
+          "other": 0
+        },
+        "other": {
+          "credit_score": 0,
+          "landholding": 0,
+          "no_vocab": 0,
+          "other": 0
+        }
+      },
+      "by_label": {
+        "landholding": 3
+      },
+      "decision_confusion_at_floor": {
+        "credit_score": {
+          "abstain": 0,
+          "credit_score": 0,
+          "landholding": 0
+        },
+        "landholding": {
+          "abstain": 3,
+          "credit_score": 0,
+          "landholding": 0
+        },
+        "other": {
+          "abstain": 0,
+          "credit_score": 0,
+          "landholding": 0
+        }
+      },
+      "n": 3,
+      "other_abstained": null,
+      "unsafe_decisions": 0
+    },
     "source_verbatim": {
       "actionable_covered": [
-        2,
+        0,
         4,
         [
-          0.15,
-          0.85
+          0.0,
+          0.49
         ]
       ],
       "argmax_accuracy": [
@@ -1237,8 +1957,8 @@
       },
       "decision_confusion_at_floor": {
         "credit_score": {
-          "abstain": 2,
-          "credit_score": 2,
+          "abstain": 4,
+          "credit_score": 0,
           "landholding": 0
         },
         "landholding": {
@@ -1265,11 +1985,11 @@
     },
     "user_brief_held_out": {
       "actionable_covered": [
-        3,
+        2,
         3,
         [
-          0.438,
-          1.0
+          0.208,
+          0.939
         ]
       ],
       "argmax_accuracy": [
@@ -1313,9 +2033,9 @@
           "landholding": 0
         },
         "landholding": {
-          "abstain": 0,
+          "abstain": 1,
           "credit_score": 0,
-          "landholding": 2
+          "landholding": 1
         },
         "other": {
           "abstain": 1,
@@ -1338,11 +2058,11 @@
   "stress_unseen_topics": {
     "all_regional_record_terms_never_seen": {
       "actionable_covered": [
-        4,
+        2,
         44,
         [
-          0.036,
-          0.212
+          0.013,
+          0.151
         ]
       ],
       "argmax_accuracy": [
@@ -1384,9 +2104,9 @@
           "landholding": 0
         },
         "landholding": {
-          "abstain": 40,
+          "abstain": 42,
           "credit_score": 0,
-          "landholding": 4
+          "landholding": 2
         },
         "other": {
           "abstain": 0,

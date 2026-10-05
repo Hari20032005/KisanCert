@@ -12,15 +12,40 @@ never blended.
 
 | `provenance` | Meaning | Rows |
 |---|---|---:|
-| `source_verbatim` | Text in quotation marks in this repo's docs, or a title returned by a web search, attributable to a named outlet. All are headlines or one journalist's sentence. | 5 |
-| `source_paraphrase` | This repo's wording of a named source (a news report, an RBI working-group finding, a state direction). | 7 |
+| `source_institutional` | Authored by a bankers' committee or a regulator: SLBC meeting agendas and minutes, a state SLBC rejection-reason table, RBI working-group findings, an RBI Ombudsman annual report. **Fetched with curl and machine-checked to appear verbatim in the saved page.** | 32 |
+| `source_reported` | Quoted farmer speech or a journalist's sentence in a named outlet, fetched and verified the same way. | 3 |
+| `source_verbatim` | Text in quotation marks in this repo's docs, or a title returned by a web search, attributable to a named outlet. All are headlines or one journalist's sentence. Original page never opened. | 5 |
+| `source_paraphrase` | This repo's wording of a named source (a news report, an RBI working-group finding, a state direction). Original page never opened. | 7 |
 | `user_brief` | The four phrases in the task that asked for this classifier. No source named. Held out of the final model (`split_role = test_only`). | 4 |
 | `author_written` | Written by the assistant that built the classifier, to cover the regional land-record vocabulary and the procedural barriers. No external source. | 223 |
+| | **total** | **274** |
 
-**There is no bank-authored refusal text in this file.** The twelve external rows are
-third-party descriptions of the practice, in a different register from a loan officer's
-reason field. The original page was opened for none of them: the hosts were not
-reachable from the environment that built this (`fetch_status` records this per row).
+### What the fetched rows are, and are not
+
+The 35 `source_institutional` / `source_reported` rows were collected by fetching the
+page with `curl`, saving the bytes, and checking programmatically that the text appears
+as a substring of the saved page after whitespace and quote normalisation. Only rows that
+passed are here; `fetch_status` is `fetched_and_substring_verified` and each carries a
+`url`, a `retrieved` date and a `locator`. One candidate was discarded because a
+two-column PDF interleaved the sentence with the adjacent column, so the quote was not
+contiguous in the page it came from.
+
+**Still no text a bank wrote to an applicant.** A rejection letter is not public. The
+institutional rows are the nearest public substitute — a bankers' committee writing down
+why applications were rejected, which is a different register from a loan officer's
+reason field. Nine of them are the closest thing in the file to a real reason code: the
+entries of Odisha SLBC's `REJECTION REASON ANALYSIS` table, including its two
+misspellings (`UNSATISFACTORY DUE DILLIGENCE`, `APPLCIANT NOT INTERESTED`), kept as
+printed.
+
+**The regional land-record vocabulary is still author-written.** Every page fetched was
+searched for `patta`, `chitta`, `adangal`, `pahani`, `RTC`, `7/12`, `satbara`, `8A`,
+`khatauni`, `jamabandi`, `khasra`, `fard` and `record of rights`. Those terms do appear —
+but in land-administration contexts (a Pattadar Pass Books Act amendment, a Dharani/Bhu
+Bharati portal item, a judgment about *forged* pattadar passbooks), not as a recorded
+ground of refusal. Two rows carry real regional vocabulary in an eligibility context
+(`khasra`/`gata` in quoted farmer speech, and `record of rights`). The rest of that
+vocabulary remains unsourced, and it is the part of the classifier that matters most.
 
 ## What a label is anchored to
 

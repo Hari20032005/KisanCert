@@ -258,7 +258,7 @@ python3 -m src.data.augment -n 5000      # calibrated corpus + ground truth
 python3 -m src.model.train               # German Credit benchmark + in-domain model
 python3 -m eval.evaluate                 # all six parts
 python3 -m src.model.train_reason_classifier   # optional: free-text refusal reasons
-python3 -m pytest                        # 347 tests (269 + 78 for the classifier, one more opt-in)
+python3 -m pytest                        # 344 tests (269 + 75 for the classifier, one more opt-in)
 
 python3 -m uvicorn src.api.main:app --port 8077
 # http://127.0.0.1:8077
@@ -333,17 +333,34 @@ one place, `resolve_ground()`, strictly after the exact-code lookup.
   tests. Everything else, including procedural barriers such as a no-objection
   certificate, is `other`, and for `other` it **abstains** and behaviour is exactly what
   it was before.
-* A result is acted on only above a confidence floor (0.93) chosen from held-out data. It
+* A result is acted on only above a confidence floor (0.99) chosen from held-out data. It
   is recorded as `ground_source: classified_from_text`, `ground_inferred: true`, with the
   probability in `ground_support_note`. No payload field was added; every existing
   certificate hash is unchanged.
 * Opt-in: it is used only if `models/reason_classifier.joblib` exists.
 
-**Read the limits before relying on it.** The training data is 239 rows, of which 12 come
-from outside the author (headlines and journalists' descriptions, no bank-authored text)
-and 223 were written by the author. Scores on the author's rows measure self-consistency.
-Fresh phrasings of a regional record term mostly stay *below* the floor and stay silent;
-the classifier recognises terms it was shown and does not generalise to ones it was not.
+**Read the limits before relying on it.** The training data is 274 rows. 35 were fetched
+with `curl` from named institutional and press sources — SLBC agendas and minutes, a state
+SLBC rejection-reason table, RBI working-group and Ombudsman findings, quoted farmer
+speech — and machine-checked to appear verbatim in the saved page. 12 older rows name a
+source whose page was never opened. 223 were written by the author, and scores on those
+measure self-consistency.
+
+On the 35 fetched rows the correct ground ranks first **31/35 = 88.6%** (95% CI
+0.74–0.955) with **zero unsafe decisions**. But adding them pushed the derived floor from
+0.93 to 0.99, because nothing lower stays clean on every held-out view once real text is
+in — and at 0.99 the classifier acts on only **1 of 17** actionable real phrasings. It is
+safe and nearly silent. Ranking the right ground and being confident enough to say so are
+different things, and only the first is demonstrated.
+
+Two gaps matter. There is still **no text a bank wrote to an applicant** — a rejection
+letter is not public, and a bankers' committee minute is a different register. And the
+**regional land-record vocabulary is still author-written**: every fetched page was
+searched for `patta`, `adangal`, `pahani`, `7/12`, `khatauni` and the rest, and those
+terms appear in land-administration contexts, not as a recorded ground of refusal. That
+vocabulary is the part of the classifier that matters most and the part with the least
+real evidence behind it.
+
 The numbers, per stratum, and what they do not support, are in
 [`eval/reason_classifier_summary.json`](eval/reason_classifier_summary.json) and
 [`data/reasons/README.md`](data/reasons/README.md).

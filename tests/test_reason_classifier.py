@@ -115,8 +115,12 @@ def test_the_ground_is_a_plain_str_in_the_known_vocabulary(clf):
     ("patta not available", "landholding"),
     ("CIBIL below cut-off", "credit_score"),
 ])
-def test_phrases_from_the_task_brief_classify(clf, text, ground):
-    assert clf.classify(text).ground == ground
+def test_phrases_from_the_task_brief_are_read_correctly(clf, text, ground):
+    """The *reading* -- the top-ranked ground. Whether it also clears the floor is
+    a separate question, measured in
+    test_how_much_of_the_brief_and_regional_vocabulary_clears_the_floor."""
+    probs, _ = clf.score(text)
+    assert probs and max(probs, key=probs.get) == ground
 
 
 _REGIONAL_TRAINING_PHRASES = [
@@ -139,13 +143,29 @@ def test_regional_vocabulary_seen_in_training_is_read_as_landholding(clf, text):
     assert clf.classify(text).top_label == "landholding"
 
 
-@pytest.mark.parametrize("text", [t for t in _REGIONAL_TRAINING_PHRASES
-                                  if not t.startswith("Jamabandi")])
-def test_most_regional_vocabulary_seen_in_training_clears_the_floor(clf, text):
-    """'Jamabandi nakal not furnished' is left out on purpose: it is a training row,
-    its top class is right, and at 0.918 it is below the 0.93 floor. The floor is
-    chosen to be safe, not to be generous, and this is the cost."""
-    assert clf.classify(text).ground == "landholding"
+def test_how_much_of_the_brief_and_regional_vocabulary_clears_the_floor(clf):
+    """Records the cost of safety, and it got worse when real text arrived.
+
+    Harvesting institutional text pushed the derived floor from 0.93 to 0.99,
+    because nothing lower is clean on every held-out view once the real rows are
+    in. At 0.99 every regional-record phrase below is still *read* as
+    landholding -- the argmax is right in all six -- but their top probabilities
+    sit in a narrow band just under the bar, so the classifier stays silent.
+
+    This test asserts that band rather than a pass/fail list, so it fails if the
+    model drifts materially in either direction. It is deliberately not fixed by
+    lowering the floor: a floor clean on every view is the rule."""
+    assert clf.floor >= 0.99
+    probs = {}
+    for t in _REGIONAL_TRAINING_PHRASES:
+        pr, _ = clf.score(t)
+        assert pr and max(pr, key=pr.get) == "landholding", t
+        probs[t] = max(pr.values())
+
+    acts = {t for t, p in probs.items() if p >= clf.floor}
+    assert acts == {"Adangal does not show applicant as cultivator"}, sorted(acts)
+    silent = [p for t, p in probs.items() if t not in acts]
+    assert 0.95 <= min(silent) and max(silent) < clf.floor, probs
 
 
 def test_the_cooperative_noc_case_abstains_rather_than_guessing(clf):
@@ -260,20 +280,60 @@ def test_every_row_has_a_label_a_known_provenance_and_a_group():
         assert r["group"] and r["source"] and r["label_basis"]
 
 
-def test_a_group_never_mixes_labels():
+def test_an_author_written_topic_group_never_mixes_labels():
+    """Author-written groups are topic-shaped (all the `patta` phrasings, all the
+    NOC phrasings), so holding one out removes a whole topic and the group must be
+    label-pure.
+
+    Fetched groups are document-shaped instead, because the brief requires every
+    row from one document or event to share a group so that leave-one-group-out
+    cannot train on one phrasing from an SLBC agenda and test on another from the
+    same agenda. A real agenda lists land, CIBIL and procedural reasons side by
+    side, so those groups do mix labels by construction. That is the stronger
+    leakage guarantee, not a weaker one."""
+    fetched = {r["group"] for r in load_dataset()
+               if r["fetch_status"] == "fetched_and_substring_verified"}
     by = {}
     for r in load_dataset():
+        if r["group"] in fetched:
+            continue
         by.setdefault(r["group"], set()).add(r["label"])
     assert all(len(v) == 1 for v in by.values()), {g: v for g, v in by.items() if len(v) > 1}
 
 
+def test_every_fetched_group_is_one_document():
+    """One group per source document, and every row in it carries that document's
+    url and a locator inside it."""
+    by = {}
+    for r in load_dataset():
+        if r["fetch_status"] == "fetched_and_substring_verified":
+            by.setdefault(r["group"], set()).add(r["url"])
+    assert by, "no fetched rows"
+    for g, urls in by.items():
+        assert len(urls) == 1, (g, urls)
+
+
 def test_external_rows_name_where_they_came_from():
-    ext = [r for r in load_dataset() if r["provenance"] in ("source_verbatim", "source_paraphrase")]
-    assert len(ext) >= 12
-    for r in ext:
+    """Two kinds of external row, and the file must not blur them.
+
+    The older `source_verbatim` / `source_paraphrase` rows were never fetched --
+    they are this repo's own quotations and wordings -- and they say so. The
+    `source_institutional` / `source_reported` rows were fetched with curl and
+    machine-checked to appear verbatim in the saved page, and they carry a url, a
+    retrieval date and a locator."""
+    rows = load_dataset()
+    unfetched = [r for r in rows if r["provenance"] in ("source_verbatim", "source_paraphrase")]
+    assert len(unfetched) >= 12
+    for r in unfetched:
         assert r["locator"] and r["fetch_status"] != "not_applicable", r["id"]
-        # The original page was not opened for any of them, and the file says so.
         assert "not_opened" in r["fetch_status"] or "not_fetched" in r["fetch_status"], r["id"]
+
+    verified = [r for r in rows if r["provenance"] in ("source_institutional", "source_reported")]
+    assert len(verified) >= 30
+    for r in verified:
+        assert r["fetch_status"] == "fetched_and_substring_verified", r["id"]
+        assert r["url"].startswith("http") and r["retrieved"] and r["locator"], r["id"]
+        assert r["source"] and not r["source"].startswith("assistant"), r["id"]
 
 
 def test_author_written_rows_are_marked_as_such_and_name_no_outside_source():
@@ -299,8 +359,12 @@ def test_the_committed_summary_matches_the_committed_dataset(summary):
 
 def test_the_summary_states_what_it_does_not_support(summary):
     assert summary["claims"]["not_supported"]
-    assert "Accuracy on real bank text" in " ".join(summary["claims"]["not_supported"])
-    ext = [r for r in load_dataset() if r["provenance"] in ("source_verbatim", "source_paraphrase")]
+    joined = " ".join(summary["claims"]["not_supported"])
+    # The dataset now holds institutional text, so the disclaimer is narrower than
+    # it was: not "no real text" but "no text a bank wrote to an applicant".
+    assert "a bank's own rejection letter" in joined
+    assert "safe but nearly silent" in joined
+    ext = [r for r in load_dataset() if r["provenance"] in trc.EXTERNAL]
     assert sum(summary["external_support"].values()) == len(ext)
 
 
@@ -401,7 +465,11 @@ def test_the_trace_is_filled_only_when_the_classifier_was_acted_on(clf):
     assert t == {}
     resolve_ground("NOC not provided from cooperative society", None, clf, t)
     assert t == {}
+    # "patta not available" ranks landholding but sits below the 0.99 floor, so
+    # it abstains and writes no trace. Use a phrase that actually clears the bar.
     resolve_ground("patta not available", None, clf, t)
+    assert t == {}
+    resolve_ground("Applicant could not furnish land ownership documents", None, clf, t)
     assert t["classification"].ground == "landholding"
 
 

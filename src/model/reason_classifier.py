@@ -199,7 +199,14 @@ class ReasonClassifier:
 # ---------------------------------------------------------------------------
 # Dataset
 # ---------------------------------------------------------------------------
-PROVENANCE_TIERS = ("source_verbatim", "source_paraphrase", "user_brief",
+#: Ordered strongest-evidence first. The two `source_institutional` /
+#: `source_reported` tiers were added when real text was harvested: every row in
+#: them was fetched with curl and machine-checked to appear verbatim in the saved
+#: page (`fetch_status = fetched_and_substring_verified`). The older
+#: `source_verbatim` / `source_paraphrase` tiers are weaker -- for those the
+#: original page was never opened, and the file says so.
+PROVENANCE_TIERS = ("source_institutional", "source_reported",
+                    "source_verbatim", "source_paraphrase", "user_brief",
                     "author_written")
 
 

@@ -57,7 +57,13 @@ SUMMARY_PATH = os.path.join("eval", "reason_classifier_summary.json")
 EVAL_PATH = os.path.join("models", "reason_classifier_eval.json")
 C_GRID = (0.3, 1.0, 3.0, 10.0, 30.0, 100.0)
 FLOOR_GRID = [round(0.50 + 0.01 * i, 2) for i in range(50)]          # 0.50 .. 0.99
-EXTERNAL = ("source_verbatim", "source_paraphrase")
+EXTERNAL = ("source_institutional", "source_reported",
+            "source_verbatim", "source_paraphrase")
+
+#: The subset whose text was fetched and machine-verified as a substring of
+#: the saved page. This is the only stratum that measures the classifier on
+#: text nobody in this project wrote.
+VERIFIED_STATUS = "fetched_and_substring_verified"
 
 
 def wilson(k: int, n: int, z: float = 1.96):
@@ -251,6 +257,52 @@ def seen_vocab_report(rows, score_sets, floor, folds=5):
             "per_repeat": per_repeat}
 
 
+def _claims(strata: dict, floor: float) -> dict:
+    """What the committed numbers do and do not support.
+
+    Computed, not written by hand: an earlier version of this block was a
+    hard-coded sentence saying the dataset held no institutional text, and it
+    silently became false the moment such text was added.
+    """
+    ver = strata.get("fetched_verified") or {}
+    n = ver.get("n", 0)
+    supported = [
+        "The pipeline runs end to end and abstains on text it has not seen.",
+        "On author-written rows, with whole regional-record and procedural "
+        "groups held out, the figures in strata.author_written describe "
+        "self-consistency of the author's own labelling.",
+    ]
+    not_supported = [
+        "Accuracy on a bank's own rejection letter. No row is text a bank wrote "
+        "to an applicant. The institutional rows are bankers'-committee minutes, "
+        "rejection-reason tables and regulator findings -- the nearest public "
+        "substitute, in a different register.",
+        "Any claim about Indic-script text, which shares no n-grams with the "
+        "training data and abstains.",
+        "Any claim about the five grounds with no rule behind them; they are "
+        "folded into `other` and abstain by design.",
+    ]
+    if n:
+        acc = ver["argmax_accuracy"]
+        cov = ver["actionable_covered"] or [0, 0, None]
+        supported.append(
+            f"On {n} rows fetched from named institutional and press sources and "
+            f"machine-checked to appear verbatim in the saved page, the correct "
+            f"ground ranked first {acc[0]}/{acc[1]} times ({acc[2]:.1%}, 95% CI "
+            f"{acc[3]}), with {ver['unsafe_decisions']} unsafe decisions at the "
+            f"floor. See strata.fetched_verified.")
+        not_supported.append(
+            f"That the classifier is *useful* on real text. At the floor of "
+            f"{floor} it acted on {cov[0]} of {cov[1]} actionable real phrasings "
+            f"-- it is safe but nearly silent. Ranking the ground correctly and "
+            f"being confident enough to say so are different things, and only the "
+            f"first is demonstrated.")
+    else:
+        not_supported.insert(0, "Anything about real text: no row in the dataset "
+                                "was fetched and verified.")
+    return {"supported": supported, "not_supported": not_supported}
+
+
 def main() -> None:
     rows_all = load_dataset()
     train_rows = [r for r in rows_all if r["split_role"] == "train_eval"]
@@ -283,6 +335,9 @@ def main() -> None:
     strata = {}
     for name, pred in (("author_written", lambda r: r["provenance"] == "author_written"),
                        ("external_all", lambda r: r["provenance"] in EXTERNAL),
+                       ("fetched_verified", lambda r: r["fetch_status"] == VERIFIED_STATUS),
+                       ("source_institutional", lambda r: r["provenance"] == "source_institutional"),
+                       ("source_reported", lambda r: r["provenance"] == "source_reported"),
                        ("source_verbatim", lambda r: r["provenance"] == "source_verbatim"),
                        ("source_paraphrase", lambda r: r["provenance"] == "source_paraphrase"),
                        ("all_train_eval_rows", lambda r: True)):
@@ -371,25 +426,7 @@ def main() -> None:
             {"max_actionable_prob": round(float(m), 3), "id": r["id"], "text": r["text"]}
             for m, r in hardest],
         "external_support": dict(support),
-        "claims": {
-            "supported": [
-                "The pipeline runs end to end and abstains on text it has not seen.",
-                "On author-written rows, with whole regional-record and procedural "
-                "groups held out, the figures in strata.author_written describe "
-                "self-consistency of the author's own labelling.",
-            ],
-            "not_supported": [
-                "Accuracy on real bank text. There is no bank-authored text in the "
-                "dataset; the external rows are headlines and journalists' or "
-                "regulators' descriptions, twelve in all, and landholding has two.",
-                "That the floor holds on real text. It was selected on data that is "
-                "mostly written by the author, with two external other-class rows.",
-                "Any claim about Indic-script text, which shares no n-grams with the "
-                "training data and abstains.",
-                "Any claim about the five grounds with no rule behind them; they are "
-                "folded into `other` and abstain by design.",
-            ],
-        },
+        "claims": _claims(strata, floor),
     }
     os.makedirs("eval", exist_ok=True)
     with open(SUMMARY_PATH, "w") as f:
@@ -411,8 +448,9 @@ def main() -> None:
     for (p, l), n in sorted(census.items()):
         print(f"            {p:<18}{l:<14}{n}")
     print(f"C         : {C}   floor: {floor}")
-    for name in ("author_written", "source_verbatim", "source_paraphrase", "external_all",
-                 "user_brief_held_out"):
+    for name in ("author_written", "fetched_verified", "source_institutional",
+                 "source_reported", "source_verbatim", "source_paraphrase",
+                 "external_all", "user_brief_held_out"):
         d = s[name]
         if not d.get("n"):
             continue
