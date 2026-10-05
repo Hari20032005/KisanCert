@@ -508,8 +508,8 @@ para(tf, "The subvention allied-activity ceiling had been narrowed to two "
      size=13.5, color=INK, space_after=0, line=1.1)
 
 # ========================= 15 · THE DATASETS ===============================
-sl, y = slide("The population is real. The decision layer is modelled, and "
-              "says so.",
+sl, y = slide("The population is real; the decision layer is modelled",
+  "and the project says so rather than letting a reader assume otherwise",
   notes="Expect 'is the dataset real or synthetic'. The answer has two "
         "halves and you should give both. Every characteristic of the farmer "
         "traces to a named table in a named government report. The bank's "
