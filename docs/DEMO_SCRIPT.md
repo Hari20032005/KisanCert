@@ -28,6 +28,10 @@ Open two browser tabs and leave them ready:
 | 1 | `http://127.0.0.1:8077/` — the caseworker console |
 | 2 | `http://127.0.0.1:8077/certificate/1` — the farmer's certificate |
 
+> **Tab 2 will say "No certificate numbered 1." until you run beat 2.** That is correct —
+> the ledger starts empty, and beat 2's audit creates certificate #1. Just **reload tab 2**
+> when you get to beat 4. Do not be thrown by it during setup.
+
 And one terminal, in the project folder.
 
 > **If the server won't start:** something else is on port 8077. `pkill -f uvicorn`, then
@@ -93,7 +97,15 @@ recorded_reason_code`. The bank's own words, not a guess.
 
 **This is the most technically distinctive part. Don't rush it.**
 
-Click **"Compare on another date"**, accept the suggested date.
+**Click the preset "Same facts, judged in 2024" first** — the flagship case from beat 2 is
+a ₹1,20,000 loan, which is under the ceiling on *both* dates, so it shows the same breach
+twice and will not demonstrate the flip. This preset is a ₹1,80,000 loan, which straddles
+the change.
+
+Then click **"Compare on another date"** and enter **2026-09-01**.
+
+Verified result: **2024-06-01 → approved, no breach. 2026-09-01 → approved, one breach:**
+`COLL-24/collateral-demand`.
 
 **Say:**
 
@@ -116,7 +128,8 @@ Click **"Compare on another date"**, accept the suggested date.
 
 ## Beat 4 · The farmer's certificate — 2 min
 
-**Browser tab 2.** Switch the language to **தமிழ்** or **हिन्दी**.
+**Browser tab 2 — reload it first** (beat 2 created the certificate it shows). Then
+switch the language to **தமிழ்** or **हिन्दी**.
 
 **Say:**
 
@@ -223,7 +236,7 @@ Let it scroll, then stop on the summary.
 |---|---|---|
 | 1 Data | `./demo.sh data` | 2 |
 | 2 Flagship case | Console → "Tenant farmer + collateral" → Audit | 2 |
-| 3 Two dates | "Compare on another date"; Registry → 2018 | 2 |
+| 3 Two dates | Preset "Same facts, judged in 2024" → Compare → `2026-09-01`; Registry → 2018 | 2 |
 | 4 Farmer certificate | Tab 2 → தமிழ் | 2 |
 | 5 Tamper | Verify, then Tamper test | 1 |
 | 6 Defect 16 | `./demo.sh defect` | 2 |
