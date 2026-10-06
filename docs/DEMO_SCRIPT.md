@@ -1,6 +1,6 @@
 # Demonstration script
 
-A twelve-minute demo in seven beats, with what to run and what to say.
+Fourteen minutes in eight beats, with what to run and what to say.
 
 Everything here is driven by `./demo.sh`. Run `./demo.sh check` the day before.
 
@@ -30,7 +30,7 @@ Open two browser tabs and leave them ready:
 
 > **Tab 2 will say "No certificate numbered 1." until you run beat 2.** That is correct —
 > the ledger starts empty, and beat 2's audit creates certificate #1. Just **reload tab 2**
-> when you get to beat 4. Do not be thrown by it during setup.
+> when you get to beat 5. Do not be thrown by it during setup.
 
 And one terminal, in the project folder.
 
@@ -93,7 +93,50 @@ recorded_reason_code`. The bank's own words, not a guess.
 
 ---
 
-## Beat 3 · The same facts, judged on two dates — 2 min
+## Beat 3 · When the bank doesn't write a tidy code — 2 min
+
+**This is the machine-learning part of the project. It is also where the honest answer
+is the interesting one.**
+
+Click the preset **"Refusal in the bank's own words"**, then **Audit decision**.
+
+**Say:**
+
+> A real bank does not write `no_land_title` in a box. It writes a sentence. This one
+> wrote: *"Applicant could not furnish land ownership documents."*
+>
+> The exact-string map has sixteen codes and none of them match that. Before, the reason
+> fell straight through, no rule tested it, and **the farmer silently lost the protection
+> the system exists to give**.
+
+Point at `ground_source: classified_from_text`:
+
+> A classifier — TF-IDF character n-grams and logistic regression — reads a ground out of
+> the free text. It sits **after** the exact-code lookup, so a recorded code always wins,
+> and it stamps the certificate as an inferred reading rather than a recorded fact. Same
+> clause fires. The refusal is stopped.
+
+**Now the honest half.** Type into the same box: `patta not available`, and audit again.
+
+> This one abstains. *Patta* is the Tamil Nadu land record — it is exactly the vocabulary
+> the system should catch — and the model does rank it `landholding` correctly. It just
+> ranks it at 0.987, and the confidence floor is 0.99.
+>
+> That floor is not arbitrary. I harvested 35 real refusal phrasings from State Level
+> Bankers' Committee agendas and RBI reports, each machine-checked to appear verbatim in
+> the page I fetched. Adding them forced the floor up from 0.93 to 0.99, because nothing
+> lower stayed safe. At 0.99 the classifier ranks the right ground 31 times out of 35 —
+> and acts on only 1 case in 17.
+>
+> **It is safe and nearly silent. I did not lower the floor to make that number look
+> better.**
+
+**Why this beat matters:** it is the only part of the project that produced a negative
+result, and saying so is more convincing than any accuracy figure.
+
+---
+
+## Beat 4 · The same facts, judged on two dates — 2 min
 
 **This is the most technically distinctive part. Don't rush it.**
 
@@ -126,7 +169,7 @@ Verified result: **2024-06-01 → approved, no breach. 2026-09-01 → approved, 
 
 ---
 
-## Beat 4 · The farmer's certificate — 2 min
+## Beat 5 · The farmer's certificate — 2 min
 
 **Browser tab 2 — reload it first** (beat 2 created the certificate it shows). Then
 switch the language to **தமிழ்** or **हिन्दी**.
@@ -151,7 +194,7 @@ Point at the amber caution at the top:
 
 ---
 
-## Beat 5 · It can't be quietly altered — 1 min
+## Beat 6 · It can't be quietly altered — 1 min
 
 Back in **tab 1**, at the bottom of the result: click **Verify**, then **Tamper test**.
 
@@ -165,7 +208,7 @@ Back in **tab 1**, at the bottom of the result: click **Verify**, then **Tamper 
 
 ---
 
-## Beat 6 · A defect I found in my own system — 2 min
+## Beat 7 · A defect I found in my own system — 2 min
 
 **Terminal.** This is the beat that will make the strongest impression.
 
@@ -199,7 +242,7 @@ separates engineering from a demo.
 
 ---
 
-## Beat 7 · Close on honesty — 1 min
+## Beat 8 · Close on honesty — 1 min
 
 ```bash
 ./demo.sh real
@@ -220,8 +263,14 @@ Let it scroll, then stop on the summary.
 > reason-based auditor can't see it. That's a limit of the whole approach, not a missing
 > rule.
 >
-> There's also an attack that defeats it: a bank that wants to refuse unlawfully can just
-> write a different reason code. The system checks what the bank *says*, not what it *did*.
+> There's a third gap I found by reading my own code: `kcc_registered` is accepted as a
+> ground but no rule tests it, so a priority-sector-entitled farmer refused purely for not
+> holding a KCC is left refused. I didn't write a rule for it, because no circular I have
+> settles the question. It's recorded and pinned by a test instead.
+>
+> There's also an attack that defeats the whole thing: a bank that wants to refuse
+> unlawfully can just write a different reason code. The system checks what the bank
+> *says*, not what it *did*.
 >
 > It's at TRL 4 — validated in the lab. The next step needs real bank records, and that's
 > a data-access problem, not a programming one.
@@ -236,14 +285,17 @@ Let it scroll, then stop on the summary.
 |---|---|---|
 | 1 Data | `./demo.sh data` | 2 |
 | 2 Flagship case | Console → "Tenant farmer + collateral" → Audit | 2 |
-| 3 Two dates | Preset "Same facts, judged in 2024" → Compare → `2026-09-01`; Registry → 2018 | 2 |
-| 4 Farmer certificate | Tab 2 → தமிழ் | 2 |
-| 5 Tamper | Verify, then Tamper test | 1 |
-| 6 Defect 16 | `./demo.sh defect` | 2 |
-| 7 Real cases | `./demo.sh real` | 1 |
+| 3 Free text + the floor | "Refusal in the bank's own words"; then type `patta not available` | 2 |
+| 4 Two dates | "Same facts, judged in 2024" → Compare → `2026-09-01`; Registry → 2018 | 2 |
+| 5 Farmer certificate | Tab 2 → reload → தமிழ் | 2 |
+| 6 Tamper | Verify, then Tamper test | 1 |
+| 7 Defect 16 | `./demo.sh defect` | 2 |
+| 8 Real cases | `./demo.sh real` | 1 |
 
-**If you have only five minutes:** beats 1, 2, 6. The problem, the system working, and
+**If you have only five minutes:** beats 1, 2, 7. The problem, the system working, and
 the defect you found.
+
+**If they ask specifically about machine learning:** beat 3, and nothing else.
 
 ---
 
@@ -252,15 +304,17 @@ the defect you found.
 | Ask | Do |
 |---|---|
 | "Show me the evidence" | `./demo.sh evidence` — all six tracks |
+| "Walk me through it at the terminal" | `python3 demo_walkthrough.py` then `python3 demo_certificate.py` |
 | "Show me the rules" | Open `src/rules/kcc_psl.pl`, scroll to INSTRUMENT REGISTRY |
 | "Did you check against the real circulars?" | `docs/RULE_PROVENANCE.md` — 23 of 25 exact, 2 fixed |
 | "How many tests?" | `python3 -m pytest` — 345 (269 core + 76 classifier) |
 | "Rebuild the data from the PDFs" | `python3 -m src.data.extract_real` |
+| "Where did the classifier's training data come from?" | `data/reasons/README.md` — the tier table, and what each tier is worth |
 | "Is the API secure?" | `export KISANCERT_API_KEYS="you:$(openssl rand -hex 24)"` then serve — 401 without a key |
 
 ---
 
-## Three answers to have ready
+## Four answers to have ready
 
 **"Why is the accuracy exactly 100%?"**
 > Compliance isn't a prediction. Given correct facts and a correct reading, the provision
@@ -275,7 +329,13 @@ the defect you found.
 > quantity. Part E reports how close it lands: within 0.94 percentage points.
 
 **"Where is the 'neuro' in neuro-symbolic?"**
-> The neural model is the thing being audited, not the contribution. It stands in for the
-> bank's existing risk engine. On real repayment data it scores AUC 0.82; in-domain it's
-> 0.65 against a modelled label, which says nothing about the world, and I report it that
-> way.
+> Two places, doing different jobs. The risk model is the thing being audited, not the
+> contribution — it stands in for the bank's existing engine, and on real repayment data
+> it scores AUC 0.82. The classifier in beat 3 is the other one, and it feeds the symbolic
+> layer rather than replacing it. The symbolic side is always authoritative.
+
+**"Is the machine learning any good?"**
+> On real text it ranks the correct ground 31 times out of 35. But at the confidence floor
+> that keeps it safe, it acts on only one case in seventeen. It is safe and nearly silent,
+> and the committed evaluation says exactly that. The honest answer is that it closes a
+> real gap and is not yet useful enough to rely on.

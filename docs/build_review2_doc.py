@@ -11,7 +11,7 @@ from docx.oxml import OxmlElement
 
 TPL = "/Users/hariharansundaramoorthy/Downloads/MTech SE_ REVIEW-2 DOCUMENT FORMAT-1.docx"
 PROJ = "/Users/hariharansundaramoorthy/Documents/my projects/kisancert"
-SHOTS = "/private/tmp/claude-501/-Users-hariharansundaramoorthy-Documents-my-projects-kisancert/0154fc3f-f477-445b-b45f-53877f5d31dc/scratchpad/shots"
+SHOTS = os.path.join(PROJ, "docs", "review2_figures")
 OUT = os.path.join(PROJ, "docs", "SWE3004_Review2_KisanCert_22MIS0340.docx")
 
 BODY_FONT, BODY_SZ = "Cambria", 12
