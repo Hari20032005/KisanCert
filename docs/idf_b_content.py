@@ -20,92 +20,155 @@ FIELD = [
 
 # ---- prior art: every number below was checked against Google Patents -------
 PRIOR_ART = [
- ["#", "Reference, assignee, priority", "What it discloses", "Why it does not anticipate this invention"],
- ["1", "US 7,752,124 B2 — ICE Mortgage Technology (orig. Mavent), priority 2000-03-03, granted 2010-07-06, expired 2025-12-01",
-  "Extracts loan data from a loan-origination system, assesses it against legal "
-  "requirements at a server, stores the audit result, and prevents funding "
-  "until non-compliance is corrected. Rules are derived from documented legal "
-  "sources, written in plain English, then converted to machine syntax.",
-  "The closest art, and the one I expect to be cited first. It holds one "
-  "current rule set. It has no notion of which version of an instrument "
-  "governed on the date the decision was taken, no ranking between a binding "
-  "direction and a non-binding advisory, and it issues nothing to the "
-  "applicant that a third party could verify. Expiry removes the infringement "
-  "risk. It does not remove the novelty bar."],
- ["2", "US 9,818,087 B2 — ADP, LLC, priority 2008-10-15",
-  "Effective-dated benefits administration domain model. Answers what an "
-  "employee was entitled to as at a given date.",
-  "The nearest art to date-bound entitlement, and I am citing it against "
-  "myself rather than waiting for an examiner to find it. ADP effective-dates "
-  "an employer's own plan definitions. There is no external instrument with a "
-  "citable public identifier, no ranking between conflicting authorities, no "
-  "third-party decision under audit, no block on an unlawful outcome, and no "
-  "signed record issued to the affected person."],
- ["3", "US 7,412,417 B1 — loan compliance auditing system and method",
-  "Audits loan files for compliance; competitor art in the same space as "
-  "reference 1.",
-  "Same limitation. Compliance is tested against the rule as configured, not "
-  "against the instrument version in force on the decision date."],
- ["4", "US 11,922,495 B1 — Block, Inc., priority 2021-12-21",
+ [
+  "#",
+  "Reference, assignee, priority",
+  "What it discloses",
+  "Why it does not anticipate this invention",
+ ],
+ [
+  "1",
+  "US 7,752,124 B2 — ICE Mortgage Technology (orig. Mavent), priority "
+  "2000-03-03, granted 2010-07-06, expired 2025-12-01",
+  "Extracts loan data from a loan-origination system, assesses it "
+  "against legal requirements at a server, stores the audit result, "
+  "and prevents funding until non-compliance is corrected. Rules are "
+  "derived from documented legal sources, written in plain English, "
+  "then converted to machine syntax.",
+  "The closest art, and the one I expect to be cited first. It holds "
+  "one current rule set, with no notion of which version governed on "
+  "the decision date, no ranking between a binding direction and an "
+  "advisory, and nothing issued to the applicant that a third party "
+  "could verify. Expiry removes the infringement risk, not the "
+  "novelty bar.",
+ ],
+ [
+  "2",
+  "US 9,818,087 B2 — ADP, LLC, priority 2008-10-15",
+  "Effective-dated benefits administration domain model. Answers what "
+  "an employee was entitled to as at a given date.",
+  "The nearest art to date-bound entitlement, cited against myself "
+  "rather than left for an examiner. ADP effective-dates an "
+  "employer's own plan definitions: no external instrument with a "
+  "public identifier, no ranking of conflicting authorities, no "
+  "third-party decision under audit, no block on an unlawful outcome, "
+  "no signed record to the affected person.",
+ ],
+ [
+  "3",
+  "US 7,412,417 B1 — loan compliance auditing system and method",
+  "Audits loan files for compliance; competitor art in the same space "
+  "as reference 1.",
+  "Same limitation. Compliance is tested against the rule as "
+  "configured, not against the instrument version in force on the "
+  "decision date.",
+ ],
+ [
+  "4",
+  "US 11,922,495 B1 — Block, Inc., priority 2021-12-21",
   "Automated compliance and risk assessment in a lending platform.",
-  "Scores and flags. It does not bind an outcome to a numbered clause of a "
-  "named instrument, and produces no independently verifiable artefact."],
- ["5", "US 12,050,975 B2 — Discover Financial Services, priority 2020-05-06",
-  "Machine-learning models applied to credit decisioning with explanation "
-  "output.",
-  "Explanation is feature attribution over the model. An attribution is not a "
-  "provision and cannot be checked by anyone who lacks the model."],
- ["6", "US 10,339,537 B2 — Tata Consultancy Services, priority 2016-02-16",
+  "Scores and flags. It does not bind an outcome to a numbered clause "
+  "of a named instrument, and produces no independently verifiable "
+  "artefact.",
+ ],
+ [
+  "5",
+  "US 12,050,975 B2 — Discover Financial Services, priority "
+  "2020-05-06",
+  "Machine-learning models applied to credit decisioning with "
+  "explanation output.",
+  "Explanation is feature attribution over the model. An attribution "
+  "is not a provision and cannot be checked by anyone who lacks the "
+  "model.",
+ ],
+ [
+  "6",
+  "US 10,339,537 B2 — Tata Consultancy Services, priority 2016-02-16",
   "Regulatory compliance monitoring over financial transactions.",
-  "Monitors at portfolio level. Does not adjudicate an individual refusal, and "
-  "has no temporal selection of the governing instrument."],
- ["7", "US 12,561,629 B2 — IBM, priority 2022-01-27",
-  "Natural-language processing of regulatory text to extract obligations.",
-  "Extraction, not adjudication. Produces candidate obligations for a human; "
-  "decides no case and issues no record."],
- ["8", "US 11,213,948 B2 — Accenture Global Solutions, priority 2018-11-09, granted 2022-01-04",
-  "Detects that regulatory text has changed and propagates the change.",
-  "Detects that a rule changed. It does not select which version governed a "
-  "past act, which is the opposite direction of travel."],
- ["9", "US 2025/0259041 A1 and US 2025/0259082 A1 — QOMPLX LLC, priority 2024-02-08",
-  "Deontic reasoning over regulatory obligations, with quantum-inspired "
-  "search in the sibling application.",
-  "Reasons about obligations in the abstract. No dated instrument registry, no "
-  "one-directional constraint, no certificate."],
- ["10", "US 12,299,140 B2 — Citibank N.A., priority 2023-01-19",
+  "Monitors at portfolio level. Does not adjudicate an individual "
+  "refusal, and has no temporal selection of the governing "
+  "instrument.",
+ ],
+ [
+  "7",
+  "US 12,561,629 B2 — IBM, priority 2022-01-27",
+  "Natural-language processing of regulatory text to extract "
+  "obligations.",
+  "Extraction, not adjudication. Produces candidate obligations for a "
+  "human; decides no case and issues no record.",
+ ],
+ [
+  "8",
+  "US 11,213,948 B2 — Accenture Global Solutions, priority "
+  "2018-11-09, granted 2022-01-04",
+  "Detects that regulatory text has changed and propagates the "
+  "change.",
+  "Detects that a rule changed. It does not select which version "
+  "governed a past act, which is the opposite direction of travel.",
+ ],
+ [
+  "9",
+  "US 2025/0259041 A1 and US 2025/0259082 A1 — QOMPLX LLC, priority "
+  "2024-02-08",
+  "Deontic reasoning over regulatory obligations, with quantum- "
+  "inspired search in the sibling application.",
+  "Reasons about obligations in the abstract. No dated instrument "
+  "registry, no one-directional constraint, no certificate.",
+ ],
+ [
+  "10",
+  "US 12,299,140 B2 — Citibank N.A., priority 2023-01-19",
   "Compliance data governance across banking systems.",
-  "Governance of data about compliance, not adjudication of one decision "
-  "against a dated provision."],
- ["11", "WO 2023/014985 A1 — Intel, priority 2021-08-06",
+  "Governance of data about compliance, not adjudication of one "
+  "decision against a dated provision.",
+ ],
+ [
+  "11",
+  "WO 2023/014985 A1 — Intel, priority 2021-08-06",
   "Policy enforcement using hardware-rooted attestation.",
-  "Attests that a computation ran as specified. It says nothing about whether "
-  "the rule applied was the rule in force."],
- ["12", "US 11,960,981 B2 — ZestFinance, priority 2018-03-09",
-  "Fair-lending analysis and adverse-action reason generation from a model.",
-  "Generates an adverse-action reason from the model. This invention tests a "
-  "reason the lender already recorded against a statutory provision, which is "
-  "the reverse operation."],
- ["13", 'Sergot, Sadri, Kowalski et al., "The British Nationality Act as a '
-        'Logic Program", CACM 29(5), 1986',
-  "Statute rendered as an executable Prolog program; the founding work on "
-  "isomorphic encoding of law.",
-  "Encodes one version of one Act. No temporal registry, no live decision "
-  "bound to it, no verifiable output. Academic prior art rather than a "
-  "competing product."],
- ["14", "Palmirani and Vitali, Akoma Ntoso (OASIS LegalDocML), 2011 onward",
-  "XML standard for legislative documents, including point-in-time versioning "
-  "of provisions.",
-  "Represents the text and its versions. It adjudicates nothing, has no "
-  "reasoning engine, and binds no decision."],
- ["15", "W3C Verifiable Credentials Data Model; and India's ULI, OCEN, Account "
-        "Aggregator and AgriStack rails",
-  "Cryptographically signed, independently verifiable claims about a subject, "
-  "and the national digital-lending plumbing that would carry them.",
-  "Not prior art to the claim, but the question any Indian examiner or "
-  "reviewer will ask, so I am answering it here. A verifiable credential "
-  "attests that a fact is true. This certificate attests that a decision was "
-  "adjudicated against a named provision in force on a named date, and records "
-  "how much authority that provision carried."],
+  "Attests that a computation ran as specified. It says nothing about "
+  "whether the rule applied was the rule in force.",
+ ],
+ [
+  "12",
+  "US 11,960,981 B2 — ZestFinance, priority 2018-03-09",
+  "Fair-lending analysis and adverse-action reason generation from a "
+  "model.",
+  "Generates an adverse-action reason from the model. This invention "
+  "tests a reason the lender already recorded against a statutory "
+  "provision, which is the reverse operation.",
+ ],
+ [
+  "13",
+  "Sergot, Sadri, Kowalski et al., \"The British Nationality Act as a "
+  "Logic Program\", CACM 29(5), 1986",
+  "Statute rendered as an executable Prolog program; the founding "
+  "work on isomorphic encoding of law.",
+  "Encodes one version of one Act. No temporal registry, no live "
+  "decision bound to it, no verifiable output. Academic prior art "
+  "rather than a competing product.",
+ ],
+ [
+  "14",
+  "Palmirani and Vitali, Akoma Ntoso (OASIS LegalDocML), 2011 onward",
+  "XML standard for legislative documents, including point-in-time "
+  "versioning of provisions.",
+  "Represents the text and its versions. It adjudicates nothing, has "
+  "no reasoning engine, and binds no decision.",
+ ],
+ [
+  "15",
+  "W3C Verifiable Credentials Data Model; and India's ULI, OCEN, "
+  "Account Aggregator and AgriStack rails",
+  "Cryptographically signed, independently verifiable claims about a "
+  "subject, and the national digital-lending plumbing that would "
+  "carry them.",
+  "Not prior art, but the question any Indian examiner will ask. A "
+  "verifiable credential attests that a fact is true. This "
+  "certificate attests that a decision was adjudicated against a "
+  "named provision in force on a named date, and records how much "
+  "authority that provision carried.",
+ ],
 ]
 
 PRIOR_ART_NOTE = (
@@ -120,51 +183,41 @@ SUMMARY = [
  "Indian banking law already protects the smallest farmers. The Reserve Bank "
  "of India's Master Circular on the Kisan Credit Card Scheme covers tenant "
  "farmers, oral lessees and share croppers by name, at paragraph 4. Collateral "
- "may not be demanded below a stated ceiling. A concessional rate is payable "
- "under the interest subvention scheme. None of this is ambiguous and none of "
- "it is secret.",
+ "may not be demanded below a stated ceiling, and a concessional rate is "
+ "payable under the interest subvention scheme. None of this is ambiguous.",
 
- "The 77th round of the National Sample Survey covered 58,035 rural "
- "households. A cultivator holding less than a hundredth of a hectare draws "
- "28.0 per cent of credit from institutional sources and 56 per cent from "
- "moneylenders. A holder of four to ten hectares draws 80.5 per cent from "
- "institutions. That is a gap of fifty-two points, running in the opposite "
- "direction to the priority-sector obligation the rules impose.",
-
- "So the gap is not in the rule. What is missing is any mechanism that checks "
- "whether one refusal obeyed the rule that governed it on the day it was "
- "taken. Supervision works on aggregates: a shortfall against a target, a "
- "penalty on a bank. An aggregate never tells one farmer whether the reason he "
+ "Yet the 77th round of the National Sample Survey, covering 58,035 rural "
+ "households, found that a cultivator holding less than a hundredth of a "
+ "hectare draws 28.0 per cent of credit from institutional sources while a "
+ "holder of four to ten hectares draws 80.5 per cent. The gap is not in the "
+ "rule. What is missing is any mechanism that checks whether one refusal "
+ "obeyed the rule that governed it on the day it was taken. Supervision works "
+ "on aggregates, and an aggregate never tells one farmer whether the reason he "
  "was given was permitted.",
 
- "Two properties of the problem defeat a purely statistical approach, and they "
- "are the reason this invention is shaped the way it is. First, compliance is "
- "not a prediction. Given correct facts and a correct reading, the provision "
- "settles the matter; a model that is right ninety-five per cent of the time "
- "is simply wrong in one case in twenty with no way of saying which. Second, "
- "the law moves on dates. The collateral-free ceiling was Rs 1,60,000 until 1 "
- "January 2025 and Rs 2,00,000 after it. The same conduct is lawful on one "
- "day and a breach on the next, and a model trained on past decisions has no "
- "representation of that boundary at all.",
+ "Two properties of the problem defeat a purely statistical approach. "
+ "Compliance is not a prediction: given correct facts and a correct reading, "
+ "the provision settles the matter. And the law moves on dates. The "
+ "collateral-free ceiling was Rs 1,60,000 until 1 January 2025 and Rs 2,00,000 "
+ "after it, so the same conduct is lawful on one day and a breach on the next, "
+ "and a model trained on past decisions has no representation of that boundary.",
 
  "What I have built takes the ground a lender recorded for refusing an "
- "application, tests that ground against the instrument in force on the "
- "decision date, ranks a binding direction above a state advisory above the "
- "lender's own policy, stops the refusal before it issues if the ground is not "
- "permitted, and hands the applicant a signed certificate naming the clause, "
- "the circular, the legal weight and the date of law applied. Verification "
- "needs the certificate and a 32-byte public key. It does not need the bank's "
- "model, the bank's data, the bank's cooperation, or a network connection.",
+ "application, tests it against the instrument in force on the decision date, "
+ "ranks a binding direction above a state advisory above lender policy, stops "
+ "the refusal before it issues if the ground is not permitted, and hands the "
+ "applicant a signed certificate naming the clause, the circular, the legal "
+ "weight and the date of law applied. Verification needs the certificate and a "
+ "32-byte public key, nothing else.",
 
- "The novelty I am claiming is a narrow conjunction, not a list of parts. "
- "Selecting an instrument version by the decision date is one half. "
- "Cryptographically binding the identifier of the version actually applied "
- "into a tamper-evident record issued to the affected party is the other. "
- "Effective-dating on its own does not give you that. Hash-chaining on its own "
- "does not give you that. I could not find anything in the art that gives you "
- "both, and the consequence is specific: the adjudication can be re-verified "
- "years later against the law that actually governed it, by someone who was "
- "not party to it.",
+ "The novelty is a narrow conjunction, not a list of parts. Selecting an "
+ "instrument version by the decision date is one half; cryptographically "
+ "binding the identifier of the version actually applied into a tamper-evident "
+ "record issued to the affected party is the other. Effective-dating alone "
+ "does not give you that, and hash-chaining alone does not either. The "
+ "consequence is specific: the adjudication can be re-verified years later "
+ "against the law that actually governed it, by someone who was not party "
+ "to it.",
 ]
 
 OBJECTIVES = [
@@ -194,30 +247,27 @@ PRINCIPLE = [
  "it, and a signed certificate come out.",
 
  "The statistical component is a gradient-boosted model standing in for the "
- "risk engine a lender already runs. I claim nothing for it. Its only role in "
- "the compliance path is to supply a candidate ground where the lender "
- "recorded none, and that case is marked as inferred on the face of the "
- "certificate.",
+ "risk engine a lender already runs, and I claim nothing for it. Its only role "
+ "is to supply a candidate ground where the lender recorded none, and that "
+ "case is marked as inferred on the face of the certificate.",
 
  "The symbolic component is a rule base over a registry of dated instruments. "
- "A rule never names a circular directly. It names a clause family, and the "
- "registry resolves which circular governed on the decision date. That one "
- "level of indirection is what makes the system temporally correct, and it is "
- "also what lets a later circular be added as a registry entry rather than as "
- "a code change.",
+ "A rule never names a circular directly; it names a clause family, and the "
+ "registry resolves which circular governed on the decision date. That "
+ "indirection is what makes the system temporally correct, and it is also what "
+ "lets a later circular be added as a registry entry rather than a code change.",
 
- "The two meet exactly once, at a gate, and the direction of that meeting is "
- "constrained. Where the lender approved, the approval stands untouched. Where "
- "the lender refused and the recorded ground is impermissible under a "
- "provision in force, the refusal is converted to mandatory human review. "
- "There is no path from approve to deny. This is a property of the control "
- "flow rather than a threshold that could be tuned the wrong way.",
+ "The two meet exactly once, at a gate, and that meeting is constrained. Where "
+ "the lender approved, the approval stands untouched. Where the lender refused "
+ "and the recorded ground is impermissible under a provision in force, the "
+ "refusal becomes mandatory human review. There is no path from approve to "
+ "deny, and that is a property of the control flow rather than a threshold "
+ "that could be tuned the wrong way.",
 
  "The certificate is signed with Ed25519 and chained with SHA-256, each record "
  "carrying the hash of the one before it, so altering any stored field breaks "
  "the chain from that point forward. The key identifier sits inside the signed "
- "payload, which means a record cannot later be re-attributed to a different "
- "key.",
+ "payload, so a record cannot later be re-attributed to a different key.",
 ]
 
 DESCRIPTION_INTRO = [
@@ -320,41 +370,38 @@ VALIDATION_TABLE = [
 ]
 
 VALIDATION_NOTES = [
- "Two of those numbers need qualifying, and I would rather do it here than be "
- "asked. The 100 per cent figures in track B are two implementations of one "
- "reading of the circulars agreeing with each other. That is a consistency "
- "check, not external validation. It did catch a real defect, so it earns its "
- "place, but the 22 golden cases are where the engine can actually be shown "
- "wrong. And the in-domain AUC of 0.65 is measured against a label this "
- "project generated, so it says nothing about the world; only the German "
- "Credit figure is measured on outcomes I did not produce.",
+ "Two of those numbers need qualifying. The 100 per cent figures in track B "
+ "are two implementations of one reading of the circulars agreeing with each "
+ "other, which is a consistency check rather than external validation. It did "
+ "catch a real defect, so it earns its place, but the 22 golden cases are "
+ "where the engine can actually be shown wrong. The in-domain AUC of 0.65 is "
+ "measured against a label this project generated, so only the German Credit "
+ "figure says anything about the world.",
 
  "Rule provenance was checked separately. Twenty-five encoded items were "
- "compared word by word with the downloaded circulars. Twenty-three matched "
- "exactly. The two that did not were both real defects in my code: paragraph "
- "9.4(iii) of the priority-sector directions had lost its published "
- "qualifier, so a share cropper farming twenty hectares was being classified "
- "as small or marginal, and the subvention allied-activity ceiling had been "
- "narrowed to two named activities where the circular leaves the list open.",
+ "compared word by word with the downloaded circulars; twenty-three matched "
+ "exactly. Both that did not were real defects in my code. Paragraph 9.4(iii) "
+ "of the priority-sector directions had lost its published qualifier, so a "
+ "share cropper farming twenty hectares was being classified as small or "
+ "marginal, and the subvention allied-activity ceiling had been narrowed to "
+ "two named activities where the circular leaves the list open.",
 
- "Nineteen defects were found and fixed in total, each with a regression test. "
- "The one worth recording in a patent document is defect 16, because it "
- "defeated the purpose of the system without producing an error. Dates are "
- "compared as text, which is correct for ISO format. A decision date written "
- "01/09/2026, the ordinary Indian format, sorted before every instrument in "
- "the registry. No law was in force, no protection applied, and a tenant "
- "farmer refused for having no land title was left refused. Non-ISO dates are "
- "now rejected rather than guessed at, and twenty-six tests cover it. Four of "
- "the nineteen shared that shape: a silent fallback where there should have "
- "been a refusal.",
+ "Nineteen defects were found and fixed, each with a regression test. The one "
+ "worth recording here is defect 16, because it defeated the purpose of the "
+ "system without producing an error. Dates are compared as text, which is "
+ "correct for ISO format, but a decision date written 01/09/2026, the ordinary "
+ "Indian format, sorted before every instrument in the registry. No law was in "
+ "force, no protection applied, and a tenant farmer refused for having no land "
+ "title was left refused. Non-ISO dates are now rejected rather than guessed "
+ "at. Four of the nineteen shared that shape: a silent fallback where there "
+ "should have been a refusal.",
 
  "Eight fact patterns reconstructed from reported incidents were also run. Six "
- "are addressed. Two are not, and both are documented rather than quietly "
- "dropped: Tamil Nadu has no standing direction equivalent to Karnataka's, so "
- "I did not invent one, and a cooperative society's demand for a no-objection "
- "certificate is not a reason at all, so a reason-based auditor cannot see it. "
- "That second one is a limit of the whole approach rather than a missing rule, "
- "and I think it belongs in the disclosure.",
+ "are addressed; two are documented rather than quietly dropped. Tamil Nadu "
+ "has no standing direction equivalent to Karnataka's, so I did not invent "
+ "one, and a cooperative society's demand for a no-objection certificate is "
+ "not a reason at all, so a reason-based auditor cannot see it. That second "
+ "one is a limit of the approach rather than a missing rule.",
 ]
 
 PROTECTION_INTRO = [

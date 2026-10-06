@@ -15,11 +15,19 @@ TPL = "/Users/hariharansundaramoorthy/Downloads/Invention_Disclosure_Format_B-3.
 PROJ = "/Users/hariharansundaramoorthy/Documents/my projects/kisancert"
 OUT = os.path.join(PROJ, "docs", "IDF-B_KisanCert_22MIS0340_v2.docx")
 
-FONT, SZ = "Arial", 9.5
+FONT, SZ = "Arial", 10.5
 INK = RGBColor(0x1A, 0x1A, 0x1A)
 
 d = Document(TPL)
 body = d.element.body
+
+# The issued form carries a 0.19in bottom margin and 0.39in right margin, so
+# filled text runs to the edge of the sheet and reads as crammed. Widen both.
+# The header sits on its own offset and is unaffected.
+for _sec in d.sections:
+    _sec.bottom_margin = Inches(0.55)
+    _sec.right_margin = Inches(0.60)
+    _sec.left_margin = Inches(0.70)
 
 def runfmt(r, *, bold=False, italic=False, size=SZ, font=FONT, color=INK):
     r.bold, r.italic = bold, italic
@@ -31,7 +39,7 @@ def runfmt(r, *, bold=False, italic=False, size=SZ, font=FONT, color=INK):
     rf.set(qn("w:eastAsia"), font)
 
 def new_para(after, text="", *, bold=False, italic=False, size=SZ,
-             align=WD_ALIGN_PARAGRAPH.JUSTIFY, space_after=5, indent=0.0,
+             align=WD_ALIGN_PARAGRAPH.JUSTIFY, space_after=7, indent=0.0,
              hanging=None):
     """Build a fresh <w:p> and insert it after `after`.
 
@@ -44,7 +52,7 @@ def new_para(after, text="", *, bold=False, italic=False, size=SZ,
     para = Paragraph(p, d._body)
     pf = para.paragraph_format
     pf.space_after = Pt(space_after); pf.space_before = Pt(0)
-    pf.line_spacing = 1.08
+    pf.line_spacing = 1.16
     para.alignment = align
     if hanging is not None:
         pf.left_indent = Inches(indent + hanging)
@@ -71,7 +79,7 @@ def shade(cell, fill):
     sh.set(qn("w:fill"), fill)
     cell._tc.get_or_add_tcPr().append(sh)
 
-def new_table(after, rows, widths, *, size=8.2, header=True):
+def new_table(after, rows, widths, *, size=8.8, header=True):
     t = d.add_table(rows=len(rows), cols=len(rows[0]))
     borders(t)
     t.alignment = WD_TABLE_ALIGNMENT.LEFT
@@ -162,7 +170,7 @@ fill("Field /Area of invention", [("p", t) for t in C.FIELD])
 
 # 3 Prior art
 fill("Prior Patents and Publications",
-     [("tbl", C.PRIOR_ART, [0.28, 1.70, 2.35, 2.72], 7.6),
+     [("tbl", C.PRIOR_ART, [0.30, 1.75, 2.30, 2.65], 8.1),
       ("p", C.PRIOR_ART_NOTE, dict(space_after=4))])
 
 # 4 Summary and background
@@ -189,7 +197,7 @@ fill("Description of the invention", blocks)
 # 8 Experimental validation
 fill("Experimental validation",
      [("p", t) for t in C.VALIDATION_INTRO]
-     + [("tbl", C.VALIDATION_TABLE, [1.55, 3.05, 2.45], 8.2)]
+     + [("tbl", C.VALIDATION_TABLE, [1.55, 3.00, 2.45], 8.7)]
      + [("p", t) for t in C.VALIDATION_NOTES])
 
 # 9 What needs protection
