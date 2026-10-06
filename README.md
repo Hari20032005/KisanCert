@@ -259,6 +259,20 @@ translation has not been checked by a native speaker; English is authoritative.
 
 ## Run it
 
+**The fastest way to understand the system is the notebook.** `KisanCert_Walkthrough.ipynb`
+runs the project from the data up to a signed certificate, one cell at a time, using the
+real code rather than a simplified copy. Open it and run top to bottom:
+
+```bash
+python3 -m ipykernel install --user --name kisancert --display-name "KisanCert (Python 3.10)"
+jupyter lab KisanCert_Walkthrough.ipynb
+```
+
+Select the **KisanCert (Python 3.10)** kernel. Section 12 is a playground: change the
+application, the decision, the reason or the date, and re-run.
+
+
+
 Everything below is wrapped in `./demo.sh` — run `./demo.sh check` before a review, and
 see [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) for a twelve-minute walkthrough.
 
