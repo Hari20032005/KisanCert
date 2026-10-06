@@ -291,6 +291,7 @@ tbody tr:hover{background:var(--surface-2)}
           <button class="preset" data-preset="prudential">Genuine prior default</button>
           <button class="preset" data-preset="oldlaw">Same facts, judged in 2024</button>
           <button class="preset" data-preset="freetext">Refusal in the bank&rsquo;s own words</button>
+          <button class="preset" data-preset="beforekcc">Before the KCC circular existed</button>
         </div>
 
         <form id="auditForm" onsubmit="return false">
@@ -576,6 +577,15 @@ const PRESETS = {
     collateral_demanded:"0",rate_charged:7.0,repaid_on_time:"1",bank_decision:"deny",
     deny_reason_code:"Applicant could not furnish land ownership documents",
     decision_date:"2026-09-01"},
+  /* Same facts as the flagship case, judged in January 2018 -- six months
+     before the KCC Master Circular was issued. Nothing protected the tenant
+     farmer then, so the refusal stands. Compare against any later date and the
+     OUTCOME flips, not merely the breach list. */
+  beforekcc:{occupation:"farmer",farmer_category:"tenant_farmer",activity:"crop_production",
+    kcc_registered:"1",crop:"paddy",landholding_acres:0,state:"Bihar",annual_income:200000,
+    existing_emi:1000,loan_amount:120000,credit_score:700,prior_default:"0",
+    collateral_demanded:"0",rate_charged:7.0,repaid_on_time:"1",bank_decision:"deny",
+    deny_reason_code:"no_land_title",decision_date:"2018-01-01"},
   oldlaw:{occupation:"farmer",farmer_category:"owner_cultivator",activity:"crop_production",kcc_registered:"1",
     crop:"wheat",landholding_acres:1.5,state:"Punjab",annual_income:300000,existing_emi:1200,loan_amount:180000,
     credit_score:720,prior_default:"0",collateral_demanded:"1",rate_charged:7.0,repaid_on_time:"1",

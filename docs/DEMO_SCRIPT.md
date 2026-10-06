@@ -140,32 +140,43 @@ result, and saying so is more convincing than any accuracy figure.
 
 **This is the most technically distinctive part. Don't rush it.**
 
-**Click the preset "Same facts, judged in 2024" first** — the flagship case from beat 2 is
-a ₹1,20,000 loan, which is under the ceiling on *both* dates, so it shows the same breach
-twice and will not demonstrate the flip. This preset is a ₹1,80,000 loan, which straddles
-the change.
+Click the preset **"Before the KCC circular existed"**, then **"Compare on another
+date"** and enter **2026-09-01**.
 
-Then click **"Compare on another date"** and enter **2026-09-01**.
+This is the beat-2 tenant farmer, unchanged, judged in January 2018 — six months before
+the KCC Master Circular was issued. Verified result:
 
-Verified result: **2024-06-01 → approved, no breach. 2026-09-01 → approved, one breach:**
-`COLL-24/collateral-demand`.
+| | 2018-01-01 | 2026-09-01 |
+|---|---|---|
+| Lawful outcome | **deny** | **mandatory_review** |
+| Controlling clause | PSL-16/farm-credit | KCC-MC/4 |
+| Collateral-free | false | true |
+| Breaches | none | KCC-MC/4 |
 
 **Say:**
 
-> Nothing about the application changed. Only the day it is judged on.
+> This is the same farmer you just saw. Same land, same loan, same reason recorded by the
+> bank. The only thing I have changed is the day it is judged on.
 >
-> The collateral-free ceiling was ₹1,60,000 until January 2025 and ₹2,00,000 after. So a
-> ₹1,80,000 loan with security taken is **lawful in June 2024** and **a breach in
-> September 2026.** Same conduct, opposite answers.
+> In 2018 the KCC Master Circular did not exist yet. Nothing protected him, so the refusal
+> stands — and the system says so, binding to the priority-sector direction that *was* in
+> force rather than borrowing a rule that had not been written.
 >
-> Every rule in the system carries the dates it was in force. A decision is judged against
-> the law of the day it was made, not today's law.
+> On the later date the circular is in force, paragraph 4 covers him, and the refusal is
+> stopped. **Same facts. Opposite outcomes.**
+>
+> Every rule carries the dates it was in force. A decision is judged against the law of
+> the day it was made, not today's law.
 
 **Then, in tab 1, go to the Registry tab and click "2018".**
 
-> Here's the same registry on 1 January 2018. Only four of fourteen instruments were in
-> force, and there was no KCC eligibility rule at all yet. The system says so rather than
-> borrowing a rule that didn't govern.
+> Here's the whole registry on that date. Only four of fourteen instruments were in force,
+> and there was no KCC eligibility rule at all. That is why the answer differed.
+
+> **Why this preset and not "Same facts, judged in 2024":** that one is an approval, and
+> the gate never disturbs an approval — so both dates read *approve* and only the breach
+> list differs. It is correct, but the headline looks identical and the point is lost. Use
+> it only if a guide asks to see a breach appear rather than an outcome change.
 
 ---
 
@@ -286,7 +297,7 @@ Let it scroll, then stop on the summary.
 | 1 Data | `./demo.sh data` | 2 |
 | 2 Flagship case | Console → "Tenant farmer + collateral" → Audit | 2 |
 | 3 Free text + the floor | "Refusal in the bank's own words"; then type `patta not available` | 2 |
-| 4 Two dates | "Same facts, judged in 2024" → Compare → `2026-09-01`; Registry → 2018 | 2 |
+| 4 Two dates | "Before the KCC circular existed" → Compare → `2026-09-01`; Registry → 2018 | 2 |
 | 5 Farmer certificate | Tab 2 → reload → தமிழ் | 2 |
 | 6 Tamper | Verify, then Tamper test | 1 |
 | 7 Defect 16 | `./demo.sh defect` | 2 |
