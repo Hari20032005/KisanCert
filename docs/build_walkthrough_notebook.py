@@ -27,16 +27,17 @@ simplified copy of it.
 |---|---|
 | 1 | Setup, and checking the environment is sane |
 | 2 | The problem — real Government survey data |
-| 3 | Where every number in the corpus comes from |
-| 4 | **L2** the symbolic rule base, and how Prolog works |
-| 5 | The dated registry — the same facts under two different laws |
-| 6 | **L1** the risk model, and why it is deliberately ordinary |
-| 7 | **L1** the free-text classifier, and its negative result |
-| 8 | **L3** the gate, and proving it one-directional |
-| 9 | **L4/L5** the certificate, the hash chain, and tampering |
-| 10 | How the system was evaluated |
-| 11 | What it still gets wrong |
-| 12 | A playground — change the inputs yourself |
+| 3 | **Dataset processing** — PDF to table, with the checks that catch a bad parse |
+| 4 | Where every number in the corpus comes from, and whether it calibrates |
+| 5 | **L2** the symbolic rule base, and how Prolog works |
+| 6 | The dated registry — the same facts under two different laws |
+| 7 | **L1** the risk model, and why it is deliberately ordinary |
+| 8 | **L1** the free-text classifier, and its negative result |
+| 9 | **L3** the gate, and proving it one-directional |
+| 10 | **L4/L5** the certificate, the hash chain, and tampering |
+| 11 | How the system was evaluated |
+| 12 | What it still gets wrong |
+| 13 | A playground — change the inputs yourself |
 
 **Kernel:** select **KisanCert (Python 3.10)**. If it is missing, run this once in a
 terminal from the project folder:
@@ -110,7 +111,8 @@ not a lawful reason to refuse him.**
 
 Now look at what actually happens. This is the National Sample Survey 77th round — a
 Government of India survey of 58,035 rural households. These are not illustrative numbers:
-they are parsed from the published PDF, which is checksum-pinned in the repository.
+they are parsed from the published PDF, whose SHA-256 is recorded in the
+repository so anyone can confirm they have the same document I did.
 """)
 code(r"""
 from src.data import real_sources as rs
@@ -164,7 +166,131 @@ project fills.
 # ===================== 3 · THE DATA =======================================
 md(r"""
 ---
-## 3 · Where every number comes from
+## 3 · Dataset processing — from a government PDF to a usable table
+
+This is the part a reviewer will press hardest on, because it is the part that is
+usually hand-waved. The chain has four stages and every one of them is in the
+repository:
+
+```
+  government PDF  ->  extract_real.py  ->  data/real/*.csv  ->  real_sources.py  ->  corpus
+   (69 MB, 2 docs)     parse + assert        9 tables           typed loaders      5,000 rows
+```
+
+Nothing is transcribed by hand. Delete the CSVs, re-run the extractor, and they are
+rebuilt from the PDFs.
+
+### Stage 1 — the sources, named and addressable
+""")
+code(r"""
+from src.data.fetch_real import SOURCES, RAW_DIR, sha256
+import os
+
+for src_ in SOURCES:
+    print(f"  {src_['name']}")
+    print(f"     {src_['title'][:94]}")
+    print(f"     {src_['publisher']}")
+    print(f"     {src_['url']}")
+    print()
+print(f"  downloaded into {RAW_DIR}/ by:  python3 -m src.data.fetch_real")
+print("  (gitignored -- 69 MB of PDF does not belong in a repository)")
+""")
+
+md(r"""
+### Stage 2 — is this the same document the project was built from?
+
+The SHA-256 of each PDF is written down in `data/real/SOURCES.md`. That is a weaker
+guarantee than enforcing it in code — `fetch_real.py` will not refuse a file that differs
+— but it is enough for a reader to confirm they are looking at the same bytes.
+
+Let us actually check, rather than assert it.
+""")
+code(r"""
+import re
+doc = open("data/real/SOURCES.md", encoding="utf-8").read()
+recorded = re.findall(r"sha256 ([0-9a-f]{64})", doc)
+print(f"  {len(recorded)} checksums recorded in SOURCES.md\n")
+
+for src_, want in zip(SOURCES, recorded):
+    path = os.path.join(RAW_DIR, src_["name"])
+    if not os.path.exists(path):
+        print(f"  {src_['name']:<42} not downloaded on this machine")
+        continue
+    got = sha256(path)
+    print(f"  {src_['name']}")
+    print(f"     recorded {want[:48]}...")
+    print(f"     on disk  {got[:48]}...")
+    print(f"     {os.path.getsize(path):>12,} bytes   {'MATCH' if got == want else 'DIFFERS'}\n")
+""")
+
+md(r"""
+### Stage 3 — parsing, and the assertions that stop a silent drift
+
+Parsing a table out of a PDF is brittle: a layout change moves a column and the extractor
+keeps running, quietly producing wrong numbers. So each extractor **asserts against a
+figure printed in the report itself**. If the parse drifts, the build fails loudly rather
+than producing a plausible-looking table.
+
+These are the real assertions, read out of the extractor:
+""")
+code(r"""
+import re
+ex = open("src/data/extract_real.py", encoding="utf-8").read()
+for line in ex.splitlines():
+    t = line.strip()
+    if t.startswith("assert ") and ("==" in t or "<" in t):
+        print("  " + t[:112])
+""")
+
+md(r"""
+Read a couple of them. `rows[-1][1] == 74121` is the all-India mean outstanding loan;
+`holdings["All Sizes"] == 146454` is the total number of operational holdings in thousands
+— 146.45 million. Those are numbers printed in the published reports. If the parser ever
+returned something else, extraction would stop.
+
+### Stage 4 — the nine extracted tables
+""")
+code(r"""
+import glob, csv as _csv
+print(f"{'file':<44}{'rows':>6}  columns")
+print("-" * 96)
+for f in sorted(glob.glob("data/real/*.csv")):
+    with open(f, encoding="utf-8") as fh:
+        rdr = list(_csv.reader(fh))
+    head, body = rdr[0], rdr[1:]
+    print(f"  {os.path.basename(f):<42}{len(body):>6}  {', '.join(head[:5])[:46]}")
+""")
+code(r"""
+# Every CSV opens with a comment naming the exact statement it came from.
+path = "data/real/nss77_loan_source_by_size_class.csv"
+with open(path, encoding="utf-8") as fh:
+    raw = [r for r in _csv.reader(fh)]
+provenance = raw[0][0]
+head, body = raw[1], raw[2:]
+print("  provenance line:")
+print(f"    {provenance}\n")
+
+cols = ["size_class_ha", "institutional_pct", "non_institutional_pct",
+        "agricultural_moneylender", "avg_outstanding_loan_rs"]
+idx = [head.index(c) for c in cols]
+print("  " + "".join(f"{c.replace('_',' ')[:19]:<21}" for c in cols))
+print("  " + "-" * (21 * len(cols)))
+for r in body:
+    print("  " + "".join(f"{r[i]:<21}" for i in idx))
+""")
+
+md(r"""
+Those two columns are the 28% and the 80.5% from section 2 — parsed, not typed.
+
+### Stage 5 — loaders, then the corpus
+
+`real_sources.py` turns those CSVs into typed Python, and `augment.py` samples a corpus
+from them. Only now does anything get *generated*, and only the lender's decision layer
+is modelled; every characteristic of the farmer traces back up this chain to a government
+table.
+
+---
+## 4 · Where every number comes from
 
 This is the first question a reviewer asks, so be precise. The answer has **two halves**,
 and giving only one of them would be false.
@@ -264,7 +390,7 @@ print(f"  difference                                : {abs(corpus_smf - census_s
 # ===================== 4 · L2 THE RULE BASE ===============================
 md(r"""
 ---
-## 4 · L2 — the symbolic engine
+## 5 · L2 — the symbolic engine
 
 This is the heart of the project, so it is worth understanding how it works rather than
 just that it does.
@@ -322,7 +448,7 @@ md(r"""
 Two things to notice.
 
 `@=<` compares **as text**. That is correct for ISO dates, because `'2024-06-01'` sorts
-before `'2025-01-01'` as a string. *Remember this* — section 11 shows the bug it caused.
+before `'2025-01-01'` as a string. *Remember this* — section 12 shows the bug it caused.
 
 The `!` is a **cut**: "stop searching, this is the answer." Without it Prolog would keep
 looking and could return an older ceiling as a second solution.
@@ -346,13 +472,13 @@ Look at **2018-01-01**. Only four instruments were in force, and `kcc_eligibilit
 among the governing families — the KCC Master Circular was not issued until July 2018.
 
 The system says so, rather than quietly applying a rule that did not yet exist. That is
-the behaviour section 5 turns into a demonstration.
+the behaviour section 6 turns into a demonstration.
 """)
 
 # ===================== 5 · THE SAME FACTS, TWO DATES ======================
 md(r"""
 ---
-## 5 · The same facts, under two different laws
+## 6 · The same facts, under two different laws
 
 Now the payoff. One farmer, one application, one recorded reason — judged on four
 different dates.
@@ -391,7 +517,7 @@ few compliance systems do this; most encode only the current rule.
 # ===================== 6 · L1 THE RISK MODEL ==============================
 md(r"""
 ---
-## 6 · L1 — the risk model, and why it is deliberately ordinary
+## 7 · L1 — the risk model, and why it is deliberately ordinary
 
 The "neuro" half. An XGBoost classifier over twelve features, with SHAP attribution.
 
@@ -440,7 +566,7 @@ print("  attribution is a guess about a model, not a reason a bank gave.")
 # ===================== 7 · THE CLASSIFIER =================================
 md(r"""
 ---
-## 7 · L1 — reading the bank's own words
+## 8 · L1 — reading the bank's own words
 
 A real bank does not write `no_land_title` into a box. It writes a sentence.
 
@@ -507,7 +633,7 @@ plainly is more convincing than any accuracy figure would have been.
 # ===================== 8 · THE GATE =======================================
 md(r"""
 ---
-## 8 · L3 — the gate
+## 9 · L3 — the gate
 
 The most important twenty lines in the project. Everything else is machinery; this is the
 safety property.
@@ -557,7 +683,7 @@ That is the whole input space of the gate, exhaustively. But the gate is only sa
 # ===================== 9 · THE CERTIFICATE ================================
 md(r"""
 ---
-## 9 · L4 and L5 — the certificate
+## 10 · L4 and L5 — the certificate
 
 Two mechanisms, often confused. Know the difference.
 
@@ -620,7 +746,7 @@ print(f"      public key: {PUBKEY}  ({len(bytes.fromhex(PUBKEY))} bytes)")
 # ===================== 10 · EVALUATION ====================================
 md(r"""
 ---
-## 10 · How it was evaluated
+## 11 · How it was evaluated
 
 Six tracks. The one thing to understand is which of them is **weak**, because a reviewer
 who spots that before you admit it will discount everything else.
@@ -672,7 +798,7 @@ for k, v in list(g.items())[:9]:
 # ===================== 11 · WHAT IT GETS WRONG ============================
 md(r"""
 ---
-## 11 · What it still gets wrong
+## 12 · What it still gets wrong
 
 Four limits. State them before you are asked — an undeclared limitation that a reviewer
 finds costs you every other claim.
@@ -711,7 +837,7 @@ the applicant's own file — but it is a mitigation and is described as one.
 
 ### 3. The classifier is safe but nearly silent
 
-Covered in section 7. Acts on one real case in seventeen.
+Covered in section 8. Acts on one real case in seventeen.
 
 ### 4. One ground is accepted but never tested
 """)
@@ -741,7 +867,7 @@ records, which is a data-access problem rather than a programming one.
 # ===================== 12 · PLAYGROUND ====================================
 md(r"""
 ---
-## 12 · Playground
+## 13 · Playground
 
 Change anything below and re-run. This is the cell to leave open if someone asks
 *"what if the farmer were…?"*
