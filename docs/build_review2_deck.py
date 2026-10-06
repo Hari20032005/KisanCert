@@ -8,9 +8,18 @@ from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.enum.shapes import MSO_SHAPE
 
 PROJ = "/Users/hariharansundaramoorthy/Documents/my projects/kisancert"
-OUT = os.path.join(PROJ, "docs", "SWE3004_Review2_KisanCert_22MIS0340.pptx")
-DIAG = os.path.join(PROJ, "docs", "diagrams")
-SHOT = os.path.join(PROJ, "docs", "review2_figures")
+# Set KISANCERT_BW=1 to build the version for a black-and-white print:
+# the figures come from docs/figures_bw, where fills have been remapped
+# onto separated greys rather than merely desaturated.
+BW = os.environ.get("KISANCERT_BW") == "1"
+OUT = os.path.join(PROJ, "docs",
+    "SWE3004_Review2_KisanCert_22MIS0340"
+    + ("_print.pptx" if os.environ.get("KISANCERT_BW") == "1" else ".pptx"))
+if BW:
+    DIAG = SHOT = os.path.join(PROJ, "docs", "figures_bw")
+else:
+    DIAG = os.path.join(PROJ, "docs", "diagrams")
+    SHOT = os.path.join(PROJ, "docs", "review2_figures")
 
 # --- palette: deep green and earth, nothing decorative ---------------------
 INK      = RGBColor(0x1A, 0x1A, 0x1A)

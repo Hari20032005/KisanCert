@@ -12,7 +12,14 @@ from docx.oxml import OxmlElement
 TPL = "/Users/hariharansundaramoorthy/Downloads/MTech SE_ REVIEW-2 DOCUMENT FORMAT-1.docx"
 PROJ = "/Users/hariharansundaramoorthy/Documents/my projects/kisancert"
 SHOTS = os.path.join(PROJ, "docs", "review2_figures")
-OUT = os.path.join(PROJ, "docs", "SWE3004_Review2_KisanCert_22MIS0340.docx")
+BWDIR = os.path.join(PROJ, "docs", "figures_bw")
+# Set KISANCERT_BW=1 to build the version for a black-and-white print:
+# the figures come from docs/figures_bw, where fills have been remapped
+# onto separated greys rather than merely desaturated.
+BW = os.environ.get("KISANCERT_BW") == "1"
+OUT = os.path.join(PROJ, "docs",
+    "SWE3004_Review2_KisanCert_22MIS0340"
+    + ("_print.docx" if os.environ.get("KISANCERT_BW") == "1" else ".docx"))
 
 BODY_FONT, BODY_SZ = "Cambria", 12
 TITLE_FONT = "Palatino Linotype"
@@ -111,7 +118,12 @@ def set_cell(cell, text, *, bold=False, size=10.5, mono=False, align=None):
     _run(p, text, bold=bold, size=size, mono=mono,
          font="Consolas" if mono else BODY_FONT)
 
-def shade(cell, hex_fill="D9E2F3"):
+#: The table-header tint. Light blue reads as a near-white grey on a mono
+#: printer and loses the header, so the print build uses a real grey.
+HEADER_FILL = "D9D9D9" if BW else "D9E2F3"
+
+def shade(cell, hex_fill=None):
+    hex_fill = hex_fill or HEADER_FILL
     tcPr = cell._tc.get_or_add_tcPr()
     sh = OxmlElement("w:shd")
     sh.set(qn("w:val"), "clear"); sh.set(qn("w:color"), "auto")
@@ -152,7 +164,16 @@ def TABLE(rows, widths, *, header=True, sizes=10.5, mono_cols=()):
     d.add_paragraph().paragraph_format.space_after = Pt(4)
     return t
 
+def _fig_path(path):
+    """In BW mode take the greyscale twin if one exists."""
+    if BW:
+        bw = os.path.join(BWDIR, os.path.basename(path))
+        if os.path.exists(bw):
+            return bw
+    return path
+
 def FIG(path, caption, width=6.1):
+    path = _fig_path(path)
     if not os.path.exists(path):
         P(f"[figure missing: {os.path.basename(path)}]", italic=True)
         return
