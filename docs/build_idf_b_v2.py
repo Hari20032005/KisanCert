@@ -88,8 +88,6 @@ def new_table(after, rows, widths, *, size=8.2, header=True):
             p.paragraph_format.space_after = Pt(1)
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
             runfmt(p.add_run(str(val)), bold=(header and ri == 0), size=size)
-            if header and ri == 0:
-                shade(c, "DCE6F1")
     for ci, w in enumerate(widths):
         t.columns[ci].width = Inches(w)
         for r in t.rows:
@@ -228,14 +226,12 @@ for ci in range(len(trl.columns)):
 if col is None:
     raise SystemExit("TRL column not found")
 
-for ri in range(len(trl.rows)):
-    shade(trl.cell(ri, col), "FFF2CC")
 cell = trl.cell(row_trl, col)
 cell.text = ""
 pp = cell.paragraphs[0]
 pp.alignment = WD_ALIGN_PARAGRAPH.CENTER
 runfmt(pp.add_run("✓ TRL %d" % C.TRL["level"]), bold=True, size=9,
-       color=RGBColor(0x8B, 0x5E, 0x00))
+       color=RGBColor(0x00, 0x00, 0x00))
 print("ticked TRL %d at column %d" % (C.TRL["level"], col))
 
 # a heading stranded at the foot of a page looks careless

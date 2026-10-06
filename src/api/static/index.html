@@ -289,6 +289,7 @@ tbody tr:hover{background:var(--surface-2)}
           <button class="preset" data-preset="entitled">Thin file, Karnataka</button>
           <button class="preset" data-preset="prudential">Genuine prior default</button>
           <button class="preset" data-preset="oldlaw">Same facts, judged in 2024</button>
+          <button class="preset" data-preset="freetext">Refusal in the bank&rsquo;s own words</button>
         </div>
 
         <form id="auditForm" onsubmit="return false">
@@ -341,11 +342,14 @@ tbody tr:hover{background:var(--surface-2)}
                   <option value="approve">approve</option><option value="deny">deny</option>
                 </select></div>
               <div class="f"><label for="deny_reason_code">Recorded reason code</label>
-                <select id="deny_reason_code"><option value="">(none recorded)</option></select></div>
+                <input id="deny_reason_code" list="reasonCodes" autocomplete="off"
+                       placeholder="pick a code, or type the bank's own words"></div>
+              <datalist id="reasonCodes"></datalist>
               <div class="f wide"><label for="decision_date">Decision date — the rules are applied as they stood on this day</label>
                 <input id="decision_date" type="date" value="2026-09-01"></div>
             </div>
-            <p class="hint">Leave the reason code empty to see what the auditor does without one.</p>
+            <p class="hint">Leave the reason code empty to see what the auditor does without one.
+              Type the bank&rsquo;s own words instead of a code to see the classifier read a ground from free text.</p>
           </fieldset>
 
           <div class="row">
@@ -541,11 +545,14 @@ const FIELDS  = ["occupation","farmer_category","activity","kcc_registered","cro
   "collateral_demanded","rate_charged","repaid_on_time"];
 
 api("/api/reason-codes").then(d => {
-  const sel = $("deny_reason_code");
+  /* Suggestions, not a closed list. A lender's real adverse-action text is
+     free prose; restricting the field to the sixteen codes the exact-string
+     map knows made the classifier impossible to reach from this screen. */
+  const dl = $("reasonCodes");
   Object.keys(d.codes).sort().forEach(code => {
     const o = document.createElement("option");
-    o.value = code; o.textContent = code + "  →  " + d.codes[code];
-    sel.appendChild(o);
+    o.value = code; o.label = code + "  →  " + d.codes[code];
+    dl.appendChild(o);
   });
 }).catch(()=>{});
 
@@ -562,6 +569,12 @@ const PRESETS = {
     crop:"wheat",landholding_acres:3.0,state:"Punjab",annual_income:220000,existing_emi:2000,loan_amount:180000,
     credit_score:640,prior_default:"1",collateral_demanded:"0",rate_charged:7.0,repaid_on_time:"0",
     bank_decision:"deny",deny_reason_code:"prior_default",decision_date:"2026-09-01"},
+  freetext:{occupation:"farmer",farmer_category:"tenant_farmer",activity:"crop_production",
+    kcc_registered:"1",crop:"paddy",landholding_acres:0,state:"Bihar",annual_income:200000,
+    existing_emi:1000,loan_amount:120000,credit_score:700,prior_default:"0",
+    collateral_demanded:"0",rate_charged:7.0,repaid_on_time:"1",bank_decision:"deny",
+    deny_reason_code:"Applicant could not furnish land ownership documents",
+    decision_date:"2026-09-01"},
   oldlaw:{occupation:"farmer",farmer_category:"owner_cultivator",activity:"crop_production",kcc_registered:"1",
     crop:"wheat",landholding_acres:1.5,state:"Punjab",annual_income:300000,existing_emi:1200,loan_amount:180000,
     credit_score:720,prior_default:"0",collateral_demanded:"1",rate_charged:7.0,repaid_on_time:"1",

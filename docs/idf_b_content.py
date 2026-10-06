@@ -444,16 +444,16 @@ TRL = {
 }
 
 FIGURES = [
- ("docs/diagrams/fig1_architecture.png",
+ ("docs/diagrams_bw/fig1_architecture_bw.png",
   "Figure 1. System architecture. The statistical and symbolic components meet "
   "once, at the gate.", 6.0),
- ("docs/diagrams/fig6_temporal.png",
+ ("docs/diagrams_bw/fig6_temporal_bw.png",
   "Figure 2. The same application judged under the instruments in force on two "
   "different dates.", 6.0),
- ("docs/diagrams/fig2_gate.png",
+ ("docs/diagrams_bw/fig2_gate_bw.png",
   "Figure 3. The one-directional gate. No path leads from approve to deny.",
   5.2),
- ("docs/diagrams/fig3_certificate.png",
+ ("docs/diagrams_bw/fig3_certificate_bw.png",
   "Figure 4. Certificate structure and the hash chain that makes alteration "
   "detectable.", 5.6),
 ]
