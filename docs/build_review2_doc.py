@@ -1117,11 +1117,11 @@ refs = [
 
  "Hoekstra, R., Breuker, J., Di Bello, M., and Boer, A., “The LKIF Core "
  "Ontology of Basic Legal Concepts,” in Proceedings of the Workshop on "
- "Legal Ontologies and Artificial Intelligence Techniques (LOAIT), 2007.",
+ "Legal Ontologies and Artificial Intelligence Techniques (LOAIT), CEUR Workshop Proceedings vol. 321, pp. 43–63, 2007.",
 
  "Governatori, G., and Rotolo, A., “A Conceptually Rich Model of Business "
  "Process Compliance,” in Proceedings of the 7th Asia-Pacific Conference "
- "on Conceptual Modelling (APCCM), 2010.",
+ "on Conceptual Modelling (APCCM), CRPIT vol. 110, pp. 3–12, Australian Computer Society, 2010.",
 
  "Hashmi, M., Governatori, G., Lam, H.-P., and Wynn, M. T., “Are We Done "
  "with Business Process Compliance: State of the Art and Challenges "
@@ -1133,7 +1133,7 @@ refs = [
  "Interpretation,” arXiv:1711.03902, 2017.",
 
  "d’Avila Garcez, A., and Lamb, L. C., “Neurosymbolic AI: The 3rd "
- "Wave,” Artificial Intelligence Review, vol. 56, pp. 12387–12406, "
+ "Wave,” Artificial Intelligence Review, vol. 56, no. 11, pp. 12387–12406, "
  "2023.",
 
  "Ribeiro, M. T., Singh, S., and Guestrin, C., “‘Why Should I Trust "
