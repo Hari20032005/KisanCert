@@ -201,20 +201,47 @@ holds.
 """)
 code(r"""
 rep = calibration_report(rows)
-print(f"{'size class':<14}{'n':>6}{'access pub':>12}{'access corpus':>15}{'diff':>8}"
-      f"{'share pub':>11}{'share corpus':>14}{'diff':>8}")
-print("-" * 88)
-wa = ws = 0.0
+
+# A proportion estimated from a handful of rows is noise, so the headline
+# figure is taken over classes with enough rows to estimate one -- exactly the
+# n >= 50 rule the project's own Part E uses. Thin classes are marked, not
+# hidden, and the all-classes figure is printed underneath.
+MIN_N = 50
+print(f"{'size class':<14}{'n':>6}{'access pub':>12}{'corpus':>9}{'diff':>8}"
+      f"{'share pub':>11}{'corpus':>9}{'diff':>8}")
+print("-" * 79)
+worst_a = worst_s = worst_any = 0.0
+thin = []
 for r in rep:
     da = abs(r["access_corpus"] - r["access_published"]) * 100
     ds = abs(r["share_corpus"]  - r["share_published"])  * 100
-    wa, ws = max(wa, da), max(ws, ds)
+    worst_any = max(worst_any, da)
+    if r["n"] >= MIN_N:
+        worst_a, worst_s = max(worst_a, da), max(worst_s, ds)
+    else:
+        thin.append(f"{r['size_class']} (n={r['n']})")
+    mark = "" if r["n"] >= MIN_N else "  *"
     print(f"{r['size_class']:<14}{r['n']:>6}{r['access_published']*100:>11.1f}%"
-          f"{r['access_corpus']*100:>14.1f}%{da:>7.2f}"
-          f"{r['share_published']*100:>10.1f}%{r['share_corpus']*100:>13.1f}%{ds:>7.2f}")
-print("-" * 88)
-print(f"  largest deviation on institutional access : {wa:.2f} percentage points")
-print(f"  largest deviation on size-class share     : {ws:.2f} percentage points")
+          f"{r['access_corpus']*100:>8.1f}%{da:>7.2f}"
+          f"{r['share_published']*100:>10.1f}%{r['share_corpus']*100:>8.1f}%{ds:>7.2f}{mark}")
+print("-" * 79)
+if thin:
+    print(f"  * too few rows to estimate a proportion: {', '.join(thin)}")
+print(f"  largest access deviation (n >= {MIN_N}) : {worst_a:.2f} points")
+print(f"  largest share deviation  (n >= {MIN_N}) : {worst_s:.2f} points")
+print(f"  largest access deviation, all classes : {worst_any:.2f} points")
+"""
+)
+
+md(r"""
+Two classes carry only a few dozen rows out of five thousand, because that is how rare
+they are in the real population — a proportion estimated from twenty-two rows is noise,
+not a measurement. They are marked `*` and excluded from the headline figure, and the
+all-classes number is printed underneath so nothing is hidden.
+
+This is the same `n >= 50` rule the project's own evaluation uses, so the notebook and
+`python3 -m eval.evaluate` report the same thing. If they disagreed, one of them would
+be wrong.
 """)
 
 md(r"""

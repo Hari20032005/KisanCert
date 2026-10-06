@@ -534,19 +534,38 @@ def run(csv_path: str = "data/synth/kcc_applications.csv",
     print(f"  {'size class':<13}{'share pub':>10}{'corpus':>9}"
           f"{'access pub':>12}{'corpus':>9}{'mean loan pub':>15}{'corpus':>10}")
     rows_e, corpus_smf, census_smf = part_e_calibration(csv_path)
+
+    # A proportion estimated from a handful of rows is noise, so the headline
+    # deviation is taken over the classes carrying enough of the corpus to
+    # estimate one. The threshold is printed, and thin classes are marked in
+    # the table, because a reader who computes the deviation from the rows
+    # themselves must be able to see why the headline differs.
+    MIN_N = 50
     worst_share = worst_access = 0.0
+    worst_any_access = 0.0
+    thin = []
     for r in rows_e:
-        if r["n"] >= 50:
+        da = abs(r["access_corpus"] - r["access_published"])
+        worst_any_access = max(worst_any_access, da)
+        if r["n"] >= MIN_N:
             worst_share = max(worst_share,
                               abs(r["share_corpus"] - r["share_published"]))
-            worst_access = max(worst_access,
-                               abs(r["access_corpus"] - r["access_published"]))
+            worst_access = max(worst_access, da)
+        else:
+            thin.append(f"{r['size_class']} (n={r['n']})")
+        mark = "" if r["n"] >= MIN_N else "  *"
         print(f"  {r['size_class']:<13}{r['share_published']:>10.3f}"
               f"{r['share_corpus']:>9.3f}{r['access_published']:>12.3f}"
               f"{r['access_corpus']:>9.3f}{r['loan_published']:>15,.0f}"
-              f"{r['loan_corpus']:>10,.0f}")
-    print(f"  largest size-class deviation ...... {worst_share * 100:.2f} points")
-    print(f"  largest access deviation .......... {worst_access * 100:.2f} points")
+              f"{r['loan_corpus']:>10,.0f}{mark}")
+    if thin:
+        print(f"  * below n={MIN_N}, too few rows to estimate a proportion: "
+              f"{', '.join(thin)}")
+    print(f"  largest size-class deviation ...... {worst_share * 100:.2f} points"
+          f"   (classes with n >= {MIN_N})")
+    print(f"  largest access deviation .......... {worst_access * 100:.2f} points"
+          f"   (classes with n >= {MIN_N})")
+    print(f"  ... including thin classes ........ {worst_any_access * 100:.2f} points")
     print(f"  small and marginal, corpus ........ {corpus_smf * 100:.2f}%")
     print(f"  small and marginal, AgCensus ...... {census_smf * 100:.2f}%"
           f"   (independent of the survey)")
