@@ -65,9 +65,37 @@ _PAYLOAD_FIELDS = [
 ]
 
 
+def _normalise_numbers(obj):
+    """Fold integral floats to int so the encoding does not depend on the
+    producer's number type.
+
+    JSON has one number type; Python has two. ``landholding_hectares`` is
+    ``0.0`` for every landless applicant -- the case this system exists for --
+    and Python encodes that as ``0.0`` while JavaScript encodes the same value
+    as ``0``. So a verifier that re-serialised a certificate before submitting
+    it, which is what every browser does, recomputed a different hash and was
+    told the record had been *altered*. An untouched certificate reported as
+    tampered with is the worst failure this layer has: it is an accusation, and
+    it was wrong.
+
+    The fix belongs here rather than in any one client, because the promise made
+    about a certificate is that *anyone* can verify it, in any language. That is
+    only true if the canonical form is the same in every language. RFC 8785 (the
+    JSON Canonicalization Scheme) resolves it the same way.
+    """
+    if isinstance(obj, float) and obj.is_integer():
+        return int(obj)
+    if isinstance(obj, dict):
+        return {k: _normalise_numbers(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_normalise_numbers(v) for v in obj]
+    return obj
+
+
 def canonical(obj) -> bytes:
     """Deterministic JSON encoding used for hashing/signing."""
-    return json.dumps(obj, sort_keys=True, separators=(",", ":"), default=str).encode()
+    return json.dumps(_normalise_numbers(obj), sort_keys=True,
+                      separators=(",", ":"), default=str).encode()
 
 
 def _sha256_hex(data: bytes) -> str:

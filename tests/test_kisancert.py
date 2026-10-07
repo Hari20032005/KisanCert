@@ -415,6 +415,39 @@ def test_certificate_tamper_detected(ca, audit, field):
     assert not verify_certificate(cert, cert["issuer_pubkey"])["ok"]
 
 
+def test_a_browser_round_trip_does_not_look_like_tampering(ca, audit):
+    """A certificate re-serialised by a JSON implementation that has one number
+    type must still verify.
+
+    `landholding_hectares` is 0.0 for every landless applicant. Python encodes
+    that as "0.0" and JavaScript as "0", so the console's own Verify button
+    reported untouched certificates as *altered* -- on the flagship case, in
+    front of whoever was being shown it. The canonical form folds integral
+    floats, so both encodings hash alike.
+    """
+    cert = ca.issue(audit)
+    assert cert["payload"]["landholding_hectares"] == 0.0
+
+    def as_javascript_would(o):
+        if isinstance(o, float) and o.is_integer():
+            return int(o)
+        if isinstance(o, dict):
+            return {k: as_javascript_would(v) for k, v in o.items()}
+        if isinstance(o, list):
+            return [as_javascript_would(v) for v in o]
+        return o
+
+    round_tripped = as_javascript_would(cert)
+    assert round_tripped["payload"]["landholding_hectares"] == 0
+    res = verify_certificate(round_tripped, cert["issuer_pubkey"])
+    assert res["ok"], res["reasons"]
+    assert res["integrity"] == "intact"
+
+    # And a real edit is still caught through the same round trip.
+    round_tripped["payload"]["final_decision"] = "approve"
+    assert not verify_certificate(round_tripped, cert["issuer_pubkey"])["ok"]
+
+
 def test_chain_verifies_and_detects_break(ca, audit):
     for i in range(3):
         ca.issue(dict(audit, app_id=f"CHAIN-{i}"))
