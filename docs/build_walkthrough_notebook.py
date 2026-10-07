@@ -529,35 +529,129 @@ of law.
 code(r"""
 import json
 meta = json.load(open("models/risk_meta.json"))
-print("  features :", ", ".join(meta["features"]))
-print("  params   :", {k: v for k, v in meta.get("params", {}).items()
-                       if k in ("n_estimators", "max_depth", "learning_rate")})
-
-bench = json.load(open("models/german_credit_benchmark.json"))
-print(f"\n  benchmarked on {bench['dataset']}")
-print(f"    n = {bench['n_total']}  ({bench['n_train']} train / {bench['n_test']} test)")
-print(f"    AUC      {bench['auc']}")
-print(f"    accuracy {bench['accuracy']}")
-print(f"    {bench['note']}")
+print("  the twelve features the bank's model is allowed to use:\n")
+for f in meta["features"]:
+    print(f"    {f}")
 """)
 
 md(r"""
-### Two AUCs, and only one of them means anything
+### Training it on real credit data, live
 
-**0.82 on UCI German Credit** — 1,000 real credit files with observed repayment outcomes.
-External, and the only model figure measured against the world.
+The model that scores farmers is trained on my own corpus, so measuring it there is
+circular: it would only show the model learned my generator. The escape is to fit the
+**same configuration** on data where the outcome was genuinely observed.
 
-**0.65 in-domain** — measured against a label this project generated. That number says
-nothing about reality, and the project reports it that way rather than quietly dropping it.
+**UCI Statlog (German Credit)** — 1,000 real credit applications, each with the
+repayment outcome actually recorded. Published by Hofmann, DOI 10.24432/C5NC77.
+""")
+code(r"""
+from src.model.train import load_german_credit, XGB_PARAMS
 
-Reporting the weaker number next to the stronger one is the honest move, and a reviewer
-will notice if you don't.
+X, y = load_german_credit()
+print(f"  {X.shape[0]:,} applications, {X.shape[1]} attributes")
+print(f"  label: 1 = bad credit (default), as published")
+print(f"  class balance: {y.mean():.1%} bad, {1 - y.mean():.1%} good\n")
+print("  the first few attributes:")
+for c in list(X.columns)[:8]:
+    print(f"    {c}")
+print(f"    ... and {X.shape[1] - 8} more\n")
+print("  model configuration (identical to the one used on the farmer corpus):")
+for k, v in XGB_PARAMS.items():
+    print(f"    {k:<20} {v}")
+""")
+
+code(r"""
+# Fit it here, in front of you -- this takes well under a second.
+import time
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import roc_auc_score, accuracy_score, roc_curve
+import xgboost as xgb
+
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)
+t0 = time.time()
+gc_clf = xgb.XGBClassifier(**XGB_PARAMS)
+gc_clf.fit(Xtr, ytr)
+proba = gc_clf.predict_proba(Xte)[:, 1]
+
+auc = roc_auc_score(yte, proba)
+acc = accuracy_score(yte, (proba >= 0.5).astype(int))
+print(f"  trained on {len(Xtr)} applications, tested on {len(Xte)}, in {time.time()-t0:.2f}s\n")
+print(f"    AUC       {auc:.4f}")
+print(f"    accuracy  {acc:.4f}")
+print("\n  These are real repayment outcomes. Nothing about the farmer corpus entered this.")
+""")
+
+md(r"""
+An AUC of 0.82 means: take one applicant who defaulted and one who did not, and the model
+gives the defaulter the higher risk score **82% of the time**. For credit scoring that is
+a respectable, ordinary result — which is exactly the claim being made.
+""")
+code(r"""
+import matplotlib.pyplot as plt
+import numpy as np
+
+fpr, tpr, _ = roc_curve(yte, proba)
+imp = sorted(zip(X.columns, gc_clf.feature_importances_), key=lambda t: -t[1])[:10]
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.5, 4.2))
+
+ax1.plot(fpr, tpr, color="#2d6a4f", lw=2, label=f"AUC = {auc:.4f}")
+ax1.plot([0, 1], [0, 1], "--", color="#b0b8b2", lw=1, label="random (AUC 0.50)")
+ax1.set_xlabel("false positive rate"); ax1.set_ylabel("true positive rate")
+ax1.set_title("ROC \u2014 UCI German Credit, held-out quarter")
+ax1.legend(frameon=False, loc="lower right")
+ax1.spines[["top", "right"]].set_visible(False)
+
+names = [n for n, _ in imp][::-1]
+vals  = [v for _, v in imp][::-1]
+ax2.barh(range(len(names)), vals, color="#2d6a4f")
+ax2.set_yticks(range(len(names))); ax2.set_yticklabels(names, fontsize=8.5)
+ax2.set_xlabel("importance"); ax2.set_title("What the model leans on")
+ax2.spines[["top", "right"]].set_visible(False)
+
+plt.tight_layout(); plt.show()
+""")
+
+md(r"""
+### The comparison that matters
+
+Now the same model configuration measured **in-domain** — on the farmer corpus, against
+a label this project generated. The model below is the one actually deployed; it is loaded
+from disk and nothing is retrained.
+""")
+code(r"""
+import pandas as pd
+from src.model.train import feature_frame, TARGET, RiskModel
+
+df   = pd.read_csv("data/synth/kcc_applications.csv")
+Xc   = feature_frame(df, meta["cat_maps"])[meta["features"]]
+yc   = df[TARGET]
+_, Xcte, _, ycte = train_test_split(Xc, yc, test_size=0.25, random_state=42, stratify=yc)
+pc   = RiskModel().clf.predict_proba(Xcte)[:, 1]
+auc_in = roc_auc_score(ycte, pc)
+
+print(f"  {'measured against':<34}{'AUC':>8}   what it tells you")
+print("  " + "-" * 86)
+print(f"  {'UCI German Credit (real outcomes)':<34}{auc:>8.4f}   the configuration is a sound credit model")
+print(f"  {'the farmer corpus (modelled label)':<34}{auc_in:>8.4f}   only that it learned my own generator")
+""")
+
+md(r"""
+**Say both numbers.** The weaker one is reported deliberately: an in-domain score measured
+against a label you generated yourself is close to meaningless, and quietly dropping it
+would be the dishonest move.
+
+One more thing worth being clear about: **the model just fitted on German Credit is thrown
+away.** It is never saved and never used to judge a farmer — the two populations and
+feature sets have nothing in common. What is kept is the number. It validates the
+*method*, not the data.
 """)
 code(r"""
 pred = kc.model.predict(TENANT)
-print("  what the risk model says about our tenant farmer:")
+print("  what the deployed risk model says about our tenant farmer:")
 for k, v in pred.items():
-    print(f"    {k:<14} {v}")
+    if k != "shap":
+        print(f"    {k:<14} {v}")
 print("\n  Note `top_driver`. Where a lender records no reason at all, the system falls")
 print("  back to this -- and marks the certificate `ground_inferred: true`, because an")
 print("  attribution is a guess about a model, not a reason a bank gave.")
