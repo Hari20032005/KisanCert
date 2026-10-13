@@ -101,6 +101,9 @@ def new_table(after, rows, widths, *, size=9.5, header=True):
         t.columns[ci].width = Inches(w)
         for r in t.rows:
             r.cells[ci].width = Inches(w)
+    for _r in t.rows:                       # never split a row across pages
+        _trPr = _r._tr.get_or_add_trPr()
+        _trPr.append(OxmlElement("w:cantSplit"))
     after.addnext(t._tbl)
     # a table that butts straight into the next paragraph reads as crowded
     gap, _g = new_para(t._tbl, "", size=5, space_after=0)
@@ -153,8 +156,10 @@ def fill(head, blocks):
         if kind == "p":
             cur, _ = new_para(cur, blk[1], **(blk[2] if len(blk) > 2 else {}))
         elif kind == "h":
-            cur, _ = new_para(cur, blk[1], bold=True, space_after=3,
-                              align=WD_ALIGN_PARAGRAPH.LEFT)
+            cur, _p = new_para(cur, blk[1], bold=True, space_after=4,
+                               align=WD_ALIGN_PARAGRAPH.LEFT)
+            _p.paragraph_format.space_before = Pt(12)
+            _p.paragraph_format.keep_with_next = True
         elif kind == "b":
             cur, _ = new_para(cur, "•  " + blk[1], indent=0.12, hanging=0.17)
         elif kind == "n":
@@ -248,17 +253,43 @@ print("ticked TRL %d at column %d" % (C.TRL["level"], col))
 # keep the TRL grid whole; it was spilling two rows onto a page of its own
 for _r in trl.rows:
     _trPr = _r._tr.get_or_add_trPr()
-    _cs = OxmlElement("w:cantSplit")
-    _trPr.append(_cs)
+    _trPr.append(OxmlElement("w:cantSplit"))
+
+# the grid's trailing blank row was spilling onto a sheet of its own, taking
+# the end-of-document marker with it
+_last = trl.rows[-1]
+if not "".join(c.text for c in _last.cells).strip():
+    _last._tr.getparent().remove(_last._tr)
 
 # a heading stranded at the foot of a page looks careless
 for para in d.paragraphs:
     txt = para.text.strip()
     if any(txt.startswith(h) for h in HEADINGS):
         pf = para.paragraph_format
-        pf.keep_with_next = True
         pf.space_before = Pt(13)      # a clear break before each new section
         pf.space_after = Pt(8)
+        pf.keep_with_next = True
+
+# The template carries a section break inside the "What aspect(s)..." heading
+# paragraph itself. In Word a paragraph holding a sectPr is the LAST paragraph
+# of its section, so that heading was being pushed onto a page of its own with
+# the claims following it overleaf. Both sections share the same page setup,
+# so move the break back one paragraph: the section structure is preserved and
+# the heading becomes an ordinary paragraph that keep_with_next can hold to its
+# text.
+_paras = d.paragraphs
+for _i, _p in enumerate(_paras):
+    _pPr = _p._p.find(qn("w:pPr"))
+    if _pPr is None:
+        continue
+    _sect = _pPr.find(qn("w:sectPr"))
+    if _sect is None or _i == 0:
+        continue
+    _prev = _paras[_i - 1]
+    _prevPr = _prev._p.get_or_add_pPr()
+    _pPr.remove(_sect)
+    _prevPr.append(_sect)
+    print("moved section break off %r" % _p.text.strip()[:42])
 
 d.save(OUT)
 print("saved:", OUT)
