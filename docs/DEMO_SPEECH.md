@@ -85,7 +85,9 @@ Wait for the result.
 > catch — and the model does rank it as a landholding ground correctly. It ranks it
 > at 0.987. My confidence floor is 0.99. So it says nothing.
 >
-> That floor isn't arbitrary. I harvested thirty-five real refusal phrasings from
+> That floor isn't arbitrary, and it isn't a calibrated probability either: it is an
+> operating point, the lowest value at which nothing in any held-out view was decided
+> unsafely. I harvested thirty-five real refusal phrasings from
 > bankers' committee agendas and RBI reports, each one machine-checked to appear
 > verbatim in the page I fetched. Adding them forced the floor up from 0.93 to 0.99,
 > because nothing lower stayed safe.
@@ -140,7 +142,8 @@ Wait for the result.
 **[SWITCH]** to tab 2 and **reload**. Then switch language to **தமிழ்**.
 
 > The console is for a caseworker. This is the other reader — the farmer, who takes
-> this to the Banking Ombudsman.
+> this to a grievance forum, such as the RBI Ombudsman or the district
+> consultative committee.
 >
 > Plain language, in his own language, on a phone. The bank's reason in words rather
 > than a code. What the rule says. The address of where to take it. A QR code the
@@ -173,11 +176,13 @@ Wait for the result.
 > **Altered.** Each record's fingerprint includes the previous record's, so changing
 > anything breaks the chain from that point to the end of the ledger. And to forge
 > it you'd have to re-sign every record after it, which needs a private key you
-> don't have.
+> don't have. This catches edits by anyone without that key; it does not catch the
+> key holder truncating the ledger, and I'll say so if asked.
 >
-> Verifying needs the certificate and a thirty-two byte public key. **No model, no
-> training data, no internet.** That matters because the farmer and the ombudsman
-> will never have the bank's model.
+> Verifying needs the certificate and the issuer's thirty-two byte public key, and the
+> verifier takes that key from the key registry, never from the certificate. **No
+> model, no training data, no internet** for a Python caller holding the pinned key.
+> That matters because the farmer and the ombudsman will never have the bank's model.
 
 ---
 
@@ -189,8 +194,8 @@ Wait for the result.
 >
 > So: a refusal came in, the system judged it against the circular in force that day,
 > stopped it, named the provision, found two breaches nobody had complained about,
-> and issued a record the farmer can carry to the ombudsman and anyone can check
-> offline.
+> and issued a record the farmer can carry to a grievance forum, and that a Python
+> caller holding the issuer's public key can check offline.
 >
 > **The rules already protected this farmer. The gap was that nobody checked.**
 
@@ -198,15 +203,18 @@ Wait for the result.
 
 # What is novel — say it in this order
 
-If a reviewer asks **"what's actually new here?"**, the answer is **three properties, and
-the fact that no reviewed work has all three at once for one credit decision.**
+If a reviewer asks **"what's actually new here?"**, be exact: **none of these three
+properties is new on its own.** The claim is the conjunction, and it is scoped to my
+search: among the sixteen works I reviewed, none combines all three for one credit
+decision, and I did not find one outside them either. "Found none" means not found.
 
 ### 1. A decision is judged against the law of its own day
 
-> Legal informatics encodes statute as logic — that's been done since Sergot's British
-> Nationality Act work in 1986. But those systems encode **one version** of the rule.
-> Compliance-reasoning work names version-sensitivity as an open problem rather than
-> solving it.
+> Legal informatics has encoded statute as logic since Sergot's British Nationality Act
+> work in 1986, has modelled how norms change over time (Palmirani and Brighi; Governatori
+> and Rotolo), and rules-as-code engines such as OpenFisca evaluate against dated
+> parameters. What the work I surveyed stops short of is binding one individual lending
+> decision to the version in force on its date and certifying it. That is the part I did.
 >
 > Here every instrument carries a validity window, and **no rule in my rule base ever
 > names a circular.** Rules name a clause *family*; a registry resolves which version
@@ -216,44 +224,60 @@ the fact that no reviewed work has all three at once for one credit decision.**
 > Practically: when the RBI issues a new circular I add **one fact** and edit no rules.
 > The 2027 KCC Directions are already loaded and take over on their own.
 
-### 2. A safety asymmetry that is structural, not tuned
+### 2. A one-way gate: no code path turns an approval into a refusal
 
-> The neuro-symbolic literature gives taxonomies for coupling a learned component to a
-> symbolic one. **None of them supplies an asymmetry** — an integration is free to leave
-> the applicant worse off than the lender left them.
+> One-way interventions are a known idea: shielding and edit automata restrict a
+> controller to safe moves. Among the legal and compliance neuro-symbolic systems I
+> reviewed, none restricts its intervention to applicant-favourable moves.
 >
 > My gate has exactly one branch that changes an outcome: refusal plus unlawful ground
-> equals blocked. **There is no path in the code by which an approval becomes a
-> refusal.** That's a property of the control flow, not of a threshold someone chose.
+> equals blocked and sent to human review. So the auditor's action set is two things:
+> let the decision stand, or escalate a refusal. **No code path converts an approval
+> into a refusal, so the auditor cannot create a refusal the lender did not itself
+> issue.** That is a design invariant of the control flow, not a statistical property
+> and not a threshold someone chose. Its only possible cost to an applicant is review
+> latency.
 >
 > I had that bug once. The auditor converted a bank's approval into a denial because a
 > prudential ground happened to hold. A compliance auditor that can worsen an
 > applicant's outcome is not a compliance auditor.
 
-### 3. A third party can verify it without the lender's model or data
+### 3. A narrower property: a third party can check it without the lender's model or data
 
-> Post-hoc explanation — SHAP, LIME, counterfactuals — requires the model to check it.
-> The farmer doesn't have the bank's model. Neither does the ombudsman. So an
-> attribution is unfalsifiable to exactly the people who need it.
+> Signed, offline-checkable records are not new, and I do not claim them as new. The
+> narrower point is this. Post-hoc explanation — SHAP, LIME, counterfactuals — requires
+> the model to check it. The farmer doesn't have the bank's model. Neither does the
+> ombudsman. So an attribution is unfalsifiable to exactly the people who need it.
 >
-> A certificate here is a hash-chained, Ed25519-signed record. Verification needs the
-> certificate and a 32-byte public key. Nothing else.
+> A certificate here is a hash-chained, Ed25519-signed record. A Python caller holding
+> the certificate and the pinned 32-byte public key can verify its authenticity and
+> integrity offline; checking in another language needs a standard canonical JSON, RFC
+> 8785, which is planned. The verifier never takes its key from the certificate. The
+> ledger is tamper-evident against anyone who cannot re-sign it; truncation or
+> re-issue by the key holder shows up only through third-party copies or an anchored
+> head, which I have not built. And verification does not say the facts entered were
+> true.
 
 ### The conjunction is the contribution
 
 > Credit-scoring work predicts default. Explainability work explains the model. Legal
 > informatics encodes the rule. Each is strong on its own.
 >
-> **No reviewed work binds a live lending decision to a provision as that provision
-> stood on the decision date, guarantees it can never worsen the applicant, and emits
-> a record a third party can check offline. That intersection is what I built.**
+> **Among the works I reviewed, none binds a live lending decision to a provision as
+> that provision stood on the decision date, restricts itself to escalating refusals
+> and never creating one, and emits a signed record a third party can check with a
+> pinned key. To the best of my search I did not find one elsewhere. That intersection
+> is what I built.**
 
 ### Three smaller things that are also unusual
 
 - **Abstention as a design property.** The classifier feeds the symbolic layer rather
   than replacing it, and it is allowed to say nothing. Most ML components are not.
-- **Three-state verification** — `intact`, `altered`, `unattributable`. A missing key
-  is not evidence of tampering, and reporting it as such would be an accusation.
+- **Three-state verification** — `intact`, `altered`, `unattributable`. The third
+  means **unverified**: the hash matches but no key this verifier trusts checks the
+  signature. A genuine record with a missing key and a forgery look the same, so the
+  verifier says "unverified", not "nothing was altered", and never trusts a key printed
+  on the certificate itself.
 - **Provenance recorded, not asserted.** Twenty-five encoded items checked against the
   published circular, 23 matched exactly, and the two that didn't were **real defects
   in my code, which I fixed rather than adjusting the quote.**

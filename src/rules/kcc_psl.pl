@@ -48,7 +48,7 @@
 %
 %   [PSL-25]    RBI (Priority Sector Lending - Targets and Classification)
 %               Directions, 2025, RBI/FIDD/2024-25/128,
-%               FIDD.CO.PSD.BC.No.12/04.09.001/2024-25, dated 24-03-2025,
+%               FIDD.CO.PSD.BC.No.13/04.09.001/2024-25, dated 24-03-2025,
 %               effective 01-04-2025. Para 9.1(A) is farm credit to individual
 %               farmers, item (v) being loans under the KCC scheme. Para 9.4
 %               defines small and marginal farmers: up to 1 hectare (marginal),
@@ -154,7 +154,7 @@ instrument('PSL-20',
            '2020-09-04', '2020-09-04', '2025-04-01', binding, verified).
 
 instrument('PSL-25',
-           'RBI (Priority Sector Lending - Targets and Classification) Directions, 2025, RBI/FIDD/2024-25/128, FIDD.CO.PSD.BC.No.12/04.09.001/2024-25',
+           'RBI (Priority Sector Lending - Targets and Classification) Directions, 2025, RBI/FIDD/2024-25/128, FIDD.CO.PSD.BC.No.13/04.09.001/2024-25',
            '2025-03-24', '2025-04-01', open, binding, verified).
 
 instrument('MISS-2425',

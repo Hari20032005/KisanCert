@@ -170,7 +170,8 @@ ex(SAY("Indian law already protects the smallest farmers. The RBI's Kisan Credit
        "<b>80%</b>. The rules are fine. <b>Nobody checks whether individual refusals obey "
        "them.</b><br/><br/>"
        "KisanCert audits one lending decision against the RBI rules <b>in force on the day "
-       "it was taken</b>, and issues a certificate anyone can verify."))
+       "it was taken</b>, and issues a signed certificate that a holder of the "
+       "issuer's public key can verify."))
 
 a(P("Why this is not a machine-learning problem", "h2"))
 a(P("Expect this question early. Three reasons, and the second is the one most people "
@@ -195,7 +196,7 @@ ex(TBL([["", "Layer", "Its job"],
         ["L2", "Symbolic engine", "What do the rules in force that day say?"],
         ["L3", "The gate", "Reconcile — but only in the farmer's favour"],
         ["L4", "Certificate", "Sign it and chain it"],
-        ["L5", "Verification", "Let anyone check it, offline"],
+        ["L5", "Verification", "Let a holder of the public key check it"],
         ["L6", "Interfaces", "Caseworker console, and the farmer's page"]],
        [11, 36, 117]))
 a(P("The statistical and symbolic halves meet <b>exactly once</b>, at L3, and that "
@@ -372,9 +373,10 @@ ex(SAY("This is the ‘neuro’ half — XGBoost over twelve features. But say "
        "decide a question of law."))
 a(P("<b>The two AUC figures, and why you report both:</b>", "h3"))
 ex(TBL([["Figure", "What it is", "What it means"],
-        ["0.8219", "UCI German Credit — 1,000 real credit files with observed "
-         "repayment outcomes", "External. The only model number measured against the "
-         "world."],
+        ["0.82 (one split), about 0.79 over 100", "UCI German Credit — 1,000 real "
+         "files from a 1970s German bank, with observed repayment outcomes",
+         "The only model number measured against real outcomes, and 0.82 is a "
+         "favourable draw. It says nothing about Indian farm lending."],
         ["0.65", "In-domain, against a label this project generated",
          "Says nothing about reality. Reported anyway, rather than quietly dropped."]],
        [18, 68, 78]))
@@ -412,17 +414,18 @@ ex(CODE(["if bank_decision == \"deny\" and unlawful_denial:",
          "return GateOutcome(final_decision=bank_decision, gated=False, ...)"]))
 ex(SAY("One branch can change the outcome, and only when the bank <b>denied</b>. "
        "Everything else stands as the lender decided. <b>There is no code path from "
-       "approve to deny.</b> Not a threshold, not a setting — a structural fact you "
-       "can read in ten seconds."))
-a(P("<b>Cell 22</b> proves it over the gate's entire input space:", "body"))
+       "approve to deny.</b> Not a threshold, not a setting — a design invariant of "
+       "the control flow that you can read in ten seconds."))
+a(P("<b>Cell 22</b> checks it over every case the cell enumerates:", "body"))
 ex(CODE(["approve  True   -> approve",
          "approve  False  -> approve",
          "deny     True   -> mandatory_review",
          "deny     False  -> deny",
          "approvals turned into refusals: 0"]))
-ex(SAY("That is all four possible inputs. Zero. And over the full corpus: approvals never "
-       "worsened, <b>665 of 665</b>. Why it matters — a compliance auditor that "
-       "could turn an approval into a refusal would be unsafe at any accuracy."))
+ex(SAY("Zero. And over the full corpus: approvals never turned into refusals, "
+       "<b>665 of 665</b> — a regression count that checks the invariant, not the "
+       "argument for it. Why it matters — a compliance auditor that could turn an "
+       "approval into a refusal would be unsafe at any accuracy."))
 a(P("§10 The certificate — cells 23–24", "h2"))
 ex(CODE(["untouched certificate     integrity : intact",
          "one word changed          integrity : altered",
@@ -432,8 +435,10 @@ ex(SAY("Two mechanisms. A <b>hash chain</b> — each record's fingerprint includ
        "previous one's, so you cannot quietly rewrite history. An <b>Ed25519 "
        "signature</b> — proves who issued it.<br/><br/>"
        "I change one word, and it reports altered. And verifying needed the certificate "
-       "and <b>32 bytes</b> — not the bank's model, not its database, not the "
-       "internet. That is what makes it usable by a farmer at an Ombudsman's desk."))
+       "and the issuer's <b>32-byte</b> public key — not the bank's model, not its "
+       "database. The verifier never takes that key from the certificate, because a "
+       "forger would print their own. That is what lets an officer at an Ombudsman's "
+       "desk check it."))
 ex(WARN("<b>Say this before you are asked:</b> the certificate does <i>not</i> prove the "
         "facts the bank entered were true. It proves the record has not changed since it "
         "was issued. The certificate says so on its face."))
@@ -444,7 +449,8 @@ ex(TBL([["", "Track", "Result", "Weight as evidence"],
   "<b>Strongest</b> — can genuinely fail"],
  ["B", "Prolog engine vs an independent Python mirror", "100% on nine measures",
   "<b>Consistency only</b>, not validation"],
- ["C", "100 mutations across six certificate fields", "100 / 100", "Strong"],
+ ["C", "100 mutations across six certificate fields, by someone without the key",
+  "100 / 100", "By construction"],
  ["D", "Governing clause at every registry date boundary", "53/53 and 13/13", "Strong"],
  ["E", "Corpus marginals vs NSS 77 and AgCensus", "0.94 points", "External check"],
  ["F", "Re-run after the registry gains later law", "5 / 5 byte-identical", "Strong"]],
@@ -550,8 +556,9 @@ for q, ans in [
   "points."),
  ("Where is the ‘neuro’ in neuro-symbolic?",
   "Two places, doing different jobs. The risk model is the thing being audited, not the "
-  "contribution — it stands in for the bank's existing engine, and on real repayment "
-  "data it scores AUC 0.82. The classifier is the other one, and it feeds the symbolic "
+  "contribution — it stands in for the bank's existing engine, and on real German "
+  "repayment data it scores AUC about 0.79 over 100 random splits (0.82 on one). "
+  "The classifier is the other one, and it feeds the symbolic "
   "layer rather than replacing it. The symbolic side is always authoritative."),
  ("Is the machine learning any good?",
   "On real text it ranks the correct ground 31 times out of 35. But at the confidence "
@@ -594,7 +601,8 @@ ex(NUM(["Read <b>Part A</b> until you can say it without looking at the page.",
 a(P("One hour before the review", "h2"))
 ex(CODE(["cd \"/Users/hariharansundaramoorthy/Documents/my projects/kisancert\"",
          "./demo.sh check"]))
-a(P("Expect <b>345 passed</b>, <b>14 measures at 100%</b>, <b>6 of 8 real cases</b>. "
+a(P("Expect <b>566 passed</b> (about 80 seconds), <b>14 measures at 100%</b>, "
+    "<b>6 of 8 real cases</b>. "
     "Then start the server and leave it running — it takes about fifteen seconds to "
     "load and you do not want that pause in the room:", "body"))
 ex(CODE(["./demo.sh serve"]))
@@ -629,7 +637,7 @@ ex(NUM(["<b>The 52-point gap</b> — explains why the project exists.",
         "so."]))
 a(Spacer(1, 6))
 ex(SAY("The rules already protect these farmers. The gap was that nobody checked. Now "
-       "something does — and it can prove it."))
+       "something does — and it leaves a signed record a third party can check."))
 
 build(s)
 print("wrote", OUT)

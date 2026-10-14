@@ -549,7 +549,7 @@ from src.model.train import load_german_credit, XGB_PARAMS
 
 X, y = load_german_credit()
 print(f"  {X.shape[0]:,} applications, {X.shape[1]} attributes")
-print(f"  label: 1 = bad credit (default), as published")
+print(f"  label: published coding is 1 = good, 2 = bad; recoded here so that 1 = bad credit (default)")
 print(f"  class balance: {y.mean():.1%} bad, {1 - y.mean():.1%} good\n")
 print("  the first few attributes:")
 for c in list(X.columns)[:8]:
@@ -743,7 +743,7 @@ One branch can change the outcome, and only when the bank **denied**. Everything
 stands as the lender decided it.
 
 **There is no code path from approve to deny.** Not a threshold, not a setting — a
-structural fact about the control flow that anyone can read in ten seconds.
+design invariant of the control flow that you can read in ten seconds.
 
 Why it matters: a compliance auditor that could turn an approval into a refusal would be
 **unsafe at any accuracy**. Let us not take that on faith.
@@ -772,7 +772,7 @@ print(f"  approvals turned into refusals: {worsened}   <- must be 0")
 md(r"""
 That is the whole input space of the gate, exhaustively. But the gate is only safe if the
 *pipeline around it* is too, so the evaluation also measures it over the full corpus:
-**approvals never worsened, 665 of 665; unlawful refusals stopped, 56 of 56.**
+**approvals never turned into refusals, 665 of 665; unlawful refusals stopped, 56 of 56.**
 """)
 # ===================== 9 · THE CERTIFICATE ================================
 md(r"""
@@ -852,7 +852,7 @@ TRACKS = [
  ("B", "Corpus consistency", "Prolog engine vs an independent Python mirror, n=1000",
        "100% on nine measures", "consistency check, NOT validation"),
  ("C", "Certificate integrity", "100 mutations across six payload fields",
-       "100 / 100 detected", "strong"),
+       "100 / 100 detected", "by construction"),
  ("D", "Temporal correctness", "governing clause at every registry boundary",
        "53/53 and 13/13", "strong"),
  ("E", "Corpus calibration", "corpus marginals vs NSS 77 and AgCensus",

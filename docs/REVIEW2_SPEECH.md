@@ -66,8 +66,8 @@ Pace: one slide per 35–40 seconds. **Pause after every bolded sentence.**
 > Five objectives, and I wrote each one with a criterion that can **fail**.
 >
 > Not "build a rule engine", but "every outcome resolves to a named instrument, or
-> the system says no instrument governs". Not "add explainability", but "the
-> certificate verifies offline with nothing but a public key".
+> the system says no instrument governs". Not "add explainability", but "a Python
+> caller holding the certificate and the issuer's public key can verify it offline".
 >
 > An objective that cannot fail is not an objective. Every one of these is tested.
 
@@ -93,11 +93,15 @@ Pace: one slide per 35–40 seconds. **Pause after every bolded sentence.**
 > Explainability tells you **which feature** drove a decision. It cannot tell you
 > whether the decision was **lawful** — a feature attribution is not a legal ground.
 >
-> Legal informatics encodes the rule, but it isn't bound to a live lending decision,
-> and mostly it ignores the date.
+> Legal informatics has modelled how norms change over time, and rules-as-code
+> engines such as OpenFisca evaluate against dated parameters. What the work I surveyed
+> stops short of is binding one individual lending decision to the version in force on
+> its date, and certifying that.
 >
 > **My gap is the conjunction: a live decision, bound to a provision, as that
-> provision stood on the day the decision was taken.** That's what I built.
+> provision stood on the day the decision was taken, with a record of the check.**
+> Each piece has prior art. To the best of my search, I did not find them combined.
+> That's what I built.
 
 ---
 
@@ -141,12 +145,16 @@ Pace: one slide per 35–40 seconds. **Pause after every bolded sentence.**
 > branch: if the bank refused, **and** the rules say that ground is impermissible,
 > the refusal is blocked and sent to human review.
 >
-> There is no path by which an approval becomes a refusal. I had that bug once — the
-> auditor converted a bank's approval into a denial because a prudential ground
-> happened to hold.
+> By construction, the auditor's action set is two things: let the decision stand, or
+> escalate a refusal to mandatory human review. No code path converts an approval into
+> a refusal, so the auditor cannot create a refusal the lender did not itself issue.
+> I had that bug once — the auditor converted a bank's approval into a denial because a
+> prudential ground happened to hold.
 >
-> **A compliance auditor that can worsen an applicant's outcome is not a compliance
-> auditor.** It's now a property of the control flow, not a tuned threshold.
+> **This is a design invariant, not a statistical property**, and it is a property of
+> the control flow, not a tuned threshold. Its only possible cost to an applicant is
+> review latency. The 665-out-of-665 figure is a regression count that checks the
+> invariant; it is not the argument for it.
 
 ---
 
@@ -168,21 +176,35 @@ Pace: one slide per 35–40 seconds. **Pause after every bolded sentence.**
 
 ---
 
-## 12 · A certificate anyone can verify, offline — 50 sec
+## 12 · A certificate a third party can check — 50 sec
 
-> Every audited decision becomes a signed certificate in an append-only ledger.
+> Every audited decision becomes a signed certificate in a hash-chained, signed ledger,
+> in the spirit of git and of the signed-checkpoint idea behind Certificate
+> Transparency. Unlike Certificate Transparency it has no Merkle proofs, no independent
+> monitors and no witnesses.
 >
 > Two mechanisms, answering two different questions. A **SHA-256 hash chain** answers
-> "was this record changed after it was issued" — each record's hash covers the
+> "does this record still match what was issued" — each record's hash covers the
 > previous one, so altering record seven breaks every record after it. An **Ed25519
-> signature** answers "who issued it, and can they deny it".
+> signature** answers "was it signed by the key I trust". That is an authenticity
+> check. I do not claim non-repudiation, or that it is a statutory electronic
+> signature.
 >
 > I used asymmetric signing rather than a shared secret for a specific reason: a
-> farmer must be able to **verify** their certificate without holding a key that
-> could **forge** one.
+> reader must be able to **verify** a certificate without holding a key that could
+> **forge** one. And the verifier never takes its key from the certificate itself: a
+> forger would print their own. The key comes from the key registry, or the reader
+> pins it.
 >
-> Verification needs the certificate and a 32-byte public key. No model, no data, no
-> internet. Tamper detection: a hundred out of a hundred.
+> A Python caller holding the certificate and the pinned 32-byte public key can verify
+> authenticity and integrity offline: no model, no data, no internet. Checking in
+> another language needs a standard canonical JSON, RFC 8785, which is planned.
+>
+> Tamper detection is a hundred out of a hundred, and I want to be exact about what
+> that means: no false negatives for edits to a certificate by someone without the
+> key. That follows from SHA-256 and Ed25519 by construction. It does not cover
+> truncating the ledger or re-issuing a record by the key holder; that needs copies
+> held by a third party, or an externally anchored head, and that is future work.
 
 ---
 
@@ -227,8 +249,11 @@ Pace: one slide per 35–40 seconds. **Pause after every bolded sentence.**
 > evaluation reports how close it lands — within 0.94 percentage points.
 >
 > I also benchmarked the risk model on UCI German Credit — a thousand real credit
-> files with observed outcomes. AUC 0.82. **That is the only AUC I quote as external
-> evidence.** The in-domain 0.65 measures self-consistency, and I report it as such.
+> files with observed outcomes. AUC 0.82 on one split; about 0.79 averaged over a
+> hundred random splits, so 0.82 was a favourable draw. **That is the only AUC I
+> measure against real outcomes, and I infer nothing from it about Indian farm
+> lending.** The in-domain 0.65 measures self-consistency, and sits near the ceiling
+> that the corpus's own label noise sets, 0.68. I report it as such.
 
 ---
 
@@ -283,7 +308,7 @@ Pace: one slide per 35–40 seconds. **Pause after every bolded sentence.**
 
 ## 19 · Limitations, stated plainly — 50 sec
 
-> Four, honestly.
+> Five, honestly.
 >
 > One — there's an attack that defeats the whole thing. A bank that wants to refuse
 > unlawfully can simply write a different reason code. **The system checks what the
@@ -296,6 +321,10 @@ Pace: one slide per 35–40 seconds. **Pause after every bolded sentence.**
 > floor to improve that number.
 >
 > Four — the translations aren't native-speaker verified, and the interface says so.
+>
+> Five — the ledger is tamper-evident against anyone who cannot re-sign it. The key
+> holder could truncate it or re-issue a record, and only third-party copies or an
+> externally anchored head would show that. I have not built that.
 >
 > **TRL 4 — validated in the laboratory.** The step to TRL 5 needs real bank records,
 > which is a data-access problem, not a programming one.
@@ -311,7 +340,8 @@ Pace: one slide per 35–40 seconds. **Pause after every bolded sentence.**
 > translations.
 >
 > I'll close where I started. **The rules already protect these farmers. The gap was
-> that nobody checked. Now something does — and it can prove it.**
+> that nobody checked. Now something does — and it leaves a signed record a third
+> party can check.**
 >
 > I have a live demonstration ready if you'd like to see it.
 
@@ -327,8 +357,8 @@ Pace: one slide per 35–40 seconds. **Pause after every bolded sentence.**
 
 **"Where is the 'neuro' in neuro-symbolic?"**
 > Two places, doing different jobs. The risk model is the thing being *audited* — it
-> stands in for the bank's engine, and on real repayment data it scores AUC 0.82. The
-> text classifier reads the bank's free-text reason into the vocabulary the rules
+> stands in for the bank's engine, and on real German repayment data it scores AUC
+> about 0.79 over a hundred random splits. The text classifier reads the bank's free-text reason into the vocabulary the rules
 > understand. Both feed the symbolic layer; neither overrides it.
 
 **"Is the dataset real or synthetic?"**
@@ -339,6 +369,10 @@ Pace: one slide per 35–40 seconds. **Pause after every bolded sentence.**
 
 **"What's genuinely new here?"**
 > Binding a live lending decision to the provision as it stood on the decision date,
-> and issuing a certificate of that check which verifies offline. Explainability says
-> which feature mattered. Legal informatics encodes the rule. Neither connects a real
-> refusal to a dated provision and proves the connection.
+> and issuing a signed record of that check. Dated evaluation of law, one-way
+> interventions and signed records each have prior art, and I say so. To the best of my
+> search, I did not find a work that combines them for a single lending decision. That
+> conjunction, over RBI agricultural-credit instruments, is the contribution.
+> Explainability says which feature mattered; legal informatics encodes the rule;
+> neither, as far as I found, connects a real refusal to a dated provision and records
+> the connection in a signed certificate.

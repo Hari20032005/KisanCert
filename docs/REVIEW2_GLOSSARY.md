@@ -14,7 +14,7 @@ Scan the slide you're on. **Bold** = say this if asked.
 | **MISS** | Modified Interest Subvention Scheme | Government pays part of the interest so farmers pay 7%, or 4% if they repay on time |
 | **NSS** | National Sample Survey | Government of India household survey |
 | **AgCensus** | Agriculture Census | Separate GoI census that counts landholdings |
-| **RB-IOS** | RBI Integrated Ombudsman Scheme | Where a farmer takes a complaint |
+| **RB-IOS** | Reserve Bank - Integrated Ombudsman Scheme, 2026 (in force from 1 July 2026; replaced the 2021 scheme) | A forum a farmer can complain to, after the bank's own grievance process. It names a channel; it does not promise a refusal will be overturned |
 | **SLBC** | State Level Bankers' Committee | State-level bank coordination body |
 | **TRL** | Technology Readiness Level | NASA/EU 1–9 maturity scale |
 | **AUC** | Area Under the ROC Curve | 0.5 = coin flip, 1.0 = perfect ranking |
@@ -61,8 +61,8 @@ Scan the slide you're on. **Bold** = say this if asked.
 | **14 instruments; 23 of 25 verbatim** | 14 dated legal instruments encoded; of 25 encoded items checked against published text, 23 matched exactly |
 | **53 / 53 and 13 / 13** | 53 registry-boundary checks (right clause on each side of every date where law changed) + 13 outcome-by-date checks |
 | **100% (n = 1000)** | Every one of 1,000 corpus decisions resolved to a named clause — none fell through |
-| **56/56 and 665/665** | 56 unlawful refusals all stopped; 665 approvals, **none** turned into a refusal |
-| **100% (100/100)** | 100 deliberate edits to certificates, all 100 detected |
+| **56/56 and 665/665** | 56 unlawful refusals all stopped; 665 approvals, **none** turned into a refusal. A regression count that checks the design invariant (no code path turns an approval into a refusal); it is not the argument for it |
+| **100% (100/100)** | 100 deliberate edits to certificate fields by someone without the signing key, all 100 detected: no false negatives for such edits. True by construction of SHA-256 and Ed25519; it does not test truncation or re-issue by the key holder |
 | **within 0.94 points** | Largest gap between the generated corpus and the published government figure |
 | **5 / 5 byte-identical** | Re-ran 5 audits after adding later law; the signed payloads came out identical bit for bit |
 
@@ -82,10 +82,10 @@ Scan the slide you're on. **Bold** = say this if asked.
 
 ## Slide 7 — the three-way gap
 
-Three properties; no reviewed work has all three at once:
-1. **Bound to a provision as it stood on the decision date** — not just encoded law, but law *versioned* and attached to a live decision.
-2. **Never worsens the applicant** — *structural*, meaning it follows from the control flow, not from a threshold someone tuned.
-3. **Verifiable by a third party without the lender's model or data.**
+Three properties. None is new on its own; **among the works I reviewed, none combines all three, and to the best of my search I did not find one elsewhere** ("found none" means not found):
+1. **Bound to a provision as it stood on the decision date** — dated evaluation of law is established (Palmirani and Brighi; Governatori and Rotolo; OpenFisca); what is applied here is binding one live lending decision to the version in force and recording it.
+2. **A one-way gate** — the auditor's action set is *let the decision stand* or *escalate a refusal to mandatory human review*; no code path turns an approval into a refusal, so it cannot create a refusal the lender did not itself issue. A *design invariant*, not a statistical property; its only possible cost to an applicant is review latency.
+3. **A narrower property: checkable by a third party without the lender's model or data** — a Python caller with the certificate and the pinned 32-byte public key can verify authenticity and integrity offline. Not claimed as new.
 
 ---
 
@@ -134,11 +134,11 @@ Same ₹1,80,000 loan with security taken:
 
 - **SHA-256** — a 256-bit fingerprint. Change one character and it changes completely.
 - **Hash chain** — each record's fingerprint includes the previous record's, so editing record 7 breaks 8, 9, 10 … to the end.
-- **Ed25519** — a digital signature. **Only the issuer can sign; anyone can verify** with a 32-byte public key. Chosen over RSA because it's small, fast, deterministic, and has no parameters to get wrong.
-- **Append-only ledger** — records are added, never edited or deleted.
-- **Three-state verification**: `intact` (unchanged, signature good) · `altered` (contents were edited) · `unattributable` (**unchanged**, but no key available to confirm who signed). **A missing key is not an accusation of tampering.**
+- **Ed25519** — a digital signature. **Only the issuer can sign; a holder of the 32-byte public key can verify** (a Python caller offline; the console verifies on the server). The verifier never takes the key from the certificate itself. Chosen over RSA because it's small, fast, deterministic, and has no parameters to get wrong.
+- **Hash-chained, signed ledger** — records are added in sequence. *Tamper-evident against parties who cannot re-sign the chain*; truncation or re-issue by the key holder is detectable only through third-party copies or an externally anchored head (not built). In the spirit of git and of the signed-checkpoint idea behind Certificate Transparency, but with no Merkle proofs, monitors or witnesses.
+- **Three-state verification**: `intact` (unchanged, signature good) · `altered` (contents were edited) · `unattributable` = **unverified** (the hash matches, but no key this verifier trusts checks the signature, so integrity and origin are not established). **A genuine record with a missing key and a forgery look the same**, so it is reported as unverified, not as "nothing was altered".
 - **Key id inside the signed payload** — so a certificate can't later be re-attributed to a different key.
-- **100 / 100 mutations detected** — 100 deliberate field edits, all caught.
+- **100 / 100 mutations detected** — 100 deliberate field edits by someone without the key, all caught. By construction, not a finding; it says nothing about truncation or re-issue.
 
 ---
 
@@ -156,8 +156,8 @@ Same ₹1,80,000 loan with security taken:
 - **146.45m holdings** — the Agriculture Census count, used as an **independent denominator**: a second, unrelated source to check my corpus against.
 - **87.95 / 86.07** — my corpus says 87.95% of holdings are small-or-marginal; AgCensus says 86.07%. Close, from two independent sources.
 - **0.94 pts** — largest deviation anywhere between corpus and published figures.
-- **AUC 0.8219** — risk model on **UCI German Credit**: 1,000 real credit files with outcomes actually observed. **The only AUC that is external evidence.**
-- **AUC 0.65** — the same model on my own corpus, whose repayment label I generated. **Measures self-consistency, not accuracy.** Say this before anyone asks.
+- **AUC 0.82 (about 0.79 over 100 random splits)** — risk model on **UCI German Credit**: 1,000 real credit files from a 1970s German bank with outcomes actually observed. One 75/25 split gave 0.82 (95% bootstrap interval about 0.76–0.88) and sits at roughly the 90th percentile or above of random splits, so it is a favourable draw. **The only AUC measured on real outcomes, and no evidence about Indian farm lending.**
+- **AUC 0.65** — the same model on my own corpus, whose repayment label I generated. **Measures self-consistency, not accuracy**, and sits near the 0.68 ceiling that the label's own noise sets. Say this before anyone asks.
 - **Population marginals** — the summary proportions (how many tenant farmers, which states, what size classes) the generated corpus is made to match.
 
 ---
@@ -193,7 +193,7 @@ Same ₹1,80,000 loan with security taken:
 
 - **"Defeat the gate by recording a different reason code"** — the honest headline weakness. The auditor checks **what the bank says**, not what it did.
 - **Partial mitigation** — the certificate flags when the applicant's own file contradicts the recorded ground (e.g. "recorded as prior default, but prior_default = 0").
-- **Confidence floor 0.93 → 0.99** — adding 35 real refusal phrasings showed nothing below 0.99 stayed safe, so the floor rose. **Coverage fell as a result and I reported that rather than lowering it back.**
+- **Confidence floor 0.93 → 0.99** — an operating point, not a calibrated probability: the lowest value at which no held-out row was decided unsafely. Adding 35 real refusal phrasings showed nothing below 0.99 stayed safe, so the floor rose. Zero unsafe decisions in 270 held-out rows bounds the unsafe rate near 1.1% per row at 95% (about 5.5% if the 53 source groups are the independent units); the rows are templated, so even that assumes more independence than they have. **Coverage fell as a result and I reported that rather than lowering it back.**
 - **Ranks correctly 31/35, acts on 1 in 17** — it usually knows the right answer but is rarely confident enough to act. **Safe but nearly silent.**
 - **`kcc_registered`** — accepted as a ground but no violation rule tests it, so a farmer refused purely for not holding a KCC is left refused. **I didn't invent a rule, because no circular I have settles it.**
 - **TRL 4** — validated in the laboratory. **TRL 5** = validated in a relevant environment, which needs real bank records.
@@ -206,6 +206,6 @@ Same ₹1,80,000 loan with security taken:
 |---|---|
 | "100% is suspicious" | *"It is — that's why I labelled it consistency only. Two implementations of my reading agreeing. The 22 golden cases are the number that should carry weight."* |
 | "Your data is synthetic" | *"The population is real, from named government tables. The bank's decision layer is modelled because no such data is public anywhere, and I say so on the slide."* |
-| "0.65 AUC is weak" | *"It is, and it's meant to be read that way — it's measured against a label I generated. The external number is 0.82 on a thousand real credit files."* |
+| "0.65 AUC is weak" | *"It is, and it's meant to be read that way — it's measured against a label I generated, and it sits near the ceiling that label's own noise allows. The only real-outcome number is about 0.79 on a thousand German credit files, and I infer nothing from it about Indian farm lending."* |
 | "Where's the ML?" | *"Two models, both feeding the symbolic layer, neither overriding it. The risk model is the thing being audited; the classifier reads free-text refusal reasons."* |
 | "66 temporal assertions of what?" | *"Date-dependent assertions across the registry tests. Counting every execution inside the loops it's closer to a hundred."* |

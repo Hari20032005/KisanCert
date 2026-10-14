@@ -30,8 +30,8 @@ Given an application and a lender's decision, KisanCert:
    (**L2**);
 3. binds the decision to the controlling provision (**L3**);
 4. **blocks** an impermissible refusal before issuance and escalates it (**L3 gate**);
-5. issues a **hash-chained, Ed25519-signed compliance certificate** (**L4**) that anyone
-   can verify offline (**L5**);
+5. issues a **hash-chained, Ed25519-signed compliance certificate** (**L4**) that a holder
+   of the issuer's public key can verify offline with the Python verifier (**L5**);
 6. serves the whole thing over an API and browser UI, with authentication, rate
    limiting and a per-caseworker audit log (**L6**).
 
@@ -133,7 +133,7 @@ that number has been checked against the published text.
 | COLL-19 | Collateral free agricultural loans, RBI/2018-19/118, FIDD.CO.FSD.BC.No.13/05.05.010/2018-19 (₹1,60,000) | 2019-02-07 → 2025-01-01 | binding |
 | COLL-24 | Collateral free agricultural loans, RBI/2024-2025/96, FIDD.CO.FSD.BC.No.10/05.05.010/2024-25 (₹2,00,000) | 2025-01-01 → | binding |
 | PSL-20 | PSL Directions, 2020, FIDD.CO.Plan.BC.5/04.09.01/2020-21 | 2020-09-04 → 2025-04-01 | binding |
-| PSL-25 | RBI (PSL – Targets and Classification) Directions, 2025, RBI/FIDD/2024-25/128, FIDD.CO.PSD.BC.No.12/04.09.001/2024-25 (para 9.1(A)(v), para 9.4) | 2025-04-01 → | binding |
+| PSL-25 | RBI (PSL – Targets and Classification) Directions, 2025, RBI/FIDD/2024-25/128, FIDD.CO.PSD.BC.No.13/04.09.001/2024-25 (para 9.1(A)(v), para 9.4) | 2025-04-01 → | binding |
 | MISS-2425 | Modified Interest Subvention Scheme FY 2024-25, RBI/2024-25/59, FIDD.CO.FSD.BC.No.8/05.02.001/2024-25 | 2024-04-01 → 2025-04-01 | binding |
 | MISS-2526 | Modified Interest Subvention Scheme FY 2025-26, RBI/2025-26/193, FIDD.CO.FSD.BC.No.10/05.02.001/2025-26 (₹3,00,000 ceiling, 7% rate, 3% PRI → 4% effective; allied ₹2,00,000) | 2025-04-01 → | binding |
 | KA-ADV | Karnataka Finance Department letter to SLBC on non-use of credit scores | c. 2020 → | state advisory |
@@ -179,7 +179,11 @@ B2  Fallback path: no decision, no reason code (ground inferred)
   Farmer-protection rate ............  98.2%  (55/56)
 ```
 
-**C. Certificate integrity** — `Tamper detection 100.0% (100/100)` under field mutation.
+**C. Certificate integrity** — `Tamper detection 100.0% (100/100)` under field mutation: no
+false negatives for post-issue field edits by a party without the signing key. That follows
+from SHA-256 and Ed25519 by construction, so it is a regression check, not a finding. It
+does not test truncation of the ledger, re-issue by the key holder, or checking in another
+programming language (see the limits below).
 
 **D. Law in force on the decision date** — `53/53` governing-clause assertions at every
 registry boundary, plus `13/13` outcome cases where the same facts are judged on
@@ -193,10 +197,10 @@ on the size-class distribution.
 instrument effective *after* that decision date is added to the registry at run time, and
 the assessment is made again. The certificate payload is byte-identical.
 
-Plus **345 tests passing**, an audit in **5.4 ms** (p95 6.0 ms, 200 runs, warm engine), and two AUC figures:
+Plus **566 tests passing** (567 collected; one is opt-in), an audit in **5.4 ms** (p95 6.0 ms, 200 runs, warm engine), and two AUC figures:
 
 ```
-Risk model, UCI German Credit (real repayment outcomes) .... AUC 0.82
+Risk model, UCI German Credit (real outcomes, one split) ... AUC 0.82   (about 0.79 over 100 splits)
 Risk model, in-domain corpus (modelled label)  ............. AUC 0.65
 ```
 
@@ -214,10 +218,29 @@ the same features the risk model sees, so the model can learn it. A real lender'
 adverse-action code comes from its own policy and would agree less often. Read 74.0% as
 an *upper bound* — and even there, the inferred ground is wrong in one refusal in four.
 
-**Only the German Credit AUC is external.** It is measured on 1,000 real credit files
-with observed outcomes. The in-domain 0.65 is measured against a label this project
-generated and says nothing about the world. The risk model is deliberately ordinary
-either way: it stands in for the lender's engine, and nothing is claimed in it.
+The fallback also cannot reach the ground the project protects most. It names the model's
+largest SHAP feature, and the model's feature is `landholding_acres` while the rule base
+tests `landholding`. Across the 5,000-row corpus there are 118 refusals recorded as
+`landholding`; the fallback named `landholding` for none of them (`credit_score` 64,
+`farmer_category` 25, `landholding_acres` 14, other features 15). Over all 1,713 refusals
+it matches the recorded ground 76% of the time, against 67% for always guessing
+`credit_score`. So model attribution cannot trigger the tenant-farmer rule; the lender's
+recorded code and the text classifier below are the paths that do. Whether to map the two
+names is a design decision, because mapping them would let an inferred ground block a
+refusal; it has been left as it is.
+
+**The German Credit AUC is the one figure here measured against real repayment outcomes,
+and it is not evidence about Indian farm lending.** The 0.82 is a single 75/25 split
+(seed 42, 250 test rows) of 1,000 credit files from a German bank of the 1970s. Over 100
+random 75/25 splits the mean is about 0.79 (SD about 0.03) and the seed-42 split sits at
+roughly the 90th percentile or above, so 0.82 is a favourable draw; the 95% bootstrap interval on that one split is
+about 0.76 to 0.88. The in-domain 0.65 is measured against a label this project generated,
+and it sits near the ceiling that label's own noise sets (the generator's true logit
+scores 0.684 on this corpus), so it says nothing about the world. The risk model is
+deliberately ordinary either way: it stands in for the lender's engine, nothing is claimed
+for it, and in particular it is not claimed to predict farm-loan repayment in India. Its
+`farmer_category` input represents a lender whose engine may use tenancy, as a test
+scenario, not as a recommendation.
 
 **One ground is accepted but never tested — a third known gap.** `KNOWN_GROUNDS`
 contains `kcc_registered`, but no entry of `REASON_CODE_MAP` reaches it and no violation
@@ -233,10 +256,35 @@ and 19 were about. It is recorded here and pinned by a test instead. This sits a
 the two gaps in `eval/real_cases.py` (no Tamil Nadu standing direction; a cooperative's
 no-objection demand is not a *reason* at all).
 
-The certificate proves only that a record has not been altered since issue. It does not
-attest that the facts entered were true, and it assumes the issuing key is held honestly
-— though the key registry now records rotation and revocation, so a reader can at least
-see whether it was.
+The certificate is tamper-evident against parties who cannot re-sign the chain: editing a
+field breaks its hash, and a hash an editor recomputes carries no valid signature unless
+they hold the issuing key. It does not attest that the facts entered were true. It assumes
+the issuing key is held honestly, and the key registry records rotation and revocation so
+a reader can at least see whether it was. Truncating the ledger, or re-issuing a record
+under the same sequence number, is detectable only through third-party copies or an
+externally anchored head; neither exists yet, so if the lender runs the instance, the
+lender is the adversary this does not defend against. The ledger is hash-chained, signed
+and append-only by convention, in the spirit of git and of the signed-checkpoint idea
+behind Certificate Transparency; unlike Certificate Transparency it has no Merkle
+inclusion or consistency proofs, no independent monitors and no witnesses.
+
+**The verifier never takes its key from the certificate.** An earlier build verified a
+certificate against the `issuer_pubkey` printed on it whenever the registry did not know
+its key id, so an outsider could sign with their own key, print that key, and be told
+`intact`. The key now comes only from the registry or from a public key the reader pins
+out of band (`?pinned_pubkey=` on `/api/verify`). An unknown key is **UNVERIFIED**, and
+`unattributable` means exactly that: the hash matches the contents, but a hash can be
+recomputed by anyone, so the record is not shown to be unaltered and its issuer is not
+established. A genuine record with a missing key and a forgery look the same here.
+
+Offline verification today means a Python caller holding the certificate and the pinned
+32-byte public key; the console verifies on the server. Checking in another language
+would need a standard canonical JSON (RFC 8785), which is planned and would change the
+signed bytes. The signature is a cryptographic one, designed to support admissibility of
+an electronic record under section 63 of the Bharatiya Sakshya Adhiniyam; it is not
+claimed to be a statutory electronic signature under section 3A of the Information
+Technology Act, it makes no claim of non-repudiation, and none of this has been reviewed
+by counsel.
 
 ## Two interfaces, two readers
 
@@ -286,7 +334,7 @@ python3 -m src.data.augment -n 5000      # calibrated corpus + ground truth
 python3 -m src.model.train               # German Credit benchmark + in-domain model
 python3 -m eval.evaluate                 # all six parts
 python3 -m src.model.train_reason_classifier   # optional: free-text refusal reasons
-python3 -m pytest                        # 345 tests (269 + 76 for the classifier, one more opt-in)
+python3 -m pytest                        # 567 collected, about 80 s; set KISANCERT_SKIP_EXHAUSTIVE=1 to skip the 20 s Prolog grid
 
 python3 -m uvicorn src.api.main:app --port 8077
 # http://127.0.0.1:8077
@@ -315,6 +363,8 @@ curl "localhost:8077/api/instruments?on_date=2024-06-01"   # registry as at a da
 curl  localhost:8077/api/keys                              # issuing keys and their status
 curl  localhost:8077/api/calibration                       # the published marginals
 curl  localhost:8077/api/ledger/verify                     # re-walk the whole chain
+curl -X POST -H 'Content-Type: application/json' -d @cert.json \
+      "localhost:8077/api/verify?pinned_pubkey=<64 hex characters>"   # a certificate from another ledger
 curl  localhost:8077/api/audit-log                         # who asked what, and the answer
 ```
 
@@ -344,7 +394,9 @@ eval/real_cases.py      8 fact patterns reconstructed from reported incidents
 eval/reason_classifier_summary.json  the classifier's evaluation, with its limits
 data/reasons/           refusal phrasings, one provenance tier per row
 eval/evaluate.py        six-part evaluation harness
-tests/                  345 pytest cases
+tests/                  567 pytest cases: the core suite, the classifier, concurrency,
+                        verifier trust, Hypothesis properties, boundary mutants, and
+                        tests/prolog/ (an exhaustive plunit grid over the rule base)
 ```
 
 ## Free-text refusal reasons
@@ -420,6 +472,26 @@ each is now covered by a regression test.
 | 17 | Submitting a non-certificate to `/api/verify` raised `KeyError` and returned 500 — "this cannot be checked" reported as a server fault | `require_certificate_shape` raises `MalformedCertificate` → 422. "Cannot be checked" and "fails verification" are different answers | design |
 | 14 | `_new_key` wrote to the module-level key directory rather than the instance's, so an isolated authority rotating its key overwrote the project's signing key — and `verify_chain` then reported the intact records it had signed as "invalid signature", which reads as tampering | Key paths derive from `self.key_dir`, with a test that fails if an isolated authority touches the shared directory. The verifier now distinguishes **intact**, **altered** and **unattributable**: a missing key is not evidence that anyone edited the record | design |
 
+### Found by the pre-review audit (14 October 2026)
+
+Four further defects, each reproduced by running the code and fixed with a regression test,
+plus three factual corrections. They are listed apart from 1 to 19, which the project found
+in its own development.
+
+| | Was | Now | Test |
+|---|---|---|---|
+| A | The Prolog engine is one shared object and every audit asserts its facts under the name `app`. Under concurrent requests, two threads gave `NestedQueryError` on 299 of 300 audits and four or more never returned (a macOS run saw 25–40% wrong controlling clauses) | One re-entrant lock around every engine call | `tests/test_engine_concurrency.py` |
+| B | The verifier fell back on the `issuer_pubkey` printed on the certificate, so a certificate signed with an outsider's own key returned `ok=True, intact` | The key comes only from the key registry or one the reader pins; unknown means UNVERIFIED | `tests/test_verifier_trust.py` |
+| C | Concurrent audits collided on the ledger sequence number: 2 of 30 live audits returned HTTP 500 | One lock around read, sign and insert | `tests/test_ledger_concurrency.py` |
+| D | Python 3.11 and later accept `20260901` and `2026-W36-2` as dates, so the lexical comparison against the registry was not protected | Exactly `YYYY-MM-DD`, ASCII digits | `tests/test_kisancert.py` |
+
+Corrected as well: the PSL-25 Master Direction number (`BC.No.13`, not `BC.No.12`), the
+Ombudsman scheme named in the redressal channel (the Reserve Bank - Integrated Ombudsman
+Scheme, 2026), and the German Credit label in the benchmark file (the published coding is
+1 = good, 2 = bad; the loader recodes it). `docs/` carries the same wording changes: the
+Review-2 deck and document, the study guide and the explainer were rebuilt, and the IDF was
+edited in place.
+
 ## Novelty
 
 Prior art splits four ways. Law-as-logic systems (Sergot et al., *The British Nationality
@@ -431,7 +503,16 @@ attributions. And statutory rules engines for lending — closest of all, **US 7
 (Mavent / ICE Mortgage Technology) — derive rules from statutes with indexed source
 references and prevent non-compliant loans from being funded.
 
-None of them takes the ground on which an automated lending decision was made, tests it
-against the provision **in force on the date of that decision**, stops the decision when
-the ground is impermissible, and issues a signed certificate the farmer can carry to a
-grievance forum. That combination is what the filing claims.
+Each ingredient has prior art. Temporal evaluation of law is established (Palmirani and
+Brighi 2006; Governatori and Rotolo 2010; OpenFisca's dated parameters; Akoma Ntoso). A
+one-way intervention is the idea behind shielding and edit automata (Alshiekh et al.;
+Ligatti et al.). Signed, offline-checkable records have been proposed more than once
+(Kroll et al., among others). The references should be confirmed before print.
+
+To the best of my search, which was about 35 queries, snippet-based and US-centred, so
+that "found none" means not found and is not a proof of absence, none of the works I
+found combines, for a single lending decision, an audit against the provision **in force
+on the date of that decision**, an intervention that can only escalate a refusal and
+never create one, and a signed record whose key a third party can pin. That conjunction,
+applied per lending decision over RBI agricultural-credit instruments, is what the filing
+claims, and expect it to be called an integration of known parts.

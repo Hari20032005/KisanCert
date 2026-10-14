@@ -37,7 +37,7 @@ from pydantic import BaseModel, Field
 from src.pipeline import KisanCert, REASON_CODE_MAP
 from src.rules.engine import InvalidDecisionDate
 from src.cert.certificate import CertificateAuthority, DEFAULT_DB
-from src.cert.verify import (MalformedCertificate, verify_certificate,
+from src.cert.verify import (MalformedCertificate,
                              verify_certificate_against_registry, verify_chain)
 from src.api.security import audit_log, caller, startup_banner
 from src.api.explanations import LANGUAGES, explain
@@ -138,18 +138,27 @@ def audit(a: Application, request: Request, who: str = Depends(caller)) -> dict:
 
 
 @app.post("/api/verify")
-def verify(cert: dict, who: str = Depends(caller)) -> dict:
-    """Verify a certificate, resolving its signing key from the key registry.
+def verify(cert: dict,
+           pinned_pubkey: Optional[str] = Query(
+               default=None, description="A 32-byte Ed25519 public key (64 hex characters) "
+               "you obtained out of band. Used only when this ledger's key registry "
+               "does not know the certificate's signing key."),
+           who: str = Depends(caller)) -> dict:
+    """Verify a certificate against this ledger's key registry.
 
-    Falls back to the key carried on the certificate where the registry does
-    not know it, and says so in `warnings`.
+    The signing key is resolved from the registry by the id inside the signed
+    payload. The public key printed on the certificate is never trusted: a forger
+    puts their own key there. A certificate whose key the registry does not know
+    comes back ok=False (UNVERIFIED) unless the caller pins a key with
+    `pinned_pubkey`, which is how a certificate issued elsewhere is checked.
     """
-    res = verify_certificate_against_registry(cert, DEFAULT_DB)
-    if res["key_status"] == "unknown" and not res["ok"]:
-        pubkey = cert.get("issuer_pubkey") or _ca.public_key_hex()
-        plain = verify_certificate(cert, pubkey)
-        res = dict(res, ok=plain["ok"], reasons=plain["reasons"])
-    return res
+    try:
+        return verify_certificate_against_registry(cert, DEFAULT_DB,
+                                                   pinned_pubkey_hex=pinned_pubkey)
+    except MalformedCertificate:
+        raise
+    except ValueError as exc:             # a malformed pinned key
+        raise HTTPException(status_code=422, detail=str(exc)) from None
 
 
 @app.get("/api/ledger/verify")

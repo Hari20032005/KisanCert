@@ -169,17 +169,22 @@ to every allied activity the vocabulary carries.
 
 ## A note on the PSL circular number
 
-The PSL Master Directions carry **two** reference numbers, and both appear in the same
-document on the same date:
+The PSL Master Direction of 24 March 2025 is `RBI/FIDD/2024-25/128`, and its reference
+number is **`FIDD.CO.PSD.BC.13/04.09.001/2024-25`**. That is the number the registry now
+carries.
 
-- the header reads `FIDD.CO.PSD.BC.13/04.09.001/2024-25`
-- the body and the consolidated-circulars appendix refer to
-  `FIDD.CO.PSD.BC.No.12/04.09.001/2024-25 dated March 24, 2025`
+An earlier version of this project cited `FIDD.CO.PSD.BC.No.12/04.09.001/2024-25`. That
+was a misreading: `BC.No.12/04.09.001/2024-25` also appears in the Direction's appendix,
+dated the same day, but as a *separate* circular, on Priority Sector Lending Certificates,
+not as the number of the Direction itself. The pre-review check of 14 October 2026 read
+the number off RBI's Master Directions page (id 12799). It was **not** re-opened when the
+correction was made, because `rbi.org.in` was not reachable from the build environment, so
+the number rests on that earlier reading; check it against the page before it goes into a
+patent specification.
 
-The project encodes the second. That is the number the document uses for itself in its own
-repeal list, so the citation is defensible — but a patent agent or a grievance officer
-should be told both exist, and the specification should say so rather than leave a reader
-to wonder which is right.
+Only the number was wrong. The title, the circular number `RBI/FIDD/2024-25/128`, the
+date, the effective date and paragraphs 9.1(A)(v) and 9.4 were unaffected. No registry
+date changed.
 
 ---
 
