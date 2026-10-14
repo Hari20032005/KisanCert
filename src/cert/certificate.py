@@ -28,6 +28,7 @@ import hashlib
 import json
 import os
 import sqlite3
+import threading
 import uuid
 from datetime import datetime, timezone
 
@@ -35,6 +36,15 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives import serialization
 
 GENESIS_HASH = "0" * 64
+#: Serialises issue(). It reads the last record, derives the next sequence number and
+#: previous hash from it, then inserts. Two threads doing that at once read the same
+#: last record, and the second INSERT fails on the primary key: measured on the live
+#: API with 16 concurrent clients, 2 of 30 audits returned HTTP 500 (UNIQUE constraint
+#: failed: certificates.seq). The key stopped the chain forking; the lock stops the
+#: request failing. It does not touch what is hashed or signed. A second server
+#: process on the same database is still protected only by the primary key.
+_ISSUE_LOCK = threading.Lock()
+
 DEFAULT_DB = "data/ledger.db"
 KEY_DIR = "keys"
 PRIV_KEY_PATH = os.path.join(KEY_DIR, "issuer_ed25519.pem")
@@ -65,9 +75,37 @@ _PAYLOAD_FIELDS = [
 ]
 
 
+def _normalise_numbers(obj):
+    """Fold integral floats to int so the encoding does not depend on the
+    producer's number type.
+
+    JSON has one number type; Python has two. ``landholding_hectares`` is
+    ``0.0`` for every landless applicant -- the case this system exists for --
+    and Python encodes that as ``0.0`` while JavaScript encodes the same value
+    as ``0``. So a verifier that re-serialised a certificate before submitting
+    it, which is what every browser does, recomputed a different hash and was
+    told the record had been *altered*. An untouched certificate reported as
+    tampered with is the worst failure this layer has: it is an accusation, and
+    it was wrong.
+
+    The fix belongs here rather than in any one client, because the promise made
+    about a certificate is that *anyone* can verify it, in any language. That is
+    only true if the canonical form is the same in every language. RFC 8785 (the
+    JSON Canonicalization Scheme) resolves it the same way.
+    """
+    if isinstance(obj, float) and obj.is_integer():
+        return int(obj)
+    if isinstance(obj, dict):
+        return {k: _normalise_numbers(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_normalise_numbers(v) for v in obj]
+    return obj
+
+
 def canonical(obj) -> bytes:
     """Deterministic JSON encoding used for hashing/signing."""
-    return json.dumps(obj, sort_keys=True, separators=(",", ":"), default=str).encode()
+    return json.dumps(_normalise_numbers(obj), sort_keys=True,
+                      separators=(",", ":"), default=str).encode()
 
 
 def _sha256_hex(data: bytes) -> str:
@@ -270,21 +308,22 @@ class CertificateAuthority:
         # cannot later be re-attributed to a different key.
         payload["issuer_key_id"] = self._key_id
 
-        last_seq, prev_hash = self._last()
-        seq = last_seq + 1
         app_id = str(audit.get("app_id", "app"))
-        issued_at = _now()
+        with _ISSUE_LOCK:
+            last_seq, prev_hash = self._last()
+            seq = last_seq + 1
+            issued_at = _now()
 
-        content = signed_content(seq, app_id, issued_at, payload, prev_hash)
-        cert_hash = _sha256_hex(content)
-        signature = self._priv.sign(bytes.fromhex(cert_hash)).hex()
+            content = signed_content(seq, app_id, issued_at, payload, prev_hash)
+            cert_hash = _sha256_hex(content)
+            signature = self._priv.sign(bytes.fromhex(cert_hash)).hex()
 
-        with sqlite3.connect(self.db_path) as c:
-            c.execute(
-                "INSERT INTO certificates VALUES (?,?,?,?,?,?,?)",
-                (seq, app_id, issued_at, json.dumps(payload), prev_hash,
-                 cert_hash, signature),
-            )
+            with sqlite3.connect(self.db_path) as c:
+                c.execute(
+                    "INSERT INTO certificates VALUES (?,?,?,?,?,?,?)",
+                    (seq, app_id, issued_at, json.dumps(payload), prev_hash,
+                     cert_hash, signature),
+                )
 
         return {
             "seq": seq, "app_id": app_id, "issued_at": issued_at, "payload": payload,

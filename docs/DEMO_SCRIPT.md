@@ -188,7 +188,8 @@ switch the language to **தமிழ்** or **हिन्दी**.
 **Say:**
 
 > The console is for a caseworker. This is the other reader — the farmer, who carries this
-> to the Banking Ombudsman.
+> to a grievance forum, such as the RBI Ombudsman or the district consultative
+> committee.
 >
 > Plain language, his own language, on a phone. The bank's reason in words rather than a
 > code. What the rule says. Where to take it. A QR code the officer can scan to verify it.
@@ -341,8 +342,8 @@ the defect you found.
 
 **"Where is the 'neuro' in neuro-symbolic?"**
 > Two places, doing different jobs. The risk model is the thing being audited, not the
-> contribution — it stands in for the bank's existing engine, and on real repayment data
-> it scores AUC 0.82. The classifier in beat 3 is the other one, and it feeds the symbolic
+> contribution — it stands in for the bank's existing engine, and on real German repayment
+> data it scores AUC about 0.79 over a hundred random splits (0.82 on one). The classifier in beat 3 is the other one, and it feeds the symbolic
 > layer rather than replacing it. The symbolic side is always authoritative.
 
 **"Is the machine learning any good?"**

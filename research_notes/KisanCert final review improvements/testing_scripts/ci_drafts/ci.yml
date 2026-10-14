@@ -1,0 +1,52 @@
+# DRAFT .github/workflows/ci.yml  (NOT run on GitHub: validated for YAML syntax only)
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-24.04            # pin; ubuntu-latest currently maps to 24.04 but moves over 1-2 months when it changes
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"]     # 3.10 is end-of-life (2026-10-01)
+    env:
+      HYPOTHESIS_PROFILE: ci
+    steps:
+      - uses: actions/checkout@v7           # verify the current major; for supply-chain safety pin to a full commit SHA
+      - uses: actions/setup-python@v7       # same note
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install SWI-Prolog 10.0.x from the official stable PPA (Ubuntu 24.04 archive only has 9.0.4)
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y software-properties-common
+          sudo apt-add-repository -y ppa:swi-prolog/stable
+          sudo apt-get update -y
+          sudo apt-get install -y swi-prolog-nox
+          swipl --version
+      - name: Static check of the rule base (check/0)
+        run: swipl -q --on-warning=status --on-error=status -g check -t halt -l src/rules/kcc_psl.pl
+      - name: Exhaustive boundary-grid test (plunit)
+        run: swipl -q -l src/rules/kcc_psl.pl -s eval/exhaustive_kcc.plt -g "run_tests,halt" -t "halt(1)"
+      - name: Install Python dependencies from the lock file
+        run: python -m pip install -r requirements.lock.txt
+      - name: Rebuild gitignored artefacts (models/, synthetic corpus)
+        run: |
+          python -m src.data.augment -n 5000
+          python -m src.model.train
+          python -m src.model.train_reason_classifier
+      - name: Tests
+        run: python -m pytest -p no:cacheprovider --durations=10
+      - name: Smoke-test the API
+        run: |
+          python -m uvicorn src.api.main:app --port 8077 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8077/ >/dev/null && break || sleep 1; done
+          curl -sf http://127.0.0.1:8077/ | head -c 200

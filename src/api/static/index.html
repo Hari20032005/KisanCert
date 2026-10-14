@@ -363,7 +363,7 @@ tbody tr:hover{background:var(--surface-2)}
 
       <div class="card">
         <h2>Result</h2>
-        <p class="lede">The lawful outcome, the provision that settles it, and a certificate anyone can verify.</p>
+        <p class="lede">The lawful outcome, the provision that settles it, and a signed certificate a reader can check.</p>
         <div id="result"><p class="empty">Pick a preset, or fill the form, then <b>Audit decision</b>.</p></div>
       </div>
 
@@ -655,13 +655,33 @@ function renderAudit(a, cert, other){
       The ground given is impermissible under <code>${esc(a.controlling_clause)}</code>,
       so the case goes to mandatory human review instead of back to the farmer.</div>` : "";
 
+  /* The two inferred sources are NOT the same thing and must not read alike.
+     `classified_from_text` means the lender did record a reason -- in words --
+     and the text classifier read a ground out of them. `model_attribution`
+     means the lender recorded nothing at all and the ground came off the risk
+     model. The 74% figure below is measured on the second only. Keying both
+     off ground_inferred labelled every classifier reading "inferred from the
+     model" and showed it the risk model's warning, which told a reader the
+     classifier had never run. */
+  const fromText  = a.ground_source === "classified_from_text";
+  const fromModel = a.ground_source === "model_attribution";
+
   const ground = a.ground
-    ? `<code>${esc(a.ground)}</code> — ` + (a.ground_inferred
-        ? `<b style="color:var(--warn)">inferred from a model attribution</b>`
-        : `from the lender's recorded reason code`)
+    ? `<code>${esc(a.ground)}</code> — ` + (fromText
+        ? `<b style="color:var(--warn)">read from the lender's own words by a text classifier</b>`
+        : fromModel
+          ? `<b style="color:var(--warn)">inferred from a model attribution</b>`
+          : `from the lender's recorded reason code`)
     : "—";
 
-  const inferFlag = a.ground_inferred ? `<div class="flag">
+  const textFlag = fromText ? `<div class="flag">
+      <b>The lender recorded its reason as free text, not as a code.</b> A text
+      classifier read the ground above out of those words, and acted only because the
+      reading cleared its confidence floor. The lender did not record this category,
+      so the certificate marks the ground inferred. Below the floor the classifier
+      abstains and the text passes through exactly as it would have without it.</div>` : "";
+
+  const inferFlag = fromModel ? `<div class="flag">
       <b>No reason code was supplied</b>, so the ground was read off the risk model.
       Measured over 1,000 applications, an inferred ground matches the lender's own
       recorded reason only <b>74%</b> of the time — and that figure flatters the
@@ -722,7 +742,9 @@ function renderAudit(a, cert, other){
 
   const groundValue = a.ground
     ? `<code>${esc(a.ground)}</code><span style="display:block;color:var(--ink-3);font-size:12px;margin-top:2px">${
-        a.ground_inferred ? "inferred from the model" : "lender's recorded code"}</span>`
+        fromText  ? "read from free text by the classifier"
+                  : fromModel ? "inferred from the model"
+                              : "lender's recorded code"}</span>`
     : "\u2014";
 
   const observed = `<span class="mono">${a.observed ?? "\u2014"}${
@@ -766,6 +788,7 @@ function renderAudit(a, cert, other){
       <div class="body trace">${trace}</div>
     </details>
 
+    ${textFlag}
     ${inferFlag}
     ${unsupported}
     ${compare}
@@ -806,16 +829,20 @@ async function verify(tamper){
   const el = $("vres");
   el.className = "vres show " + (d.ok ? "ok" : "bad");
   const warns = (d.warnings || []).map(w => `<span class="warn">${esc(w)}</span>`).join("");
-  /* "altered" is an accusation; "unattributable" means a key is missing.
-     Reporting the second as the first would be a false alarm. */
+  /* "altered": the hash no longer matches the contents. "unattributable" is
+     UNVERIFIED: no key this verifier trusts verifies the signature. That is what a
+     genuine record looks like when its key is missing, and also what a forgery
+     looks like, so it must not be presented as "nothing was altered". */
   if (d.ok) {
     el.className = "vres show ok";
     el.innerHTML = `Valid — the record has not been altered since issue.${warns}`;
   } else if (d.integrity === "unattributable") {
     el.className = "vres show";
     el.style.background = "var(--warn-soft)"; el.style.color = "var(--warn)";
-    el.innerHTML = `Intact but unattributable — the contents still match the hash,
-      so nothing was altered, but no key available here verifies the signature.${warns}`;
+    el.innerHTML = `Unverified — the contents match the hash, but no key this verifier
+      trusts verifies the signature. Anyone who edits a record can recompute its hash,
+      so this does not show the record is unaltered, and the issuer is not established.
+      It may be a genuine record whose key is missing, or a forgery.${warns}`;
   } else {
     el.className = "vres show bad";
     el.innerHTML = `Altered — ${esc((d.reasons || []).join("; "))}${warns}`;

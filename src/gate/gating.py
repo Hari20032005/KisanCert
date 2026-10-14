@@ -18,7 +18,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-_OMBUDSMAN = "Banking Ombudsman under RB-IOS (cms.rbi.org.in)"
+#: The Reserve Bank - Integrated Ombudsman Scheme, 2026 replaced the 2021 scheme on
+#: 1 July 2026. The channel is named, never promised: the Ombudsman does not
+#: overturn a refusal on request, and clause 10(2)(a) of the scheme excludes
+#: complaints about a bank's commercial judgment.
+_OMBUDSMAN = ("RBI Ombudsman under the Reserve Bank - Integrated Ombudsman Scheme, "
+              "2026 (cms.rbi.org.in)")
 
 _REDRESSAL = {
     "KA-ADV/no-credit-score-denial":
@@ -58,7 +63,7 @@ _REDRESSAL = {
     "PSL-16/farm-credit": _OMBUDSMAN,
     "PSL-16/smf": _OMBUDSMAN,
     # No provision governed the decision, so there is no provision-specific
-    # forum. The Ombudsman remains open to the applicant regardless.
+    # forum. The RBI Ombudsman remains open to the applicant regardless.
     "REGISTRY/no-instrument-in-force": _OMBUDSMAN,
     "PRUDENTIAL/repayment-capacity": _OMBUDSMAN,
     "RETAIL/creditworthiness": _OMBUDSMAN,

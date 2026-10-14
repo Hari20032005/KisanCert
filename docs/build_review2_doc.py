@@ -9,8 +9,11 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 
-TPL = "/Users/hariharansundaramoorthy/Downloads/MTech SE_ REVIEW-2 DOCUMENT FORMAT-1.docx"
-PROJ = "/Users/hariharansundaramoorthy/Documents/my projects/kisancert"
+# The official template is only used for its styles, header, footer and final section
+# properties (page size and borders): the body is emptied below. If it is not at the path
+# in KISANCERT_REVIEW2_TEMPLATE, the committed Review-2 document stands in, which carries
+# the same ones.
+PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the repository root
 SHOTS = os.path.join(PROJ, "docs", "review2_figures")
 BWDIR = os.path.join(PROJ, "docs", "figures_bw")
 # Set KISANCERT_BW=1 to build the version for a black-and-white print:
@@ -24,7 +27,9 @@ OUT = os.path.join(PROJ, "docs",
 BODY_FONT, BODY_SZ = "Cambria", 12
 TITLE_FONT = "Palatino Linotype"
 
-d = Document(TPL)
+_TPL = os.environ.get("KISANCERT_REVIEW2_TEMPLATE") or os.path.join(
+    PROJ, "docs", "SWE3004_Review2_KisanCert_22MIS0340.docx")
+d = Document(_TPL)
 
 # --- empty the body, keep the final sectPr (it carries the page borders) ----
 body = d.element.body
@@ -313,16 +318,20 @@ P("KisanCert is a neuro-symbolic compliance auditor that closes this "
   "fourteen dated RBI instruments; and a one-directional gate reconciles them, "
   "able to stop a refusal that rests on an impermissible ground but never able "
   "to create one. Every assessment is bound to a citable provision, signed with "
-  "Ed25519 and written to a hash-chained append-only ledger that any third "
-  "party can verify offline without the lender's model or data. Because each "
+  "Ed25519 and written to a hash-chained, signed ledger whose certificates a "
+  "third party holding the issuer's public key can verify offline, without the "
+  "lender's model or data. Because each "
   "instrument carries its own validity window, a decision is judged against the "
   "law of the day it was taken, and the assessment reproduces byte for byte "
   "after the law has moved on.", align=J)
 P("Evaluation uses real government data throughout. The population is drawn "
   "from NSS 77 and cross-checked against the Agriculture Census 2015-16 "
   "(146.45 million holdings); the risk model is benchmarked on the UCI German "
-  "Credit dataset (AUC 0.8219). Twenty-two golden cases written by hand from "
-  "circular text pass, tamper detection is 100 per cent over 100 mutations, "
+  "Credit dataset (AUC 0.82 on one split and about 0.79 averaged over 100 "
+  "random splits; it says nothing about Indian farm lending). Twenty-two "
+  "golden cases written by hand from circular text pass, no edit to a "
+  "certificate by a party without the signing key goes undetected over 100 "
+  "mutations, "
   "and the governing provision is correct at all 53 registry date boundaries. "
   "Nineteen defects were found and fixed, four of them sharing one pattern: a "
   "silent fallback where there should have been a refusal.", align=J)
@@ -422,12 +431,15 @@ TABLE(
          "never create one",
    "Gate effectiveness and approval-preservation measured over the whole "
    "corpus",
-   "Met — protection 100% (56/56); approvals never worsened 100% (665/665)"],
-  ["O5", "Issue a tamper-evident certificate verifiable offline, without the "
+   "Met — protection 100% (56/56); approvals never turned into refusals "
+   "100% (665/665)"],
+  ["O5", "Issue a tamper-evident certificate that a holder of the public key "
+         "can verify offline, without the "
          "lender's model or data",
-   "Tamper detection rate; verification requires only certificate and public "
-   "key",
-   "Met — 100% over 100 mutations; Ed25519 + SHA-256 hash chain"],
+   "No false negatives for edits by a party without the key; verification "
+   "requires only the certificate and a pinned public key",
+   "Met — 100% over 100 mutations (by construction); Ed25519 + SHA-256 hash "
+   "chain"],
   ["O6", "Build the evaluation population from real government statistics "
          "rather than invented distributions",
    "Corpus marginals reproduce published figures within a stated tolerance",
@@ -481,16 +493,17 @@ TABLE(
    "active_clause/3"],
   ["L3", "One-directional gate",
    "Reconcile the lender's decision with the lawful outcome without ever "
-   "worsening the applicant's position",
-   "apply_gate; proven over the full corpus"],
+   "turning an approval into a refusal",
+   "apply_gate; checked over the full corpus and by property tests"],
   ["L4", "Certificate ledger",
    "Issue a signed, hash-chained record of each assessment",
    "SHA-256 chain, Ed25519 signatures, dated key registry with rotation and "
-   "revocation, append-only SQLite"],
+   "revocation, SQLite ledger"],
   ["L5", "Verification",
-   "Confirm a certificate and re-walk the ledger offline, reporting the first "
-   "broken link",
-   "Three-state verification: intact, altered, unattributable"],
+   "Confirm a certificate against the key registry or a pinned key, and "
+   "re-walk the ledger, reporting the first broken link",
+   "Three-state verification: intact, altered, unattributable (unverified); "
+   "never trusts a key carried on the certificate"],
   ["L6", "Interfaces",
    "Serve two different readers: a grievance-desk caseworker and the farmer",
    "FastAPI with API-key auth, rate limiting and audit log; dense console and "
@@ -501,9 +514,11 @@ RICH([("The defining property. ", True),
       ("The gate is one-directional by construction. It may convert a refusal "
        "into a mandatory human review where the ground relied upon is "
        "impermissible under a provision in force; it has no path by which an "
-       "approval can become a refusal. This is not a tuning choice but a "
-       "structural guarantee, and it is the property that makes a compliance "
-       "auditor safe to place in front of a lending decision at all.", False)],
+       "approval can become a refusal. This is a design invariant of the "
+       "control flow, not a tuning choice and not a statistical property; its "
+       "only possible cost to an applicant is review latency. It is the "
+       "property that makes a compliance auditor safe to place in front of a "
+       "lending decision at all.", False)],
      align=J)
 PAGEBREAK()
 # ========================= 6. LITERATURE SURVEY =============================
@@ -668,21 +683,27 @@ TABLE(
 
 H("Gap identified", before=12, after=6)
 P("Across the sixteen works a single space is left open. The legal-informatics "
-  "strand can encode a provision but does not bind a live decision to it, and "
-  "with the exception of the Akoma Ntoso versioning work it does not model the "
-  "date on which a provision was in force. The neuro-symbolic strand supplies "
-  "architectures for coupling learning and reasoning but no safety asymmetry, "
-  "and therefore permits an integration that leaves an applicant worse off. "
+  "strand can encode a provision and has modelled how norms change over time "
+  "(the Akoma Ntoso versioning work of Palmirani and Vitali, 2011, is one "
+  "example), and rules-as-code engines such as OpenFisca evaluate "
+  "against dated parameters; but the work surveyed does not bind a live "
+  "decision to the version in force and certify it. The neuro-symbolic strand "
+  "supplies architectures for coupling learning and reasoning; among the legal "
+  "and compliance systems reviewed, none restricts its intervention to "
+  "applicant-favourable moves. "
   "The explanation strand produces attributions over a model's features, which "
   "are not citable and cannot be checked by anyone who lacks the model. The "
   "empirical strand, including the regulator's own working group, documents "
   "the exclusion in detail and then recommends policy, without any instrument "
   "that operates on one refusal.", align=J)
-RICH([("No reviewed work produces, for an individual credit decision, a "
-       "judgement bound to a named provision as it stood on the decision date, "
-       "guaranteed never to worsen the applicant's position, and independently "
-       "verifiable by a third party who holds neither the lender's model nor "
-       "its data. That intersection is the gap this project addresses.", True)],
+RICH([("Among the sixteen works reviewed, none produces, for an individual "
+       "credit decision, a judgement bound to a named provision as it stood on "
+       "the decision date, issued by an auditor that can only escalate a "
+       "refusal and never create one, and checkable by a third party who "
+       "holds neither the lender's model nor its data. Each property has prior "
+       "art, and to the best of the author's search none of the works found "
+       "combines them; not finding one is not proof that none exists. That "
+       "conjunction is the gap this project addresses.", True)],
      align=J)
 PAGEBREAK()
 # ============================ 7. METHODOLOGY ================================
@@ -745,9 +766,11 @@ P("The gate takes the lender's decision and the lawful outcome and returns a "
   "what the rule base concluded. Where the lender refused and the ground is "
   "impermissible under a provision in force, the refusal is converted to "
   "mandatory human review. There is no transition from approve to deny. The "
-  "property was not asserted but measured: over the whole corpus, approvals "
-  "were never worsened in 665 of 665 cases, and protection fired in 56 of 56 "
-  "cases where it should have.", align=J)
+  "property is a design invariant of the control flow, not a statistical one, "
+  "and it is checked rather than asserted: over the whole corpus approvals "
+  "were never turned into refusals in 665 of 665 cases, protection fired in "
+  "56 of 56 cases where it should have, and a property-based test searches "
+  "random applications, decisions and dates for a counter-example.", align=J)
 FIG(os.path.join(PROJ, "docs/diagrams/fig2_gate.png"),
     "Fig. 7.1  The one-directional gate. No path leads from approve to deny.",
     width=5.4)
@@ -838,7 +861,8 @@ P("The risk model (L1) is deliberately ordinary. It stands in for the engine a "
   "governed on the decision date, derives entitlements and collects breaches. "
   "The gate (L3) reconciles. The certificate authority (L4) signs and chains. "
   "Verification (L5) is deliberately separable: it requires the certificate "
-  "and a 32-byte public key, nothing else, so an ombudsman can check a record "
+  "and a pinned 32-byte public key, nothing else, and it never takes its key "
+  "from the certificate itself, so an ombudsman or auditor can check a record "
   "without the bank's cooperation.", align=J)
 FIG(os.path.join(PROJ, "docs/diagrams/fig6_temporal.png"),
     "Fig. 9.2  Temporal resolution: the same facts judged under the law of two "
@@ -851,8 +875,8 @@ H("10.1 Use Case Diagram", before=6, after=6)
 P("Three actors interact with the system. The caseworker at a grievance desk "
   "audits a decision and inspects the registry; the farmer reads a certificate "
   "in plain language in one of five languages and verifies it by QR code; the "
-  "ombudsman or auditor verifies a certificate and re-walks the ledger "
-  "offline.", align=J)
+  "ombudsman or auditor verifies a certificate against a pinned public key "
+  "and re-walks the ledger.", align=J)
 FIG(os.path.join(PROJ, "docs/diagrams/fig4_usecase.png"),
     "Fig. 10.1  Use Case Diagram", width=6.0)
 H("10.2 Class Diagram", before=10, after=6)
@@ -870,7 +894,7 @@ FIG(os.path.join(PROJ, "docs/diagrams/fig3_certificate.png"),
 PAGEBREAK()
 # =========================== 11. IMPLEMENTATION =============================
 H("[11]. IMPLEMENTATION", before=0)
-P("The system is implemented in approximately 9,200 lines of Python and "
+P("The system is implemented in approximately 10,700 lines of Python and "
   "Prolog, excluding generated artefacts. Implementation is complete against "
   "all fifteen requirements declared at Review 1; the figure below records "
   "what was built in each phase and the evidence for it.", align=J)
@@ -906,7 +930,11 @@ TABLE(
    "Free-text reason classifier with abstention; harvest of 35 verbatim real "
    "refusal phrasings from SLBC and RBI sources",
    "reason_classifier.py; 345 tests", "Complete, negative result reported"],
-  ["P9 Field validation", "Not scheduled",
+  ["P9 Pre-review audit", "Oct 2026",
+   "Shared-engine race, certificate-key forgery, concurrent ledger issuance, "
+   "strict dates, factual corrections, property and boundary tests",
+   "566 tests; 4 further defects fixed", "Complete"],
+  ["P10 Field validation", "Not scheduled",
    "Validation against live lender decision records",
    "Requires institutional access — TRL 5", "Out of scope (declared)"]],
  [1.25, 0.95, 1.95, 1.65, 0.9], sizes=8.8)
@@ -965,7 +993,7 @@ CODE([
 ])
 
 H("11.3 TESTING STRATEGIES", before=16, after=6)
-P("Testing is organised in nine layers, and the project deliberately reports "
+P("Testing is organised in thirteen layers, and the project deliberately reports "
   "the weakest evidence as weak. Agreement between two implementations of one "
   "reading is a consistency check, not validation; the cases written by hand "
   "from circular text are where the engine can actually be shown wrong.",
@@ -973,21 +1001,37 @@ P("Testing is organised in nine layers, and the project deliberately reports "
 TABLE(
  [["Layer", "Method", "Scale", "Result"],
   ["Unit and regression", "pytest over every module, one regression test per "
-   "fixed defect", "345 tests", "345 passed, 1 opt-in skipped"],
+   "fixed defect", "566 tests", "566 passed, 1 opt-in skipped"],
   ["Independent golden cases", "Expected outcomes written by hand from "
    "instrument text before running the engine", "22 cases", "22 / 22"],
   ["Corpus consistency", "Prolog engine against an independent Python mirror",
    "n = 1000", "100% on all nine core measures"],
   ["Certificate integrity", "Systematic mutation of every payload and "
-   "envelope field", "100 mutations", "100% detected"],
+   "envelope field by a party without the key", "100 mutations",
+   "100% detected (by construction)"],
   ["Temporal correctness", "Governing clause at every registry boundary; "
    "outcome by date", "53 + 13", "53/53 and 13/13"],
   ["Calibration", "Corpus marginals against NSS 77 and Agriculture Census",
    "6 marginals", "max deviation 0.94 points"],
   ["Reproducibility", "Re-run after extending the registry with later law",
    "5 assessments", "5/5 byte-identical"],
-  ["Adversarial", "Prolog injection, malformed dates, malformed certificates",
-   "3 classes", "No forged outcome; defects 15–17 found and fixed"],
+  ["Adversarial", "Prolog injection, malformed dates, malformed certificates, "
+   "a certificate signed with the attacker's own key",
+   "4 classes", "No forged outcome; defects 15–17 fixed; self-keyed forgery "
+   "is UNVERIFIED"],
+  ["Concurrency", "16 threads x 300 audits over two contrasting applications; "
+   "320 concurrent HTTP audits on the live API", "5,120 audits",
+   "Identical to sequential; ledger chain valid"],
+  ["Property-based", "Hypothesis over random applications, decisions and "
+   "dates: no approval becomes a refusal, one controlling clause, date shift in a "
+   "validity window invisible", "5 properties",
+   "Hold; the original gate bug is found"],
+  ["Exhaustive grid", "Every combination of a boundary-value abstraction, in "
+   "SWI-Prolog's plunit, plus check/0", "537,600 cases",
+   "Exactly one controlling clause in each"],
+  ["Boundary mutants", "Probes on both sides of every threshold and registry "
+   "edge; each mutant of the rule base must change one", "107 probes, 33 "
+   "mutants", "All 33 mutants killed"],
   ["Real reported cases", "8 fact patterns reconstructed from named incidents",
    "8 cases", "6 addressed, 2 documented gaps, 0 unexpected misses"]],
  [1.3, 2.25, 0.95, 1.65], sizes=9.3)
@@ -1029,18 +1073,19 @@ H("[12]. SUMMARY:", before=0)
 P("KisanCert audits an individual agricultural-credit decision against the "
   "Reserve Bank of India instruments in force on the day that decision was "
   "taken, and issues a signed, hash-chained certificate that names the "
-  "controlling provision and can be verified by a third party holding neither "
-  "the lender's model nor its data. All eight functional and all seven "
+  "controlling provision and can be checked by a third party who holds the "
+  "issuer's public key but neither the lender's model nor its data. All "
+  "eight functional and all seven "
   "non-functional requirements declared at Review 1 are implemented and "
   "evidenced.", align=J)
 TABLE(
  [["Evidence", "Review 1", "Review 2", "Now"],
-  ["Automated tests", "28", "63", "345"],
+  ["Automated tests", "28", "63", "566"],
   ["Independent golden cases", "12", "22", "22"],
   ["Instruments encoded", "5", "10", "14"],
   ["Rule families with a supersession chain", "0", "5 of 7", "7 of 7"],
   ["Temporal assertions", "0", "8", "66"],
-  ["Defects found and fixed", "—", "10", "19"],
+  ["Defects found and fixed", "—", "10", "19 (+4)"],
   ["Evaluation tracks", "2", "4", "6"]],
  [3.0, 1.0, 1.0, 1.1], sizes=10)
 
@@ -1048,12 +1093,13 @@ H("Completion assessment", before=12, after=6)
 TABLE(
  [["Scope area", "Weight", "Done", "Note"],
   ["L1 risk model", "10%", "100%",
-   "Deliberately ordinary; benchmarked on real outcomes (AUC 0.8219)"],
+   "Deliberately ordinary; benchmarked on real outcomes (AUC 0.82 on one "
+   "split, about 0.79 over 100 splits)"],
   ["L2 symbolic engine and registry", "25%", "100%",
    "14 instruments, 7 of 7 families chained, runtime-extensible"],
-  ["L3 binding and gate", "15%", "100%", "One-directional; measured over the corpus"],
+  ["L3 binding and gate", "15%", "100%", "One-directional; checked over the corpus and by property tests"],
   ["L4 certificate ledger", "15%", "100%", "Dated key registry, rotation, revocation"],
-  ["L5 verification", "10%", "100%", "Three-state, offline, chain-aware"],
+  ["L5 verification", "10%", "100%", "Three-state, pinned-key, chain-aware"],
   ["L6 API and interfaces", "10%", "100%",
    "Auth, rate limiting, audit log; two readers, five languages"],
   ["Evaluation harness", "15%", "100%", "Six tracks; corpus calibrated to 58,035 households"],
@@ -1076,6 +1122,18 @@ P("There is also a limit on the whole approach that no amount of engineering "
   "permitted reason code. A partial mitigation reports whether the recorded "
   "ground is borne out by the applicant's own file, and the certificate says "
   "when it is not, but this is a mitigation and is described as one.", align=J)
+P("A pre-review audit on 14 October 2026 added three limits that are stated "
+  "here. The ledger is tamper-evident against anyone who cannot re-sign it, "
+  "but the key holder could truncate it or re-issue a record, which only "
+  "third-party copies or an externally anchored head would reveal; neither "
+  "exists yet. The German Credit AUC of 0.82 is one 75/25 split of a 1970s "
+  "German bank's files; averaged over 100 random splits it is about 0.79, and "
+  "it says nothing about Indian farm lending. And where the lender records no "
+  "reason, the model-attribution fallback names a feature (landholding_acres) "
+  "that the rule base does not test (landholding), so it cannot trigger the "
+  "tenant-farmer rule: none of 118 landholding refusals in the corpus was "
+  "named landholding. The fallback is marked inferred on the certificate, and "
+  "whether to map the two names is a design decision left open.", align=J)
 P("Finally, the machine-learning extension added in the last phase produced a "
   "negative result that is reported as such. A classifier reads a ground from "
   "a bank's free text, and it demonstrably works — a refusal worded "
@@ -1095,6 +1153,9 @@ NUMLIST([
  "of one person.",
  "Verification of the four non-English renderings by native speakers, which "
  "would allow the unverified-translation notice to be withdrawn honestly.",
+ "An externally anchored ledger head (a signed checkpoint with an RFC 3161 "
+ "timestamp) and RFC 8785 canonical JSON, so that truncation is detectable "
+ "and verification does not depend on Python.",
  "A lender adapter mapping one bank's adverse-action code set onto the ground "
  "vocabulary, and anonymised live decision records for field validation — the "
  "defined step from TRL 4 to TRL 5.",
@@ -1193,12 +1254,12 @@ refs = [
 ]
 for i, r in enumerate(refs, 1):
     p = d.add_paragraph()
-    p.paragraph_format.space_after = Pt(5)
+    p.paragraph_format.space_after = Pt(4)
     p.paragraph_format.left_indent = Inches(0.35)
     p.paragraph_format.first_line_indent = Inches(-0.35)
     p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-    _run(p, f"[{i}]  ", bold=True, size=10.5)
-    _run(p, r, size=10.5)
+    _run(p, f"[{i}]  ", bold=True, size=10)
+    _run(p, r, size=10)
 
 fix_footer()
 d.save(OUT)

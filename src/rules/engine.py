@@ -14,7 +14,10 @@ from __future__ import annotations
 
 import glob
 import os
+import functools
+import re
 import subprocess
+import threading
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Optional
@@ -26,6 +29,7 @@ _FACT_PREDS = ["occupation", "farmer_category", "kcc_registered", "crop", "activ
                "bank_decision", "deny_driver", "collateral_demanded", "rate_charged",
                "repaid_on_time", "state", "decision_date"]
 _APP = "app"
+_ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")    # ASCII digits only
 
 #: Rule families reported alongside the controlling clause, so a certificate can
 #: show which version of each rule governed the decision.
@@ -61,6 +65,31 @@ def _configure_swipl_env() -> None:
 
 
 _configure_swipl_env()
+
+#: One lock for every touch of the Prolog engine in this process.
+#:
+#: The API runs its sync endpoints in a thread pool over a single engine, and the
+#: facts for one audit are asserted under the fixed name `app`. Two threads in
+#: evaluate() at once therefore interleave assert and retract, and pyswip keeps its
+#: "a query is open" flag on the class, so a second open query raises
+#: NestedQueryError. Measured with no lock (Linux x86-64, SWI-Prolog 9.0.4,
+#: pyswip 0.3.3): two threads, 299 of 300 audits raised; four or more never
+#: returned. A review run on macOS arm64 saw the same race return wrong controlling
+#: clauses in 25-40% of calls. The lock is re-entrant because evaluate() calls
+#: citation_for() and governing_clauses(). It is module-level, not per-engine,
+#: because SWI-Prolog's database is process-wide: a fact asserted through one
+#: EntitlementEngine is visible to every other one. Regression test:
+#: tests/test_engine_concurrency.py.
+_PROLOG_LOCK = threading.RLock()
+
+
+def _serialised(fn):
+    """Run a method that touches self.prolog while holding _PROLOG_LOCK."""
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        with _PROLOG_LOCK:
+            return fn(*args, **kwargs)
+    return wrapper
 
 
 class InvalidDecisionDate(ValueError):
@@ -141,8 +170,9 @@ class EntitlementResult:
 class EntitlementEngine:
     def __init__(self, rules_path: str = RULES_PATH):
         from pyswip import Prolog
-        self.prolog = Prolog()
-        self.prolog.consult(rules_path)
+        with _PROLOG_LOCK:
+            self.prolog = Prolog()
+            self.prolog.consult(rules_path)
 
     # -- fact management ----------------------------------------------------
     def _retract_all(self) -> None:
@@ -204,6 +234,7 @@ class EntitlementEngine:
     # "2026-09-01'), pwned(z), foo('..." turned active_clause/3 into a
     # conjunction calling active_clause/2, which is a query-injection vector
     # even though no attempt succeeded in forging an outcome.
+    @_serialised
     def citation_for(self, clause: str) -> Citation:
         """Resolve a clause identifier to its instrument."""
         rows = list(self.prolog.query(
@@ -213,6 +244,7 @@ class EntitlementEngine:
         r = rows[0]
         return Citation(clause, str(r["C"]), str(r["D"]), str(r["W"]), str(r["S"]))
 
+    @_serialised
     def governing_clauses(self, on_date: str) -> dict:
         """The clause of each rule family that governed on the given date."""
         on_date = self._validated_date(on_date)
@@ -224,6 +256,7 @@ class EntitlementEngine:
                 out[fam] = str(rows[0]["C"])
         return out
 
+    @_serialised
     def instruments_in_force(self, on_date: str) -> list[dict]:
         """Every registered instrument, with whether it was in force on a date."""
         on_date = self._validated_date(on_date)
@@ -252,7 +285,13 @@ class EntitlementEngine:
         if not decision_date:
             return date.today().isoformat()
         text = str(decision_date).strip()
+        # date.fromisoformat() is not a format check: from Python 3.11 it also reads
+        # "20260901" and "2026-W36-2". Those are valid ISO 8601, but the registry is
+        # compared lexically and only YYYY-MM-DD sorts correctly, so require exactly
+        # that shape first, then let fromisoformat reject impossible calendar dates.
         try:
+            if not _ISO_DATE.fullmatch(text):
+                raise ValueError(text)
             parsed = date.fromisoformat(text)
         except ValueError:
             raise InvalidDecisionDate(
@@ -262,6 +301,7 @@ class EntitlementEngine:
                 f"the wrong law rather than fail.") from None
         return parsed.isoformat()
 
+    @_serialised
     def evaluate(self, app: dict, bank_decision: str,
                  deny_driver: Optional[str] = None,
                  decision_date: Optional[str] = None) -> EntitlementResult:

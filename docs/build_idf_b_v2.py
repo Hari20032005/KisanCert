@@ -9,13 +9,13 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
-import content as C
+import idf_b_content as C
 
 TPL = "/Users/hariharansundaramoorthy/Downloads/Invention_Disclosure_Format_B-3.docx"
 PROJ = "/Users/hariharansundaramoorthy/Documents/my projects/kisancert"
 OUT = os.path.join(PROJ, "docs", "IDF-B_KisanCert_22MIS0340_v2.docx")
 
-FONT, SZ = "Arial", 10.5
+FONT, SZ = "Arial", 11
 INK = RGBColor(0x1A, 0x1A, 0x1A)
 
 d = Document(TPL)
@@ -25,9 +25,9 @@ body = d.element.body
 # filled text runs to the edge of the sheet and reads as crammed. Widen both.
 # The header sits on its own offset and is unaffected.
 for _sec in d.sections:
-    _sec.bottom_margin = Inches(0.55)
-    _sec.right_margin = Inches(0.60)
-    _sec.left_margin = Inches(0.70)
+    _sec.bottom_margin = Inches(0.85)
+    _sec.right_margin = Inches(0.90)
+    _sec.left_margin = Inches(0.95)
 
 def runfmt(r, *, bold=False, italic=False, size=SZ, font=FONT, color=INK):
     r.bold, r.italic = bold, italic
@@ -39,7 +39,7 @@ def runfmt(r, *, bold=False, italic=False, size=SZ, font=FONT, color=INK):
     rf.set(qn("w:eastAsia"), font)
 
 def new_para(after, text="", *, bold=False, italic=False, size=SZ,
-             align=WD_ALIGN_PARAGRAPH.JUSTIFY, space_after=7, indent=0.0,
+             align=WD_ALIGN_PARAGRAPH.JUSTIFY, space_after=11, indent=0.0,
              hanging=None):
     """Build a fresh <w:p> and insert it after `after`.
 
@@ -52,7 +52,7 @@ def new_para(after, text="", *, bold=False, italic=False, size=SZ,
     para = Paragraph(p, d._body)
     pf = para.paragraph_format
     pf.space_after = Pt(space_after); pf.space_before = Pt(0)
-    pf.line_spacing = 1.16
+    pf.line_spacing = 1.45
     para.alignment = align
     if hanging is not None:
         pf.left_indent = Inches(indent + hanging)
@@ -79,7 +79,7 @@ def shade(cell, fill):
     sh.set(qn("w:fill"), fill)
     cell._tc.get_or_add_tcPr().append(sh)
 
-def new_table(after, rows, widths, *, size=8.8, header=True):
+def new_table(after, rows, widths, *, size=9.5, header=True):
     t = d.add_table(rows=len(rows), cols=len(rows[0]))
     borders(t)
     t.alignment = WD_TABLE_ALIGNMENT.LEFT
@@ -90,18 +90,24 @@ def new_table(after, rows, widths, *, size=8.8, header=True):
         for ci, val in enumerate(row):
             c = t.cell(ri, ci)
             c.text = ""
-            c.margin_left = Inches(0.06); c.margin_right = Inches(0.05)
-            c.margin_top = Inches(0.02); c.margin_bottom = Inches(0.02)
+            c.margin_left = Inches(0.11); c.margin_right = Inches(0.10)
+            c.margin_top = Inches(0.07); c.margin_bottom = Inches(0.07)
             p = c.paragraphs[0]
-            p.paragraph_format.space_after = Pt(1)
+            p.paragraph_format.space_after = Pt(2)
+            p.paragraph_format.line_spacing = 1.25
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
             runfmt(p.add_run(str(val)), bold=(header and ri == 0), size=size)
     for ci, w in enumerate(widths):
         t.columns[ci].width = Inches(w)
         for r in t.rows:
             r.cells[ci].width = Inches(w)
+    for _r in t.rows:                       # never split a row across pages
+        _trPr = _r._tr.get_or_add_trPr()
+        _trPr.append(OxmlElement("w:cantSplit"))
     after.addnext(t._tbl)
-    return t._tbl
+    # a table that butts straight into the next paragraph reads as crowded
+    gap, _g = new_para(t._tbl, "", size=5, space_after=0)
+    return gap
 
 def add_picture_after(after, path, caption, width_in):
     el, para = new_para(after, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=2)
@@ -150,8 +156,10 @@ def fill(head, blocks):
         if kind == "p":
             cur, _ = new_para(cur, blk[1], **(blk[2] if len(blk) > 2 else {}))
         elif kind == "h":
-            cur, _ = new_para(cur, blk[1], bold=True, space_after=3,
-                              align=WD_ALIGN_PARAGRAPH.LEFT)
+            cur, _p = new_para(cur, blk[1], bold=True, space_after=4,
+                               align=WD_ALIGN_PARAGRAPH.LEFT)
+            _p.paragraph_format.space_before = Pt(12)
+            _p.paragraph_format.keep_with_next = True
         elif kind == "b":
             cur, _ = new_para(cur, "•  " + blk[1], indent=0.12, hanging=0.17)
         elif kind == "n":
@@ -170,7 +178,7 @@ fill("Field /Area of invention", [("p", t) for t in C.FIELD])
 
 # 3 Prior art
 fill("Prior Patents and Publications",
-     [("tbl", C.PRIOR_ART, [0.30, 1.75, 2.30, 2.65], 8.1),
+     [("tbl", C.PRIOR_ART, [0.30, 1.78, 1.98, 2.34], 9.0),
       ("p", C.PRIOR_ART_NOTE, dict(space_after=4))])
 
 # 4 Summary and background
@@ -197,7 +205,7 @@ fill("Description of the invention", blocks)
 # 8 Experimental validation
 fill("Experimental validation",
      [("p", t) for t in C.VALIDATION_INTRO]
-     + [("tbl", C.VALIDATION_TABLE, [1.55, 3.00, 2.45], 8.7)]
+     + [("tbl", C.VALIDATION_TABLE, [1.45, 2.60, 2.35], 9.2)]
      + [("p", t) for t in C.VALIDATION_NOTES])
 
 # 9 What needs protection
@@ -242,11 +250,68 @@ runfmt(pp.add_run("✓ TRL %d" % C.TRL["level"]), bold=True, size=9,
        color=RGBColor(0x00, 0x00, 0x00))
 print("ticked TRL %d at column %d" % (C.TRL["level"], col))
 
+# keep the TRL grid whole; it was spilling two rows onto a page of its own
+for _r in trl.rows:
+    _trPr = _r._tr.get_or_add_trPr()
+    _trPr.append(OxmlElement("w:cantSplit"))
+
+# the grid's trailing blank row was spilling onto a sheet of its own, taking
+# the end-of-document marker with it
+_last = trl.rows[-1]
+if not "".join(c.text for c in _last.cells).strip():
+    _last._tr.getparent().remove(_last._tr)
+
+# The grid's cells carry the template's own paragraph spacing, which opens a
+# blank line between every wrapped word and pushed the grid to the foot of the
+# page, leaving the end-of-document marker stranded on a sheet of its own.
+# Close the cell leading up. No text changes.
+for _ri, _r in enumerate(trl.rows):
+    for _c in _r.cells:
+        _c.margin_top = Inches(0.03)
+        _c.margin_bottom = Inches(0.03)
+        for _cp in _c.paragraphs:
+            _cpf = _cp.paragraph_format
+            _cpf.space_before = Pt(0)
+            _cpf.space_after = Pt(0)
+            _cpf.line_spacing = 1.0
+            # the descriptor columns wrap over eight or nine lines at 9pt and
+            # are what makes the grid tall enough to push the end marker onto
+            # a page of its own
+            # the band headings and the TRL numbers carry the answer, so
+            # they keep their size; only the descriptors below shrink
+            if _ri >= 2:
+                for _run in _cp.runs:
+                    _run.font.size = Pt(7.5)
+
 # a heading stranded at the foot of a page looks careless
 for para in d.paragraphs:
     txt = para.text.strip()
     if any(txt.startswith(h) for h in HEADINGS):
-        para.paragraph_format.keep_with_next = True
+        pf = para.paragraph_format
+        pf.space_before = Pt(13)      # a clear break before each new section
+        pf.space_after = Pt(8)
+        pf.keep_with_next = True
+
+# The template carries a section break inside the "What aspect(s)..." heading
+# paragraph itself. In Word a paragraph holding a sectPr is the LAST paragraph
+# of its section, so that heading was being pushed onto a page of its own with
+# the claims following it overleaf. Both sections share the same page setup,
+# so move the break back one paragraph: the section structure is preserved and
+# the heading becomes an ordinary paragraph that keep_with_next can hold to its
+# text.
+_paras = d.paragraphs
+for _i, _p in enumerate(_paras):
+    _pPr = _p._p.find(qn("w:pPr"))
+    if _pPr is None:
+        continue
+    _sect = _pPr.find(qn("w:sectPr"))
+    if _sect is None or _i == 0:
+        continue
+    _prev = _paras[_i - 1]
+    _prevPr = _prev._p.get_or_add_pPr()
+    _pPr.remove(_sect)
+    _prevPr.append(_sect)
+    print("moved section break off %r" % _p.text.strip()[:42])
 
 d.save(OUT)
 print("saved:", OUT)

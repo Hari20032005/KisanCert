@@ -7,7 +7,7 @@ from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.enum.shapes import MSO_SHAPE
 
-PROJ = "/Users/hariharansundaramoorthy/Documents/my projects/kisancert"
+PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the repository root
 # Set KISANCERT_BW=1 to build the version for a black-and-white print:
 # the figures come from docs/figures_bw, where fills have been remapped
 # onto separated greys rather than merely desaturated.
@@ -301,8 +301,9 @@ table(sl, 0.72, y + 0.02, W - 1.44, [
    "Clause binding accuracy on the deployment path", "100%  (n = 1000)"],
   ["O4", "Stop an unlawful refusal; never create one",
    "Gate effectiveness and approval preservation", "56/56 and 665/665"],
-  ["O5", "Certificate verifiable offline, without the lender's model or data",
-   "Tamper detection rate", "100%  (100/100)"],
+  ["O5", "Certificate a holder of the public key can verify offline, without "
+         "the lender's model or data",
+   "No false negatives for edits by a party without the key", "100%  (100/100)"],
   ["O6", "Build the population from real government statistics",
    "Corpus marginals reproduce published figures", "within 0.94 points"],
   ["O7", "Reproduce an assessment after the law has moved on",
@@ -318,7 +319,8 @@ table(sl, 0.72, y + 0.05, W - 1.44, [
    "Sergot et al. 1986; Bench-Capon 2012; Palmirani & Vitali 2011",
    "Statute can be run as a program; isomorphism with the source is the "
    "discipline",
-   "Encodes one version; does not bind a live decision to it"],
+   "Models change over time, but stops short of binding a live lending "
+   "decision to the version in force"],
   ["Compliance reasoning",
    "Governatori & Rotolo 2010; Hashmi et al. 2018",
    "Defeasible logic separates binding from overridable obligations",
@@ -326,7 +328,8 @@ table(sl, 0.72, y + 0.05, W - 1.44, [
   ["Neuro-symbolic integration",
    "Besold et al. 2017; Garcez & Lamb 2023",
    "Taxonomies for coupling a learned component to a symbolic one",
-   "No safety asymmetry; permits an integration that worsens an outcome"],
+   "None of the legal systems reviewed restricts its intervention to "
+   "applicant-favourable moves"],
   ["Explanation and accountability",
    "LIME 2016; SHAP 2017; Rudin 2019; Wachter et al. 2018",
    "Attribution methods, and the argument for interpretable models in "
@@ -335,17 +338,18 @@ table(sl, 0.72, y + 0.05, W - 1.44, [
 ], [2.35, 2.95, 3.5, 3.05], size=12, rowh=1.02)
 
 # ========================= 7 · THE GAP =====================================
-sl, y = slide("The gap no reviewed work occupies",
+sl, y = slide("The gap in the sixteen works reviewed",
     notes="This is the slide to slow down on. Three properties, each present "
-          "somewhere in the literature, none present together. That "
-          "intersection is the contribution.")
+          "somewhere in the literature, none present together in the sixteen "
+          "works I reviewed. Say 'to the best of my search': found none is "
+          "not proof of none. That conjunction is the contribution.")
 cols = [
  ("Bound to a provision", "as it stood on the decision date",
-  "Legal informatics encodes the rule but not the live decision, and mostly "
-  "not the date."),
- ("Never worsens the applicant", "a structural guarantee, not a tuning choice",
-  "Neuro-symbolic architectures supply no asymmetry; an integration may leave "
-  "the applicant worse off."),
+  "Legal informatics has modelled how norms change over time, but stops short "
+  "of binding one lending decision to the version in force and certifying it."),
+ ("A one-way gate", "no code path turns an approval into a refusal",
+  "Among the legal neuro-symbolic systems reviewed, none restricts its "
+  "intervention to applicant-favourable moves. Its only cost: review latency."),
  ("Verifiable by a third party", "without the lender's model or data",
   "Post-hoc explanation requires the model, which the farmer and the "
   "ombudsman do not have."),
@@ -361,8 +365,9 @@ for i, (h, sub, body) in enumerate(cols):
     para(tf, sub, size=13, color=EARTH, space_after=11)
     para(tf, body, size=14, color=MUTED, space_after=0, line=1.12)
 callout(sl, 0.72, y + 3.30, W - 1.44,
-  "No reviewed work produces all three at once, for one credit decision. That "
-  "intersection is what this project builds.", size=17, tone=EARTH)
+  "Each has prior art. Among the sixteen works reviewed, none combines all "
+  "three for one credit decision, and I found none elsewhere. That "
+  "conjunction is what this project builds.", size=17, tone=EARTH)
 
 # ========================= 8 · ARCHITECTURE ================================
 sl, y = slide("System architecture",
@@ -412,16 +417,18 @@ callout(sl, 0.72, y + 3.32, W - 1.44,
 sl, y = slide("The one-directional gate",
   "It can stop a refusal. It has no path by which an approval becomes a refusal.",
   notes="Say plainly why this matters: a compliance auditor that can turn an "
-        "approval into a refusal is unsafe at any accuracy. This is a "
-        "structural property of the control flow, not a threshold, and it was "
-        "measured over the whole corpus rather than asserted.")
+        "approval into a refusal is unsafe at any accuracy. This is a design "
+        "invariant of the control flow, not a threshold or a statistical "
+        "property. The corpus count is a regression check on it, and a "
+        "property test searches random inputs for a counter-example.")
 picture(sl, os.path.join(DIAG, "fig2_gate.png"), y=y + 0.02, max_w=8.3,
         max_h=3.65, x=0.72)
 stat(sl, 9.35, y + 0.35, "56 / 56", "unlawful refusals\nstopped", w=3.3, vsize=38)
-stat(sl, 9.35, y + 1.95, "665 / 665", "approvals never\nworsened", w=3.3, vsize=38)
+stat(sl, 9.35, y + 1.95, "665 / 665", "approvals never turned\ninto refusals", w=3.3, vsize=38)
 callout(sl, 0.72, y + 3.85, W - 1.44,
-  "Measured over the full corpus, not asserted. The gate is the property that "
-  "makes a compliance auditor safe to place in front of a lending decision.",
+  "A design invariant, checked over the corpus and by a property test over "
+  "random inputs. It makes a compliance auditor safe to place in front of a "
+  "lending decision; its only cost to an applicant is review latency.",
   size=16)
 # ========================= 11 · SAME FACTS, TWO DATES ======================
 sl, y = slide("The same facts, judged on two dates",
@@ -440,18 +447,23 @@ table(sl, 2.35, y + 3.42, 8.6, [
 ], [3.5, 2.5, 2.6], size=13.5, rowh=0.42, headh=0.38)
 
 # ========================= 12 · THE CERTIFICATE ============================
-sl, y = slide("A certificate anyone can verify, offline",
-  "SHA-256 hash chain, Ed25519 signature, append-only ledger",
+sl, y = slide("A signed certificate a third party can check",
+  "SHA-256 hash chain, Ed25519 signature, tamper-evident ledger",
   notes="Each record's fingerprint includes the previous record's, so "
         "altering anything breaks the chain from that point on. The key "
-        "point for a farmer: verification needs the certificate and a "
-        "32-byte public key. It does not need the bank's model, the bank's "
-        "data, the bank's cooperation, or an internet connection.")
+        "point for a farmer: verification needs the certificate and the "
+        "issuer's 32-byte public key. It does not need the bank's model, "
+        "data or cooperation, and a Python caller can run it offline. Be "
+        "exact about the limits: the verifier never takes its key from the "
+        "certificate; truncating the ledger or re-issuing a record by the "
+        "key holder needs third-party copies or an anchored head; and this "
+        "is not Certificate Transparency, which has Merkle proofs, monitors "
+        "and witnesses.")
 picture(sl, os.path.join(DIAG, "fig3_certificate.png"), y=y + 0.02,
         max_w=8.0, max_h=3.55, x=0.72)
 items = [
  [("Three-state verification. ", True), ("intact, altered, or unattributable "
-  "— a missing key is not the same as tampering.", False)],
+  "(unverified). A key printed on the certificate is never trusted.", False)],
  [("Dated key registry. ", True), ("rotation and revocation; the key id sits "
   "inside the signed payload, so a record cannot be re-attributed.", False)],
  [("Reproducible. ", True), ("re-running after the registry gains later law "
@@ -463,7 +475,7 @@ for i, it in enumerate(items):
     p = rich(tf, [("•  ", False, GREEN_MD)] + it, size=14, first=(i == 0),
              line=1.1)
     p.space_after = Pt(14)
-stat(sl, 9.05, y + 3.20, "100 / 100", "mutations detected", w=3.6, vsize=34)
+stat(sl, 9.05, y + 3.20, "100 / 100", "edits caught (no key held)", w=3.6, vsize=34)
 
 # ========================= 13 · TWO READERS ================================
 sl, y = slide("Two readers, two interfaces",
@@ -539,7 +551,7 @@ table(sl, 0.72, y + 0.05, W - 1.44, [
 ], [3.0, 4.6, 2.2, 2.1], size=13, rowh=0.80)
 stat(sl, 0.85, y + 3.05, "0.94 pts", "largest deviation from\nmeasured access", w=2.6, vsize=32)
 stat(sl, 3.70, y + 3.05, "87.95 / 86.07", "corpus vs AgCensus\nsmall & marginal share", w=3.1, vsize=26)
-stat(sl, 7.05, y + 3.05, "0.8219", "AUC on real repayment\noutcomes", w=2.6, vsize=32)
+stat(sl, 7.05, y + 3.05, "0.82 | 0.79", "German Credit AUC: one\nsplit | mean of 100", w=2.6, vsize=24)
 stat(sl, 9.90, y + 3.05, "0.65", "AUC in-domain, against\na modelled label", w=2.6,
      vsize=32, color=MUTED)
 # ========================= 16 · EVALUATION =================================
@@ -555,8 +567,9 @@ table(sl, 0.72, y + 0.02, W - 1.44, [
    "22 cases written by hand from instrument text", "22 / 22", "Strongest"],
   ["B", "Corpus consistency", "Prolog engine vs a Python mirror, n = 1000",
    "100% on all nine measures", "Consistency only"],
-  ["C", "Certificate integrity", "100 mutations across six payload fields",
-   "100 / 100 detected", "Strong"],
+  ["C", "Certificate integrity",
+   "100 edits across six payload fields by a party without the key",
+   "100 / 100 detected", "By construction"],
   ["D", "Temporal correctness",
    "Governing clause at every registry boundary; outcome by date",
    "53 / 53  and  13 / 13", "Strong"],
@@ -566,11 +579,11 @@ table(sl, 0.72, y + 0.02, W - 1.44, [
    "5 / 5 byte-identical", "Strong"],
 ], [0.45, 2.6, 4.5, 2.6, 1.75], size=13, rowh=0.52)
 r = y + 3.72
-stat(sl, 0.85, r, "345", "automated tests", w=2.3, vsize=40)
-stat(sl, 3.30, r, "19", "defects found and fixed", w=2.3, vsize=40)
+stat(sl, 0.85, r, "566", "automated tests", w=2.3, vsize=40)
+stat(sl, 3.30, r, "19 + 4", "defects fixed (+4 from a\npre-review audit)", w=2.3, vsize=34)
 stat(sl, 5.75, r, "5.4 ms", "median audit latency", w=2.3, vsize=36)
 stat(sl, 8.20, r, "14", "instruments encoded", w=2.3, vsize=40)
-stat(sl, 10.65, r, "9,200", "lines of Python\nand Prolog", w=2.3, vsize=34)
+stat(sl, 10.65, r, "10,700", "lines of Python\nand Prolog", w=2.3, vsize=34)
 
 # ========================= 17 · DEFECT 16 ==================================
 sl, y = slide("A defect that defeated the system's own purpose",
@@ -675,12 +688,12 @@ para(_tf(tb), "Where the project stands", size=34, bold=True, color=WHITE,
 rect(sl, 1.18, 1.72, 2.6, 0.03, EARTH)
 rows = [("All 15 requirements from the Review-1 proposal",
          "implemented and evidenced"),
-        ("345 automated tests, six evaluation tracks",
-         "22/22 golden cases; 100/100 tamper; 53/53 boundaries"),
+        ("566 automated tests, six evaluation tracks",
+         "22/22 golden cases; 100/100 edits caught; 53/53 boundaries"),
         ("14 dated instruments, 7 of 7 families chained",
          "a decision judged against the law of its own day"),
-        ("19 defects found and fixed",
-         "four of them a silent fallback where a refusal was needed")]
+        ("19 defects found and fixed, plus 4 from a pre-review audit",
+         "four of the 19 a silent fallback")]
 tf = _tf(box(sl, 1.15, 1.95, 11.2, 2.5))
 for i, (a, b) in enumerate(rows):
     p = rich(tf, [("✓   ", False, RGBColor(0x8F, 0xD0, 0xA8)),
@@ -694,13 +707,14 @@ para(tf, "Next", size=15, bold=True, color=EARTH, font=HEAD, first=True,
      space_after=7)
 para(tf, "A second reader to write expected outcomes from circular text, so "
      "the reading of the law is not one person's work  ·  native-speaker "
-     "verification of the four translations  ·  a lender adapter and "
+     "verification of the four translations  ·  an externally anchored "
+     "ledger head  ·  a lender adapter and "
      "anonymised live decision records — the defined step from TRL 4 to "
      "TRL 5", size=14, color=RGBColor(0xC8, 0xDA, 0xCE), space_after=0,
      line=1.18)
 tf = _tf(box(sl, 1.15, 6.42, 11.2, 0.6))
 para(tf, "The rules already protect these farmers. The gap was that nobody "
-     "checked. Now something does — and it can prove it.",
+     "checked. Now something does, and leaves a signed record.",
      size=16, bold=True, color=WHITE, font=HEAD, first=True, space_after=0)
 sl.notes_slide.notes_text_frame.text = (
  "Close on the honesty, not on a recovery. The last line is the thesis of "

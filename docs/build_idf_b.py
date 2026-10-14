@@ -758,7 +758,7 @@ table([
      "04-09-2020 to\n31-03-2025", "binding"],
     ["PSL-25", "RBI (Priority Sector Lending - Targets and Classification) "
      "Directions, 2025, RBI/FIDD/2024-25/128, "
-     "FIDD.CO.PSD.BC.No.12/04.09.001/2024-25, dated 24-03-2025. Paragraph "
+     "FIDD.CO.PSD.BC.No.13/04.09.001/2024-25, dated 24-03-2025. Paragraph "
      "9.1(A) is farm credit to individual farmers, item (v) being KCC loans; "
      "paragraph 9.4 defines small and marginal farmers at up to two hectares, "
      "with landless tenant farmers, oral lessees and share croppers included, "

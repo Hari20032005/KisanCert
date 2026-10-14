@@ -415,6 +415,39 @@ def test_certificate_tamper_detected(ca, audit, field):
     assert not verify_certificate(cert, cert["issuer_pubkey"])["ok"]
 
 
+def test_a_browser_round_trip_does_not_look_like_tampering(ca, audit):
+    """A certificate re-serialised by a JSON implementation that has one number
+    type must still verify.
+
+    `landholding_hectares` is 0.0 for every landless applicant. Python encodes
+    that as "0.0" and JavaScript as "0", so the console's own Verify button
+    reported untouched certificates as *altered* -- on the flagship case, in
+    front of whoever was being shown it. The canonical form folds integral
+    floats, so both encodings hash alike.
+    """
+    cert = ca.issue(audit)
+    assert cert["payload"]["landholding_hectares"] == 0.0
+
+    def as_javascript_would(o):
+        if isinstance(o, float) and o.is_integer():
+            return int(o)
+        if isinstance(o, dict):
+            return {k: as_javascript_would(v) for k, v in o.items()}
+        if isinstance(o, list):
+            return [as_javascript_would(v) for v in o]
+        return o
+
+    round_tripped = as_javascript_would(cert)
+    assert round_tripped["payload"]["landholding_hectares"] == 0
+    res = verify_certificate(round_tripped, cert["issuer_pubkey"])
+    assert res["ok"], res["reasons"]
+    assert res["integrity"] == "intact"
+
+    # And a real edit is still caught through the same round trip.
+    round_tripped["payload"]["final_decision"] = "approve"
+    assert not verify_certificate(round_tripped, cert["issuer_pubkey"])["ok"]
+
+
 def test_chain_verifies_and_detects_break(ca, audit):
     for i in range(3):
         ca.issue(dict(audit, app_id=f"CHAIN-{i}"))
@@ -557,7 +590,7 @@ _AUDIT_STUB = {
     "citation": "Master Circular - Kisan Credit Card (KCC) Scheme",
     "citation_date": "2018-07-04", "authority_weight": "binding",
     "source_status": "verified", "predicate": "test", "observed": 0,
-    "threshold": None, "margin": None, "redressal_channel": "Banking Ombudsman",
+    "threshold": None, "margin": None, "redressal_channel": "RBI Ombudsman",
     "gated": True, "gate_rationale": "test", "ground": "landholding",
     "ground_source": "recorded_reason_code", "ground_inferred": False,
     "decision_date": "2026-09-01", "law_as_at": "2026-09-01",
@@ -1076,7 +1109,11 @@ def test_a_chain_with_a_real_edit_is_reported_as_broken(tmp_path):
 # recorded the malformed string as the law applied.
 # ---------------------------------------------------------------------------
 _BAD_DATES = ["garbage", "01/09/2026", "09-01-2026", "9999-99-99", "2026-02-30",
-              "2026-13-01", "20260901", "2026/09/01", "'); pwned(x", "0"]
+              "2026-13-01", "20260901", "2026/09/01", "'); pwned(x", "0",
+              # Python 3.11+ date.fromisoformat() reads these as 2026-09-01. They are
+              # valid ISO 8601 but are not the YYYY-MM-DD the rule base compares lexically.
+              "2026-W36-2", "2026W362", "2026-9-1", "2026-09-01T00:00:00",
+              "\uff12\uff10\uff12\uff16-\uff10\uff19-\uff10\uff11"]
 
 
 @pytest.mark.parametrize("bad", _BAD_DATES)
@@ -1094,6 +1131,12 @@ def test_registry_lookups_refuse_a_malformed_date_too(engine, bad):
         engine.governing_clauses(bad)
     with pytest.raises(InvalidDecisionDate):
         engine.instruments_in_force(bad)
+
+
+def test_a_padded_iso_date_is_accepted_and_normalised(engine):
+    """Surrounding whitespace is tolerated, but only the canonical text reaches the rules."""
+    r = engine.evaluate(dict(_BASE_APP), bank_decision="approve", decision_date=" 2026-09-01 ")
+    assert r.law_as_at == "2026-09-01"
 
 
 def test_the_indian_date_format_no_longer_strands_a_protected_farmer(engine):
@@ -1510,7 +1553,7 @@ def _payload(**over):
         "citation": "Master Circular - Kisan Credit Card (KCC) Scheme, RBI/2018-19/10",
         "law_as_at": "2026-09-01", "decision_date": "2026-09-01",
         "ground": "landholding", "recorded_reason_code": "no_land_title",
-        "ground_supported": None, "redressal_channel": "Banking Ombudsman",
+        "ground_supported": None, "redressal_channel": "RBI Ombudsman",
         "violations": [],
     }
     base.update(over)
