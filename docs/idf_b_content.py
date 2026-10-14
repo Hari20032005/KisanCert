@@ -234,8 +234,8 @@ OBJECTIVES = [
  "into a refusal is unsafe at any accuracy.",
  "Rank conflicting sources of authority, so that a binding RBI direction "
  "overrides a state advisory, which overrides the lender's internal policy.",
- "Issue a certificate that a third party can verify offline, holding neither "
- "the lender's model nor its data.",
+ "Issue a certificate that a third party holding the issuer's public key can "
+ "verify offline, without the lender's model or data.",
  "Make an assessment reproduce exactly after the registry has been extended "
  "with later law, so that a record issued years ago can still be checked "
  "against the law that governed it.",
@@ -321,10 +321,13 @@ DESCRIPTION = [
 
  ("6. Verification, and two readers",
   "Verification takes a certificate and a public key and returns one of three "
-  "answers: intact, altered, or unattributable. The third state matters. A "
-  "record signed by a key the verifier does not hold is not the same thing as "
-  "a record that has been tampered with, and conflating them would be a defect "
-  "in its own right. Two interfaces consume the output. A caseworker console "
+  "answers: intact, altered, or unattributable. The third state means "
+  "unverified: the contents match the hash, but no key the verifier trusts "
+  "checks the signature. A record whose key the verifier does not hold is not "
+  "the same thing as a record that has been tampered with, but it is not shown "
+  "to be intact either, because anyone who edits a record can recompute its "
+  "hash. The verifier therefore never takes the key from the certificate "
+  "itself. Two interfaces consume the output. A caseworker console "
   "shows clause identifiers, the registry and the ledger. A separate page "
   "renders the certificate for the applicant on a phone, in five languages, "
   "with a QR code an officer can scan. The citation is deliberately left in "
@@ -360,13 +363,14 @@ VALIDATION_TABLE = [
   "5 of 5, payload byte-identical"],
  ["Gate behaviour",
   "Whether protection fires when it should, and whether an approval is ever "
-  "worsened", "56 of 56 protected; 665 of 665 approvals untouched"],
+  "turned into a refusal", "56 of 56 protected; 665 of 665 approvals untouched"],
  ["Risk model benchmark",
   "The stand-in model on real repayment outcomes (UCI German Credit, n=1000)",
-  "AUC 0.8219; in-domain against a modelled label, AUC 0.65"],
+  "AUC 0.82 on one split, about 0.79 over 100 random splits; in-domain "
+  "against a modelled label, AUC 0.65"],
  ["Latency", "Single audit, warm engine, 200 runs", "5.4 ms median, 6.0 ms at p95"],
  ["Automated tests", "Unit, regression and property tests across every module",
-  "345 passing"],
+  "566 passing"],
 ]
 
 VALIDATION_NOTES = [
@@ -429,8 +433,9 @@ PROTECTION = [
 
  ("B. The one-directional constraint as a structural feature",
   "That the reconciliation step is incapable, by construction rather than by "
-  "configuration, of producing an outcome worse for the applicant than the "
-  "lender's own decision. I regard this as independently claimable because it "
+  "configuration, of converting an approval into a refusal; its only action on "
+  "a refusal is to escalate it to human review, whose only possible cost to the "
+  "applicant is delay. I regard this as independently claimable because it "
   "is what makes the system safe to place in front of a live lending decision, "
   "and because the obvious implementations of a rules-plus-model "
   "reconciliation do not have it."),

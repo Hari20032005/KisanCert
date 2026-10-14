@@ -26,7 +26,7 @@ OUT = os.path.join(HERE, "KisanCert_Explained.pdf")
 
 # --- the figures, in one place so they can be checked -----------------------
 F = dict(
-    tests=345, golden=22, real_cases=8, real_addressed=6, real_gaps=2,
+    tests=566, golden=22, real_cases=8, real_addressed=6, real_gaps=2,
     instruments=14, clause_ids=24, families=7, defects=19,
     nss_households="58,035", agcensus="146.45 million",
     german=1000, auc_real="0.82", auc_domain="0.65",
@@ -36,7 +36,7 @@ F = dict(
     dev_access="0.94", dev_size="0.57",
     b2_ground="74.0", b2_binding="94.5",
     boundaries=53, outcomes=13, repro=5, tamper="100/100",
-    latency="5.4", p95="6.0", chain_ms=77, corpus=5000, loc="9,192",
+    latency="5.4", p95="6.0", chain_ms=77, corpus=5000, loc="10,738",
     languages=5, states=28,
 )
 
@@ -313,8 +313,9 @@ def story():
         "resolving to a real circular that was <b>in force on that date</b>;",
         "<b>blocks</b> the refusal before issuance if the ground is impermissible, "
         "and escalates the case to a human;",
-        "issues a <b>hash-chained, digitally signed certificate</b> that anyone can "
-        "verify offline, without the lender's model or data.",
+        "issues a <b>hash-chained, digitally signed certificate</b> that a holder of "
+        "the issuer's public key can verify offline, without the lender's model or "
+        "data.",
     ]))
     a(P("It also catches breaches that survive an approval — collateral demanded "
         "below the statutory ceiling, or interest charged above the concessional rate."))
@@ -355,7 +356,7 @@ def story():
         "L4  CERTIFICATE           Append to a tamper-evident ledger, signed.",
         "  |",
         "  v",
-        "L5  VERIFICATION          Anyone can check it later, offline.",
+        "L5  VERIFICATION          A holder of the public key can check it later.",
         "  |",
         "  v",
         "L6  INTERFACE             Caseworker console + farmer's certificate",
@@ -454,13 +455,16 @@ def story():
         "said yes but a prudential ground happened to hold, the system flipped it to "
         "no. That is wrong twice over: a bank may lend to whomever it likes, and a "
         "permitted reason to refuse never requires refusing."))
-    ex(CALLOUT("<b>A compliance auditor that can leave the applicant worse off than "
-               "the bank did is not a compliance auditor.</b>", GOOD))
+    ex(CALLOUT("<b>The auditor can only let a decision stand or escalate a refusal. "
+               "No code path turns an approval into a refusal; its only cost to an "
+               "applicant is review latency.</b>", GOOD))
 
     a(P("L4 · The certificate", "h2"))
-    a(P("Every audited decision is written to an append-only ledger as a record that "
+    a(P("Every audited decision is written to a ledger as a record that "
         "is <b>hash-chained</b> (each record's fingerprint includes the previous "
-        "record's) and <b>Ed25519-signed</b>."))
+        "record's) and <b>Ed25519-signed</b>. It is tamper-evident against anyone "
+        "who cannot re-sign it; whoever holds the key could still truncate it, which "
+        "only third-party copies or an anchored head would reveal."))
     ex(CALLOUT("<b>Analogy.</b> A bound register where each page quotes the previous "
                "page's serial number. Tear out or alter a page and every page after "
                "it stops matching. The signature is the issuer's seal on top."))
@@ -469,17 +473,23 @@ def story():
         "signed payload, so a record cannot later be re-attributed."))
 
     a(P("L5 · Verification", "h2"))
-    a(P("To verify a certificate you need <b>only the certificate and a 32-byte "
-        "public key</b>. No access to the bank's model, its training data, or the "
-        "rule base. No internet. The verifier gives one of three answers:"))
+    a(P("To verify a certificate you need <b>only the certificate and the issuer's "
+        "32-byte public key</b>. No access to the bank's model, its training data, or "
+        "the rule base, and a Python caller needs no internet. The verifier never "
+        "takes its key from the certificate itself, because a forger would print "
+        "their own. It gives one of three answers:"))
     ex(TBL([
         ["Verdict", "Meaning"],
-        ["intact", "Contents match the hash and the signature checks out"],
-        ["altered", "The record was edited after it was issued"],
-        ["unattributable", "Nothing was edited, but the issuing key is not available"],
+        ["intact", "Contents match the hash and the signature checks out under a "
+                   "trusted key"],
+        ["altered", "The contents no longer match the hash: the record was edited"],
+        ["unattributable", "<b>Unverified.</b> The hash matches, but no trusted key "
+                           "checks the signature"],
     ], [34, 131]))
-    a(P("Reporting the third as the second would accuse someone of tampering when the "
-        "only thing missing is a key.", "cap"))
+    a(P("The third is not “nothing was edited”: anyone who edits a record can "
+        "recompute its hash, and a genuine record with a missing key looks the same "
+        "as a forgery. The verifier says it cannot establish integrity or origin.",
+        "cap"))
 
     a(P("L6 · Two interfaces, two readers", "h2"))
     a(P("<b>The caseworker console</b> is dense on purpose — clause identifiers, "
@@ -629,7 +639,8 @@ def story():
         ["B2 · Corpus, ground inferred",
          "The price of having no reason code",
          f"{F['b2_binding']}% binding, {F['b2_ground']}% ground match"],
-        ["C · Certificate integrity", "Can an edited record be detected?",
+        ["C · Certificate integrity",
+         "Is an edit by someone without the key detected? (by construction)",
          f"<b>{F['tamper']}</b>"],
         ["D · Law in force",
          "Is the right rule picked at every date boundary?",
@@ -646,8 +657,9 @@ def story():
         ["Automated tests", f"{F['tests']} passing"],
         ["Real reported cases", f"{F['real_addressed']} of {F['real_cases']} "
                                 f"addressed, {F['real_gaps']} known gaps"],
-        ["Risk model on real repayment outcomes", f"AUC {F['auc_real']} "
-                                                  f"(UCI German Credit)"],
+        ["Risk model on real repayment outcomes", f"AUC {F['auc_real']} on one "
+                                                  f"split; about 0.79 over 100 "
+                                                  f"splits (UCI German Credit)"],
         ["Risk model in-domain, modelled label", f"AUC {F['auc_domain']}"],
         ["Single audit, end to end", f"{F['latency']} ms (p95 {F['p95']} ms)"],
         ["Ledger of 200 certificates, full verification", f"{F['chain_ms']} ms"],
@@ -725,8 +737,9 @@ def story():
          f"within {F['dev_access']} percentage points."),
         ("Where is the “neuro” in neuro-symbolic?",
          f"The neural model is the thing being audited, not the contribution. It "
-         f"stands in for the bank's existing risk engine. Its AUC on real repayment "
-         f"data is {F['auc_real']}; in-domain it is {F['auc_domain']} on a modelled "
+         f"stands in for the bank's existing risk engine. Its AUC on real German "
+         f"repayment data is {F['auc_real']} on one split and about 0.79 over 100 "
+         f"random splits; in-domain it is {F['auc_domain']} on a modelled "
          f"label, which says nothing about the world and is reported as such."),
         ("What stops a bank from simply lying about the reason?",
          "Nothing, and that is the honest limit. The system checks the stated ground. "
@@ -758,8 +771,8 @@ def story():
         "decision is judged against the law of the day it was made. It takes the "
         "reason the bank recorded, tests it against the governing provision, blocks "
         "the refusal if the reason is not allowed, and issues a tamper-evident signed "
-        "certificate the farmer can carry to a grievance forum and anyone can verify "
-        "offline.", "quote"))
+        "certificate the farmer can carry to a grievance forum and a holder of the "
+        "issuer's public key can verify offline.", "quote"))
     a(P("It is validated six ways, including 22 cases hand-written from the circulars "
         "and eight reconstructed from real reported incidents. I found and fixed 19 "
         "defects — the worst was a date written in the normal Indian format "

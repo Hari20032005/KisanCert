@@ -743,7 +743,7 @@ One branch can change the outcome, and only when the bank **denied**. Everything
 stands as the lender decided it.
 
 **There is no code path from approve to deny.** Not a threshold, not a setting — a
-structural fact about the control flow that anyone can read in ten seconds.
+design invariant of the control flow that you can read in ten seconds.
 
 Why it matters: a compliance auditor that could turn an approval into a refusal would be
 **unsafe at any accuracy**. Let us not take that on faith.
@@ -772,7 +772,7 @@ print(f"  approvals turned into refusals: {worsened}   <- must be 0")
 md(r"""
 That is the whole input space of the gate, exhaustively. But the gate is only safe if the
 *pipeline around it* is too, so the evaluation also measures it over the full corpus:
-**approvals never worsened, 665 of 665; unlawful refusals stopped, 56 of 56.**
+**approvals never turned into refusals, 665 of 665; unlawful refusals stopped, 56 of 56.**
 """)
 # ===================== 9 · THE CERTIFICATE ================================
 md(r"""
@@ -852,7 +852,7 @@ TRACKS = [
  ("B", "Corpus consistency", "Prolog engine vs an independent Python mirror, n=1000",
        "100% on nine measures", "consistency check, NOT validation"),
  ("C", "Certificate integrity", "100 mutations across six payload fields",
-       "100 / 100 detected", "strong"),
+       "100 / 100 detected", "by construction"),
  ("D", "Temporal correctness", "governing clause at every registry boundary",
        "53/53 and 13/13", "strong"),
  ("E", "Corpus calibration", "corpus marginals vs NSS 77 and AgCensus",
