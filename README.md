@@ -472,6 +472,26 @@ each is now covered by a regression test.
 | 17 | Submitting a non-certificate to `/api/verify` raised `KeyError` and returned 500 — "this cannot be checked" reported as a server fault | `require_certificate_shape` raises `MalformedCertificate` → 422. "Cannot be checked" and "fails verification" are different answers | design |
 | 14 | `_new_key` wrote to the module-level key directory rather than the instance's, so an isolated authority rotating its key overwrote the project's signing key — and `verify_chain` then reported the intact records it had signed as "invalid signature", which reads as tampering | Key paths derive from `self.key_dir`, with a test that fails if an isolated authority touches the shared directory. The verifier now distinguishes **intact**, **altered** and **unattributable**: a missing key is not evidence that anyone edited the record | design |
 
+### Found by the pre-review audit (14 October 2026)
+
+Four further defects, each reproduced by running the code and fixed with a regression test,
+plus three factual corrections. They are listed apart from 1 to 19, which the project found
+in its own development.
+
+| | Was | Now | Test |
+|---|---|---|---|
+| A | The Prolog engine is one shared object and every audit asserts its facts under the name `app`. Under concurrent requests, two threads gave `NestedQueryError` on 299 of 300 audits and four or more never returned (a macOS run saw 25–40% wrong controlling clauses) | One re-entrant lock around every engine call | `tests/test_engine_concurrency.py` |
+| B | The verifier fell back on the `issuer_pubkey` printed on the certificate, so a certificate signed with an outsider's own key returned `ok=True, intact` | The key comes only from the key registry or one the reader pins; unknown means UNVERIFIED | `tests/test_verifier_trust.py` |
+| C | Concurrent audits collided on the ledger sequence number: 2 of 30 live audits returned HTTP 500 | One lock around read, sign and insert | `tests/test_ledger_concurrency.py` |
+| D | Python 3.11 and later accept `20260901` and `2026-W36-2` as dates, so the lexical comparison against the registry was not protected | Exactly `YYYY-MM-DD`, ASCII digits | `tests/test_kisancert.py` |
+
+Corrected as well: the PSL-25 Master Direction number (`BC.No.13`, not `BC.No.12`), the
+Ombudsman scheme named in the redressal channel (the Reserve Bank - Integrated Ombudsman
+Scheme, 2026), and the German Credit label in the benchmark file (the published coding is
+1 = good, 2 = bad; the loader recodes it). `docs/` carries the same wording changes: the
+Review-2 deck and document, the study guide and the explainer were rebuilt, and the IDF was
+edited in place.
+
 ## Novelty
 
 Prior art splits four ways. Law-as-logic systems (Sergot et al., *The British Nationality
