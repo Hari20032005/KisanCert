@@ -20,7 +20,7 @@ from reportlab.platypus.flowables import Flowable
 IMG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "img")
 
 #: The commit of main this edition of the guide was written from and checked against.
-COMMIT = "fda21f1"
+COMMIT = "12a6500"
 COMMIT_DATE = "14 October 2026"
 LIB = "/usr/share/fonts/truetype/liberation/"
 DJV = "/usr/share/fonts/truetype/dejavu/"

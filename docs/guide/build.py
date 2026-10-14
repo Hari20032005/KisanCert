@@ -101,7 +101,7 @@ def cover():
     s.append(Spacer(1, 6))
     rows = [["What it is", "A system that checks whether a bank's reason for refusing a farmer a loan is a reason the law allows, "
                            "using the law as it stood on the day of the decision, and issues a signed record of the result."],
-            ["Written from", f"the repository at commit {COMMIT} on main, " + COMMIT_DATE + " (the merge of the pre-review fixes; the first edition was written at b44c612)"],
+            ["Written from", f"the repository at commit {COMMIT} on main, " + COMMIT_DATE + " (the pre-review fixes merged at fda21f1, plus the fix that lets records signed before 25d61e2 verify; the first edition was written at b44c612)"],
             ["How it was made", "Every source file, document and web page of the project was read, and the project was run: the tests, the evaluation harness, "
                                 "the API and every tab of the website in a real browser. Screenshots are of that running system."],
             ["For", "Anyone who needs to explain, demonstrate or review the project and has no background in banking rules, Prolog or machine learning."]]

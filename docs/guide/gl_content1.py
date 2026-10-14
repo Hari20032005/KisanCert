@@ -15,7 +15,7 @@ def part1():
                "term on the website. It assumes you know nothing about banking rules, Prolog or machine learning. Every "
                "technical word is explained the first time it appears, and again in the glossary at the back."))
     s += Callout("note", ["<b>What this guide describes.</b> The project exactly as it stands at commit <font name='Mono'>" + COMMIT + "</font> "
-                          "on <font name='Mono'>main</font> (" + COMMIT_DATE + "), the merge of the pre-review fixes. Every screen in this document is a "
+                          "on <font name='Mono'>main</font> (" + COMMIT_DATE + "): the pre-review fixes merged at fda21f1, plus the fix that lets records signed before 25d61e2 verify. Every screen in this document is a "
                           "screenshot of that commit running, and every number was either read from the code or measured by running it. "
                           "Where a number comes from the project's own documentation instead, the text says so. "
                           "An earlier edition of this guide was written at commit b44c612; where the project has changed since, "
