@@ -302,8 +302,8 @@ def summary() -> str:
         f"Agriculture Census 2015-16: {g['All Sizes']['holdings_thousands'] / 1000:,.2f} million "
         f"operational holdings; small and marginal are "
         f"{agcensus_small_marginal_share() * 100:.2f}% of them.",
-        f"NSS 77: {sum(state_weights().values()):.0f} normalised state weights over "
-        f"{len(state_weights())} States; 93.09 million agricultural households.",
+        f"NSS 77: {len(state_weights())} States, state weights normalised to sum to "
+        f"{sum(state_weights().values()):.0f}; 93.09 million agricultural households.",
     ]
     return "\n".join(lines)
 
