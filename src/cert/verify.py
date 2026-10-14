@@ -7,12 +7,19 @@ Three checks, in increasing order of what the verifier needs to hold:
         Ed25519 signature. Needs the certificate and a 32-byte public key.
         Nothing else: no model, no training data, no rule base, no network.
 
-  * verify_certificate_against_registry(cert, db_path)
+  * verify_certificate_against_registry(cert, db_path, pinned_pubkey_hex=None)
         The same, plus resolving the signing key by the identifier inside the
         signed payload and reporting the key's status. A revoked key does not
         make the record unreadable — the signature still verifies — but the
         reader is told the key was revoked, on what date and for what reason,
         which is what decides how much the record is worth.
+
+        The key is only ever taken from the registry or from the caller. Never
+        from the certificate: a certificate that names its own verifying key
+        proves nothing, because whoever forges one signs it with their own key
+        and puts that key on it. A key the registry does not know is UNVERIFIED
+        unless the caller supplies its public key out of band (`pinned_pubkey_hex`),
+        which is how offline verification works.
 
   * verify_chain(db_path)
         Re-walk the whole ledger, confirming every record's prev_hash links to
@@ -95,16 +102,20 @@ def verify_certificate(cert: dict, pubkey_hex: str) -> dict:
     `integrity` is one of:
 
       intact           the contents match the hash and the signature verifies
+                       under the key the caller supplied
       altered          the hash does not match the contents -- the record was
-                       edited after issue
-      unattributable   the contents match the hash, so nothing was altered, but
-                       this key does not verify the signature. The record is
-                       whole; what cannot be shown is who issued it.
+                       edited after the hash was computed
+      unattributable   UNVERIFIED. The contents match the hash, but this key does
+                       not verify the signature. Neither integrity nor origin is
+                       established. A hash is not a keyed check: anyone who edits a
+                       record can recompute it, so a matching hash does not show
+                       the record is unaltered. This state is what a genuine
+                       record looks like when the verifier lacks the key, and also
+                       what a forgery signed with someone else's key looks like.
 
-    The distinction is not pedantic. "Altered" is an accusation; "unattributable"
-    is an admission that the verifier is missing a key. Reporting the second as
-    the first would tell a grievance officer that a record had been tampered
-    with when the only thing lost was the issuer's key.
+    "Altered" is a finding about the bytes; "unattributable" is a statement about
+    what this verifier can establish with the key it was given. The value keeps
+    its name because callers match on it; read it as "unverified".
     """
     require_certificate_shape(cert)
     reasons: list[str] = []
@@ -146,28 +157,53 @@ def load_key_registry(db_path: str) -> dict[str, dict]:
                    "revoked_at": r[4], "revocation_reason": r[5]} for r in rows}
 
 
-def verify_certificate_against_registry(cert: dict, db_path: str) -> dict:
+def _normalise_pinned(pinned_pubkey_hex: str | None) -> str | None:
+    """A pinned key as 64 lowercase hex characters, or ValueError."""
+    if pinned_pubkey_hex is None:
+        return None
+    text = str(pinned_pubkey_hex).strip().lower()
+    try:
+        raw = bytes.fromhex(text)
+    except ValueError:
+        raise ValueError("a pinned public key must be hexadecimal") from None
+    if len(raw) != 32:
+        raise ValueError("a pinned public key is 32 bytes: 64 hexadecimal characters")
+    return raw.hex()
+
+
+def verify_certificate_against_registry(cert: dict, db_path: str,
+                                        pinned_pubkey_hex: str | None = None) -> dict:
     """Verify, resolving the signing key by the id inside the signed payload.
 
-    Returns {ok, reasons, warnings, key_id, key_status}. `ok` is about the
-    cryptography alone. A revoked key produces a warning, not a failure: the
-    record is intact and was issued by that key, and whether to rely on it is
-    the reader's judgment, not the verifier's.
+    Returns {ok, reasons, warnings, integrity, key_id, key_status}. `ok` is about
+    the cryptography alone. A revoked key produces a warning, not a failure: the
+    record verifies under that key, and whether to rely on it is the reader's
+    judgment, not the verifier's.
+
+    The verifying key comes from exactly two places: this ledger's key registry,
+    or `pinned_pubkey_hex`, a public key the caller obtained out of band. The
+    `issuer_pubkey` a certificate carries is never used. Before this was fixed, a
+    certificate signed with an attacker's own key, carrying that key and an
+    unregistered key id, returned ok=True, integrity="intact".
+
+    key_status is active | superseded | revoked (registry), pinned (caller's
+    key), or unknown (no trusted key: the result is UNVERIFIED, ok=False).
     """
     require_certificate_shape(cert)
     key_id = (cert.get("payload") or {}).get("issuer_key_id") or cert.get("issuer_key_id")
     registry = load_key_registry(db_path)
+    pinned = _normalise_pinned(pinned_pubkey_hex)
     warnings: list[str] = []
 
-    if key_id and key_id in registry:
-        entry = registry[key_id]
+    entry = registry.get(key_id) if key_id else None
+    if entry and (pinned is None or pinned == entry["pubkey_hex"]):
         pubkey_hex = entry["pubkey_hex"]
         if entry["revoked_at"]:
             key_status = "revoked"
             warnings.append(
                 f"signing key {key_id} was revoked on {entry['revoked_at']} "
                 f"({entry['revocation_reason'] or 'no reason recorded'}). The "
-                f"record is intact, but weigh it accordingly.")
+                f"signature verifies under it, but weigh the record accordingly.")
         elif entry["valid_until"]:
             key_status = "superseded"
             warnings.append(
@@ -175,25 +211,56 @@ def verify_certificate_against_registry(cert: dict, db_path: str) -> dict:
                 f"This is routine rotation, not a compromise.")
         else:
             key_status = "active"
-    else:
-        pubkey_hex = cert.get("issuer_pubkey")
-        key_status = "unknown"
-        if not pubkey_hex:
-            return {"ok": False, "key_id": key_id, "key_status": "unknown",
-                    "warnings": warnings,
-                    "reasons": ["no signing key could be resolved for this "
-                                "certificate"]}
+    elif pinned is not None:
+        pubkey_hex = pinned
+        key_status = "pinned"
         warnings.append(
-            f"signing key {key_id or '(unnamed)'} is not in this ledger's key "
-            f"registry; verified against the key carried on the certificate, "
-            f"which proves internal consistency but not authority.")
+            "verified against the public key you supplied. That key is your trust "
+            "anchor: this verifier has not established whose it is.")
+        if entry:
+            warnings.append(
+                f"the pinned key is not the registry's key for {key_id}.")
+    elif not key_id:
+        # A record from before the key registry names no key. As verify_chain does,
+        # try the keys this ledger itself holds -- never the one on the certificate.
+        candidates = [e["pubkey_hex"] for e in registry.values()]
+        disk = _pubkey_on_disk()
+        if disk:
+            candidates.append(disk)
+        res, matched = _verify_unattributed(cert, candidates)
+        if res["ok"]:
+            return {"ok": True, "reasons": [], "integrity": "intact", "key_id": None,
+                    "key_status": "pre-registry",
+                    "warnings": ["this record names no signing key (it predates the "
+                                 "key registry); it verifies against a key this ledger "
+                                 "holds, so its issuer is established by possession of "
+                                 "that key, not by the record."]}
+        return {"ok": False, "reasons": res["reasons"], "warnings": warnings,
+                "integrity": res["integrity"], "key_id": None, "key_status": "unknown"}
+    else:
+        # No trusted key. Say so, and do not fall back on the key the certificate
+        # carries: a forger controls that field.
+        intact = content_is_intact(cert)
+        carried = " The public key carried on the certificate was not used." \
+            if cert.get("issuer_pubkey") else ""
+        reasons = ["hash mismatch — certificate contents were altered"] if not intact else []
+        reasons.append(
+            f"UNVERIFIED: cannot establish integrity or origin with the keys "
+            f"available. Signing key {key_id or '(none named)'} is not in this "
+            f"ledger's key registry and no pinned public key was supplied.{carried} "
+            f"A certificate cannot vouch for its own key, because whoever forges one "
+            f"signs it with their own key and puts that key on it.")
+        return {"ok": False, "reasons": reasons, "warnings": warnings,
+                "integrity": "altered" if not intact else "unattributable",
+                "key_id": key_id, "key_status": "unknown"}
 
     res = verify_certificate(cert, pubkey_hex)
     if res.get("integrity") == "unattributable":
         warnings.append(
-            "the record is intact -- its contents still match its hash -- but "
-            "this key does not verify its signature, so the issuer cannot be "
-            "established from it.")
+            "UNVERIFIED: the contents match the hash, but this key does not verify "
+            "the signature. Anyone who edits a record can recompute its hash, so a "
+            "matching hash does not show the record is unaltered, and the issuer is "
+            "not established.")
     return {"ok": res["ok"], "reasons": res["reasons"], "warnings": warnings,
             "integrity": res.get("integrity"),
             "key_id": key_id, "key_status": key_status}
@@ -230,9 +297,9 @@ def _verify_unattributed(cert: dict, candidates: list[str]) -> tuple[dict, str |
     intact = content_is_intact(cert)
     return ({"ok": False,
              "integrity": "unattributable" if intact else "altered",
-             "reasons": (["contents are intact, but no key held by this ledger "
-                          "verifies the signature — the issuing key is not "
-                          "available, so the issuer cannot be established"]
+             "reasons": (["UNVERIFIED: the contents match the hash, but no key held "
+                          "by this ledger verifies the signature, so neither "
+                          "integrity nor origin is established"]
                          if intact else
                          ["hash mismatch — certificate contents were altered"])},
             None)
@@ -303,10 +370,10 @@ def verify_chain(db_path: str, pubkey_hex: str | None = None) -> dict:
             warnings.append(f"key {key_id} is not in this ledger's key registry")
     if n_unverifiable:
         warnings.append(
-            f"{n_unverifiable} record(s) are intact -- their contents still match "
-            f"their hashes, and the chain through them is unbroken -- but no key "
-            f"this ledger holds verifies their signatures. Nothing was altered; "
-            f"the issuing key is simply not available, so those records cannot be "
+            f"{n_unverifiable} record(s) have intact hashes and unbroken chain "
+            f"links, but no key this ledger holds verifies their signatures. "
+            f"Anyone who edits a record can recompute its hash, so this does not "
+            f"show they are unaltered; they are UNVERIFIED and cannot be "
             f"attributed to an issuer.")
     if n_unattributed:
         warnings.append(

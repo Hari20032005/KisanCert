@@ -829,16 +829,20 @@ async function verify(tamper){
   const el = $("vres");
   el.className = "vres show " + (d.ok ? "ok" : "bad");
   const warns = (d.warnings || []).map(w => `<span class="warn">${esc(w)}</span>`).join("");
-  /* "altered" is an accusation; "unattributable" means a key is missing.
-     Reporting the second as the first would be a false alarm. */
+  /* "altered": the hash no longer matches the contents. "unattributable" is
+     UNVERIFIED: no key this verifier trusts verifies the signature. That is what a
+     genuine record looks like when its key is missing, and also what a forgery
+     looks like, so it must not be presented as "nothing was altered". */
   if (d.ok) {
     el.className = "vres show ok";
     el.innerHTML = `Valid — the record has not been altered since issue.${warns}`;
   } else if (d.integrity === "unattributable") {
     el.className = "vres show";
     el.style.background = "var(--warn-soft)"; el.style.color = "var(--warn)";
-    el.innerHTML = `Intact but unattributable — the contents still match the hash,
-      so nothing was altered, but no key available here verifies the signature.${warns}`;
+    el.innerHTML = `Unverified — the contents match the hash, but no key this verifier
+      trusts verifies the signature. Anyone who edits a record can recompute its hash,
+      so this does not show the record is unaltered, and the issuer is not established.
+      It may be a genuine record whose key is missing, or a forgery.${warns}`;
   } else {
     el.className = "vres show bad";
     el.innerHTML = `Altered — ${esc((d.reasons || []).join("; "))}${warns}`;
