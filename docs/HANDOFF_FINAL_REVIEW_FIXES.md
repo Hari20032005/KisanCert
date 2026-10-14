@@ -37,7 +37,7 @@ TASKS, in order. Each needs a test that fails before the change and passes after
 ASK THE USER BEFORE DOING (design decisions, not mechanical fixes):
 - The SHAP fallback names the feature `landholding_acres` while the rule base tests `landholding`, so model attribution can never trigger the tenant-farmer rule (measured 0 of 118 refusals). Mapping them would let an inferred ground block a refusal. Present the options; do not implement silently.
 - Anchoring the ledger head externally (signed checkpoint plus RFC 3161), RFC 8785 canonical JSON, and replacing pyswip with janus-swi are future work, not for before the review.
-- Whether to commit docs/FINAL_EVALUATION.md (an untracked evaluation of unknown origin).
+- docs/FINAL_EVALUATION.md is an earlier evaluation of this repo produced by another AI session (dated 2026-10-13) and committed for context. Treat it as a second opinion, not verified fact. It independently found the same concurrency defect and scores the project 80/100.
 
 LEAVE ALONE: registry dates, the signature scheme and canonical bytes, the hash chain, the 0.99 confidence floor and leave-one-group-out evaluation, the stand-in risk model (no retraining), and the Prolog rules themselves.
 
