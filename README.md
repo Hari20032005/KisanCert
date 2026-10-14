@@ -197,7 +197,7 @@ on the size-class distribution.
 instrument effective *after* that decision date is added to the registry at run time, and
 the assessment is made again. The certificate payload is byte-identical.
 
-Plus **566 tests passing** (567 collected; one is opt-in), an audit in **5.4 ms** (p95 6.0 ms, 200 runs, warm engine), and two AUC figures:
+Plus **579 tests passing** (580 collected; one is opt-in), an audit in **5.4 ms** (p95 6.0 ms, 200 runs, warm engine), and two AUC figures:
 
 ```
 Risk model, UCI German Credit (real outcomes, one split) ... AUC 0.82   (about 0.79 over 100 splits)
@@ -349,7 +349,7 @@ python3 -m src.data.augment -n 5000      # calibrated corpus + ground truth
 python3 -m src.model.train               # German Credit benchmark + in-domain model
 python3 -m eval.evaluate                 # all six parts
 python3 -m src.model.train_reason_classifier   # optional: free-text refusal reasons
-python3 -m pytest                        # 567 collected, about 80 s; set KISANCERT_SKIP_EXHAUSTIVE=1 to skip the 20 s Prolog grid
+python3 -m pytest                        # 580 collected, about 80 s; set KISANCERT_SKIP_EXHAUSTIVE=1 to skip the 20 s Prolog grid
 
 python3 -m uvicorn src.api.main:app --port 8077
 # http://127.0.0.1:8077
@@ -409,7 +409,7 @@ eval/real_cases.py      8 fact patterns reconstructed from reported incidents
 eval/reason_classifier_summary.json  the classifier's evaluation, with its limits
 data/reasons/           refusal phrasings, one provenance tier per row
 eval/evaluate.py        six-part evaluation harness
-tests/                  567 pytest cases: the core suite, the classifier, concurrency,
+tests/                  580 pytest cases: the core suite, the classifier, concurrency,
                         verifier trust, Hypothesis properties, boundary mutants, and
                         tests/prolog/ (an exhaustive plunit grid over the rule base)
 ```
