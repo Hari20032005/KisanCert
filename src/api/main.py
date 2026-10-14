@@ -30,12 +30,13 @@ from datetime import date
 from typing import Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from src.pipeline import KisanCert, REASON_CODE_MAP
-from src.rules.engine import InvalidDecisionDate
+from src.rules.engine import InvalidDecisionDate, InvalidFactValue
 from src.cert.certificate import CertificateAuthority, DEFAULT_DB
 from src.cert.verify import (MalformedCertificate,
                              verify_certificate_against_registry, verify_chain)
@@ -63,6 +64,28 @@ def _bad_date(request: Request, exc: InvalidDecisionDate):
     from fastapi.responses import JSONResponse
     return JSONResponse(status_code=422, content={"detail": str(exc)})
 
+@app.exception_handler(RequestValidationError)
+def _bad_request(request: Request, exc: RequestValidationError):
+    """Say where and why a request body was refused, and never echo it back.
+
+    FastAPI's own handler returns the offending input inside the 422. For a JSON string
+    holding an unpaired surrogate (a lone \\ud800 escape) that input cannot be encoded, so the
+    handler itself raised and the caller got a 500 for a request that was simply invalid.
+    The location and the message are enough to fix a request; the value is not needed.
+    """
+    from fastapi.responses import JSONResponse
+    detail = [{"loc": list(e.get("loc", ())), "msg": str(e.get("msg", "")), "type": str(e.get("type", ""))}
+              for e in exc.errors()]
+    return JSONResponse(status_code=422, content={"detail": detail})
+
+
+@app.exception_handler(InvalidFactValue)
+def _bad_fact(request: Request, exc: InvalidFactValue):
+    """A value the rule base cannot carry is the caller's error, not a server fault."""
+    from fastapi.responses import JSONResponse
+    return JSONResponse(status_code=422, content={"detail": str(exc)})
+
+
 _kc: Optional[KisanCert] = None
 _ca: Optional[CertificateAuthority] = None
 STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
@@ -77,33 +100,46 @@ def _startup() -> None:
     print(startup_banner())
 
 
+#: Longest text a field may carry. Every categorical field is a short word and the free-text
+#: reason is a phrase; nothing legitimate approaches this, and an unbounded string is
+#: asserted into the rule base and classified, for no benefit to anyone.
+MAX_TEXT = 1000
+
+#: Numeric bounds. They are generous (a thousand billion rupees, a million acres) and exist only so
+#: that a value no loan could carry gets a 422 instead of reaching arithmetic that cannot hold it:
+#: 1e308 acres made XGBoost raise, and a 400-digit loan amount overflowed a float, each a 500.
+#: The four yes/no facts are 0 or 1, as the rule base reads them. A credit score is 0-1000.
+MAX_RUPEES = 10 ** 12
+MAX_ACRES = 1_000_000.0
+
+
 class Application(BaseModel):
-    app_id: str = Field(default="app")
-    occupation: str = "farmer"
-    farmer_category: str = "owner_cultivator"
-    kcc_registered: int = 1
-    activity: str = "crop_production"
-    crop: str = "paddy"
-    landholding_acres: float = 2.0
-    state: str = "Karnataka"
-    annual_income: int = 180000
-    existing_emi: int = 1500
-    loan_amount: int = 150000
-    credit_score: int = 600
-    prior_default: int = 0
-    collateral_demanded: int = 0
-    rate_charged: float = 7.0
-    repaid_on_time: int = 1
+    app_id: str = Field(default="app", max_length=MAX_TEXT)
+    occupation: str = Field(default="farmer", max_length=MAX_TEXT)
+    farmer_category: str = Field(default="owner_cultivator", max_length=MAX_TEXT)
+    kcc_registered: int = Field(default=1, ge=0, le=1)
+    activity: str = Field(default="crop_production", max_length=MAX_TEXT)
+    crop: str = Field(default="paddy", max_length=MAX_TEXT)
+    landholding_acres: float = Field(default=2.0, ge=0, le=MAX_ACRES, allow_inf_nan=False)
+    state: str = Field(default="Karnataka", max_length=MAX_TEXT)
+    annual_income: int = Field(default=180000, ge=0, le=MAX_RUPEES)
+    existing_emi: int = Field(default=1500, ge=0, le=MAX_RUPEES)
+    loan_amount: int = Field(default=150000, ge=0, le=MAX_RUPEES)
+    credit_score: int = Field(default=600, ge=0, le=1000)
+    prior_default: int = Field(default=0, ge=0, le=1)
+    collateral_demanded: int = Field(default=0, ge=0, le=1)
+    rate_charged: float = Field(default=7.0, ge=0, le=100, allow_inf_nan=False)
+    repaid_on_time: int = Field(default=1, ge=0, le=1)
 
     # What the lender actually did. Where these are omitted the bundled risk
     # model stands in for the lender's engine and the ground is inferred from
     # its attributions, which the result marks as ground_inferred.
     bank_decision: Optional[str] = Field(
-        default=None, description="approve | deny. The lender's own decision.")
+        default=None, max_length=MAX_TEXT, description="approve | deny. The lender's own decision.")
     deny_reason_code: Optional[str] = Field(
-        default=None, description="The lender's recorded adverse-action reason code.")
+        default=None, max_length=MAX_TEXT, description="The lender's recorded adverse-action reason code.")
     decision_date: Optional[str] = Field(
-        default=None, description="ISO date the decision was taken. Defaults to today.")
+        default=None, max_length=MAX_TEXT, description="ISO date the decision was taken. Defaults to today.")
 
 
 @app.get("/api/health")
@@ -285,7 +321,14 @@ def qr(seq: int, request: Request, who: str = Depends(caller)) -> dict:
 
 @app.get("/certificate/{seq}")
 def certificate_page(seq: int) -> FileResponse:
-    """The farmer-facing certificate page. Public: no key needed to read it."""
+    """The farmer-facing certificate page. The page itself needs no key.
+
+    The data it reads (/api/certificate/N and /api/qr/N) is keyed like every other endpoint, and the
+    page sends no key. So with KISANCERT_API_KEYS configured the page loads but has nothing to show;
+    in the open demo configuration it works. Making a certificate readable by its holder without
+    exposing every certificate (the numbers are sequential, so guessable) needs an unguessable
+    per-certificate link, which is not built. See README, "Two interfaces, two readers".
+    """
     return FileResponse(os.path.join(STATIC_DIR, "farmer.html"))
 
 

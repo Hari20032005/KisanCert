@@ -92,6 +92,13 @@ def _serialised(fn):
     return wrapper
 
 
+class InvalidFactValue(ValueError):
+    """A value that cannot be passed to the rule base (text that is not valid Unicode).
+
+    Raised before anything reaches Prolog, so it is the caller's error and the engine is untouched.
+    """
+
+
 class InvalidDecisionDate(ValueError):
     """The decision date is not an ISO calendar date.
 
@@ -173,6 +180,14 @@ class EntitlementEngine:
         with _PROLOG_LOCK:
             self.prolog = Prolog()
             self.prolog.consult(rules_path)
+            # Without this, the first Prolog error in the process (a syntax error from a
+            # hostile value, say) leaves SWI-Prolog in its interactive debugger: the next
+            # call prints "Call: (1) ... ?" and reads the keyboard. Under a terminal the
+            # whole server then waits forever, holding the engine lock; with stdin closed
+            # the process exits with status 4. One request from anyone could do either.
+            # With the flag off an error is only an error: pyswip raises PrologError, the
+            # request fails, and the next request is served normally.
+            list(self.prolog.query("set_prolog_flag(debug_on_error, false)"))
 
     # -- fact management ----------------------------------------------------
     def _retract_all(self) -> None:
@@ -194,9 +209,34 @@ class EntitlementEngine:
 
         Backslash is escaped first, then the quote, so an input ending in a
         backslash cannot escape the closing quote.
+
+        Control characters are written as hexadecimal escapes (``\\x0\\``), which keeps
+        the value intact and keeps the query text printable. A raw NUL does not
+        survive the trip: the query travels as a C string, the NUL ends it, and the
+        quoted atom is left unterminated -- a syntax error that, before
+        debug_on_error was turned off, hung or killed the server. Text that is not
+        valid Unicode (an unpaired surrogate) cannot be encoded at all and is
+        refused as InvalidFactValue rather than sent.
         """
-        text = str(value).replace("\\", "\\\\").replace("'", "\\'")
-        return f"'{text}'"
+        text = str(value)
+        try:
+            text.encode("utf-8")
+        except UnicodeEncodeError:
+            raise InvalidFactValue(
+                "a value contains a character that is not valid text (an unpaired "
+                "surrogate), so it cannot be passed to the rule base") from None
+        out = []
+        for ch in text:
+            o = ord(ch)
+            if ch == "\\":
+                out.append("\\\\")
+            elif ch == "'":
+                out.append("\\'")
+            elif o < 0x20 or 0x7F <= o <= 0x9F:
+                out.append(f"\\x{o:X}\\")
+            else:
+                out.append(ch)
+        return "'" + "".join(out) + "'"
 
     def _assert_app(self, app: dict, bank_decision: str, deny_driver: Optional[str],
                     decision_date: str) -> None:
@@ -305,6 +345,21 @@ class EntitlementEngine:
     def evaluate(self, app: dict, bank_decision: str,
                  deny_driver: Optional[str] = None,
                  decision_date: Optional[str] = None) -> EntitlementResult:
+        """Derive the entitlement for one application as the law stood on its decision date."""
+        try:
+            return self._evaluate(app, bank_decision, deny_driver, decision_date)
+        finally:
+            # Whatever happened above, no fact of this request may outlive it. The facts
+            # share one fixed name, so a request that failed half-way through asserting
+            # them would otherwise leave some behind for the next request to read.
+            try:
+                self._retract_all()
+            except Exception:       # noqa: BLE001 - must not mask the original error
+                pass
+
+    def _evaluate(self, app: dict, bank_decision: str,
+                  deny_driver: Optional[str] = None,
+                  decision_date: Optional[str] = None) -> EntitlementResult:
         on_date = self._validated_date(decision_date)
 
         self._retract_all()
