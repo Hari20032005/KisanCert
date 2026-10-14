@@ -261,6 +261,28 @@ _last = trl.rows[-1]
 if not "".join(c.text for c in _last.cells).strip():
     _last._tr.getparent().remove(_last._tr)
 
+# The grid's cells carry the template's own paragraph spacing, which opens a
+# blank line between every wrapped word and pushed the grid to the foot of the
+# page, leaving the end-of-document marker stranded on a sheet of its own.
+# Close the cell leading up. No text changes.
+for _ri, _r in enumerate(trl.rows):
+    for _c in _r.cells:
+        _c.margin_top = Inches(0.03)
+        _c.margin_bottom = Inches(0.03)
+        for _cp in _c.paragraphs:
+            _cpf = _cp.paragraph_format
+            _cpf.space_before = Pt(0)
+            _cpf.space_after = Pt(0)
+            _cpf.line_spacing = 1.0
+            # the descriptor columns wrap over eight or nine lines at 9pt and
+            # are what makes the grid tall enough to push the end marker onto
+            # a page of its own
+            # the band headings and the TRL numbers carry the answer, so
+            # they keep their size; only the descriptors below shrink
+            if _ri >= 2:
+                for _run in _cp.runs:
+                    _run.font.size = Pt(7.5)
+
 # a heading stranded at the foot of a page looks careless
 for para in d.paragraphs:
     txt = para.text.strip()
