@@ -1,6 +1,6 @@
 """Boundary tests for the rule base, and proof that they have teeth.
 
-tests/boundary_probes.py pins 106 observations at both sides of every threshold and
+tests/boundary_probes.py pins 107 observations at both sides of every threshold and
 registry edge the mutation run found unguarded. These tests (1) check the engine
 against the hand-written expectations, and (2) mutate a copy of src/rules/kcc_psl.pl
 in the way a careless edit would and require every mutant to change at least one
