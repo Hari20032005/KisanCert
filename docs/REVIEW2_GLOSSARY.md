@@ -14,7 +14,7 @@ Scan the slide you're on. **Bold** = say this if asked.
 | **MISS** | Modified Interest Subvention Scheme | Government pays part of the interest so farmers pay 7%, or 4% if they repay on time |
 | **NSS** | National Sample Survey | Government of India household survey |
 | **AgCensus** | Agriculture Census | Separate GoI census that counts landholdings |
-| **RB-IOS** | RBI Integrated Ombudsman Scheme | Where a farmer takes a complaint |
+| **RB-IOS** | Reserve Bank - Integrated Ombudsman Scheme, 2026 (in force from 1 July 2026; replaced the 2021 scheme) | A forum a farmer can complain to, after the bank's own grievance process. It names a channel; it does not promise a refusal will be overturned |
 | **SLBC** | State Level Bankers' Committee | State-level bank coordination body |
 | **TRL** | Technology Readiness Level | NASA/EU 1–9 maturity scale |
 | **AUC** | Area Under the ROC Curve | 0.5 = coin flip, 1.0 = perfect ranking |

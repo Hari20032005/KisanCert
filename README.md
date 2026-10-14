@@ -133,7 +133,7 @@ that number has been checked against the published text.
 | COLL-19 | Collateral free agricultural loans, RBI/2018-19/118, FIDD.CO.FSD.BC.No.13/05.05.010/2018-19 (₹1,60,000) | 2019-02-07 → 2025-01-01 | binding |
 | COLL-24 | Collateral free agricultural loans, RBI/2024-2025/96, FIDD.CO.FSD.BC.No.10/05.05.010/2024-25 (₹2,00,000) | 2025-01-01 → | binding |
 | PSL-20 | PSL Directions, 2020, FIDD.CO.Plan.BC.5/04.09.01/2020-21 | 2020-09-04 → 2025-04-01 | binding |
-| PSL-25 | RBI (PSL – Targets and Classification) Directions, 2025, RBI/FIDD/2024-25/128, FIDD.CO.PSD.BC.No.12/04.09.001/2024-25 (para 9.1(A)(v), para 9.4) | 2025-04-01 → | binding |
+| PSL-25 | RBI (PSL – Targets and Classification) Directions, 2025, RBI/FIDD/2024-25/128, FIDD.CO.PSD.BC.No.13/04.09.001/2024-25 (para 9.1(A)(v), para 9.4) | 2025-04-01 → | binding |
 | MISS-2425 | Modified Interest Subvention Scheme FY 2024-25, RBI/2024-25/59, FIDD.CO.FSD.BC.No.8/05.02.001/2024-25 | 2024-04-01 → 2025-04-01 | binding |
 | MISS-2526 | Modified Interest Subvention Scheme FY 2025-26, RBI/2025-26/193, FIDD.CO.FSD.BC.No.10/05.02.001/2025-26 (₹3,00,000 ceiling, 7% rate, 3% PRI → 4% effective; allied ₹2,00,000) | 2025-04-01 → | binding |
 | KA-ADV | Karnataka Finance Department letter to SLBC on non-use of credit scores | c. 2020 → | state advisory |

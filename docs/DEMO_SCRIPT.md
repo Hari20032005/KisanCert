@@ -188,7 +188,8 @@ switch the language to **தமிழ்** or **हिन्दी**.
 **Say:**
 
 > The console is for a caseworker. This is the other reader — the farmer, who carries this
-> to the Banking Ombudsman.
+> to a grievance forum, such as the RBI Ombudsman or the district consultative
+> committee.
 >
 > Plain language, his own language, on a phone. The bank's reason in words rather than a
 > code. What the rule says. Where to take it. A QR code the officer can scan to verify it.

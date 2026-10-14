@@ -140,7 +140,8 @@ Wait for the result.
 **[SWITCH]** to tab 2 and **reload**. Then switch language to **தமிழ்**.
 
 > The console is for a caseworker. This is the other reader — the farmer, who takes
-> this to the Banking Ombudsman.
+> this to a grievance forum, such as the RBI Ombudsman or the district
+> consultative committee.
 >
 > Plain language, in his own language, on a phone. The bank's reason in words rather
 > than a code. What the rule says. The address of where to take it. A QR code the

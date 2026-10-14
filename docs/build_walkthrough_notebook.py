@@ -549,7 +549,7 @@ from src.model.train import load_german_credit, XGB_PARAMS
 
 X, y = load_german_credit()
 print(f"  {X.shape[0]:,} applications, {X.shape[1]} attributes")
-print(f"  label: 1 = bad credit (default), as published")
+print(f"  label: published coding is 1 = good, 2 = bad; recoded here so that 1 = bad credit (default)")
 print(f"  class balance: {y.mean():.1%} bad, {1 - y.mean():.1%} good\n")
 print("  the first few attributes:")
 for c in list(X.columns)[:8]:

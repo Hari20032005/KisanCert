@@ -590,7 +590,7 @@ _AUDIT_STUB = {
     "citation": "Master Circular - Kisan Credit Card (KCC) Scheme",
     "citation_date": "2018-07-04", "authority_weight": "binding",
     "source_status": "verified", "predicate": "test", "observed": 0,
-    "threshold": None, "margin": None, "redressal_channel": "Banking Ombudsman",
+    "threshold": None, "margin": None, "redressal_channel": "RBI Ombudsman",
     "gated": True, "gate_rationale": "test", "ground": "landholding",
     "ground_source": "recorded_reason_code", "ground_inferred": False,
     "decision_date": "2026-09-01", "law_as_at": "2026-09-01",
@@ -1553,7 +1553,7 @@ def _payload(**over):
         "citation": "Master Circular - Kisan Credit Card (KCC) Scheme, RBI/2018-19/10",
         "law_as_at": "2026-09-01", "decision_date": "2026-09-01",
         "ground": "landholding", "recorded_reason_code": "no_land_title",
-        "ground_supported": None, "redressal_channel": "Banking Ombudsman",
+        "ground_supported": None, "redressal_channel": "RBI Ombudsman",
         "violations": [],
     }
     base.update(over)

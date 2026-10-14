@@ -362,7 +362,7 @@ citation, the date of law applied, and that the ground came from the bank's own 
 > **बैंक का इनकार रोक दिया गया**
 > The bank said: *"ज़मीन आपके अपने नाम पर नहीं है"*
 > The rule: the KCC scheme covers tenant farmers by name.
-> Take this to: Banking Ombudsman; District Level Consultative Committee.
+> Take this to: RBI Ombudsman under the Reserve Bank - Integrated Ombudsman Scheme, 2026 (cms.rbi.org.in); District Level Consultative Committee.
 
 **Total time: about 5 milliseconds** (median 5.4 ms, p95 6.0 ms over 200 runs).
 
