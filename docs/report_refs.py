@@ -1,7 +1,8 @@
 # ############################ REFERENCES ####################################
-PAGEBREAK()
-P("REFERENCES", bold=True, size=14, align=WD_ALIGN_PARAGRAPH.CENTER, caps=True,
-  space_after=18)
+refs_head = P("REFERENCES", bold=True, size=14, align=WD_ALIGN_PARAGRAPH.CENTER, caps=True,
+              space_after=18)
+refs_head.paragraph_format.page_break_before = True
+BM(refs_head, "tocrefs")
 
 REFS = [
  "Barocas, S., & Selbst, A. D. (2016). Big data's disparate impact. "
@@ -99,29 +100,33 @@ for r in REFS:
     P(r, left=0.0, hanging=0.5, space_after=8, line=1.5)
 
 # ============================== APPENDIX A ==================================
-PAGEBREAK()
-P("APPENDIX A", bold=True, size=14, align=WD_ALIGN_PARAGRAPH.CENTER, caps=True,
-  space_after=16)
+appx_sec = d.add_section(WD_SECTION.NEW_PAGE)
+appx_sec.page_width, appx_sec.page_height = Inches(8.27), Inches(11.69)
+appx_sec.left_margin, appx_sec.right_margin = Inches(1.5), Inches(1.0)
+appx_sec.top_margin = appx_sec.bottom_margin = Inches(1.0)
+appx_sec.footer.is_linked_to_previous = False          # an empty footer: no page number
+BM(P("APPENDIX A", bold=True, size=14, align=WD_ALIGN_PARAGRAPH.CENTER, caps=True,
+     space_after=16), "tocappx")
 
 H("A.1  Running the System", before=0)
 P("The project requires Python 3.10 or later and SWI-Prolog. The following "
   "sequence builds the corpus, trains the stand-in model and starts the "
-  "service.")
+  "service. The API tests need httpx older than 0.28, which requirements.txt "
+  "pins; a newer one fails them for a reason unrelated to this system.")
 CODE([
  "pip install -r requirements.txt",
- "python3 -m src.data.fetch_real        # NSS 587 and AgCensus, checksum-pinned",
- "python3 -m src.data.extract_real      # nine tables from the published PDFs",
- "python3 -m src.data.augment -n 5000   # the calibrated corpus",
- "python3 -m src.model.train            # risk model + German Credit benchmark",
- "python3 -m pytest                     # 586 pass, 1 opt-in skipped",
- "python3 -m eval.evaluate              # the six tracks",
- "./demo.sh serve                       # API and interfaces on port 8077",
+ "python3 -m src.data.fetch_real    # PDFs; hashes in SOURCES.md",
+ "python3 -m src.data.extract_real  # nine tables from the PDFs",
+ "./demo.sh setup                   # corpus and models a clone lacks",
+ "./demo.sh check                   # 717 passed, 1 opt-in skipped",
+ "python3 -m eval.evaluate          # the six tracks in full",
+ "./demo.sh serve                   # API and interfaces, port 8077",
 ])
 
 H("A.2  Sample Certificate Payload")
-P("The payload below is the signed content of a certificate issued for the "
-  "flagship case in Section 6.2. The signature covers this payload together "
-  "with the previous record's hash.")
+P("The payload below is an extract of the signed content of a certificate "
+  "issued for the flagship case in Section 6.2. The signature covers the whole "
+  "payload together with the previous record's hash.")
 CODE([
  "{",
  "  \"final_decision\": \"mandatory_review\",",
@@ -137,7 +142,9 @@ CODE([
  "  \"ground_inferred\": false,",
  "  \"law_as_at\": \"2026-09-01\",",
  "  \"gated\": true,",
- "  \"redressal_channel\": \"Banking Ombudsman under RB-IOS\"",
+ "  \"redressal_channel\": \"RBI Ombudsman under the Reserve Bank -",
+ "      Integrated Ombudsman Scheme, 2026 (cms.rbi.org.in);",
+ "      District Level Consultative Committee\"",
  "}",
 ], size=8.5)
 
@@ -176,7 +183,7 @@ TABLE("A", "Principal Directories of the Repository", [
  ["src/data/", "fetch_real.py, extract_real.py, real_sources.py, augment.py"],
  ["src/api/", "main.py, security.py, explanations.py and the two interfaces"],
  ["eval/", "evaluate.py (six tracks), golden_cases.py, real_cases.py"],
- ["tests/", "587 collected cases across twelve modules"],
+ ["tests/", "718 collected cases across fourteen modules"],
  ["data/real/", "The nine tables extracted from the published PDFs"],
  ["docs/", "Provenance, evaluation and review documents"],
 ], [1.35, 4.25])

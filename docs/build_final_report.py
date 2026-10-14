@@ -10,18 +10,19 @@
   Tables       caption above, Title Case, TNR 10pt, "Table 6.1 ..."
   Page numbers roman through the front matter, arabic from Chapter 1
 """
-import os, sys
+import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from docx import Document
 from docx.shared import Pt, Inches, RGBColor
-from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK, WD_TAB_ALIGNMENT, WD_TAB_LEADER
 from docx.enum.section import WD_SECTION
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(PROJ, "docs", "SWE3004_Final_Report_KisanCert_22MIS0340.docx")
+OUT = (os.environ.get("KC_REPORT_OUT")
+       or os.path.join(PROJ, "docs", "SWE3004_Final_Report_KisanCert_22MIS0340.docx"))
 DIAG = os.path.join(PROJ, "docs", "diagrams")
 SHOT = os.path.join(PROJ, "docs", "review2_figures")
 CHART = os.path.join(PROJ, "docs", "report_figures")
@@ -51,6 +52,20 @@ pf.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
 
 FIG_N, TAB_N = {}, {}
 FIGURES, TABLES = [], []          # for the lists in the front matter
+LST_N = {}                        # listings are numbered apart from tables
+TOC = []                          # (level, number, title, bookmark): chapters and N.M sections
+EQ_N, EQ_TAGS = {}, {}            # equations: per-chapter counter, and key -> "Eqn. n.n"
+
+# Page numbers for the Contents and the two lists come from a pagination pass:
+# docs/paginate_report.py renders the report, reads the page each bookmark landed on and
+# writes this file; the next build reads it back. With no file the numbers read 0.
+PAGES_FILE = (os.environ.get("KC_REPORT_PAGES")
+              or os.path.join(PROJ, "docs", "report_pages.json"))
+try:
+    with open(PAGES_FILE, encoding="utf-8") as _fh:
+        PAGES = json.load(_fh)
+except (OSError, ValueError):
+    PAGES = {}
 
 
 def _run(p, text, *, bold=False, italic=False, size=BODY, font=FONT,
@@ -66,6 +81,23 @@ def _run(p, text, *, bold=False, italic=False, size=BODY, font=FONT,
         rf = OxmlElement("w:rFonts"); rPr.append(rf)
     rf.set(qn("w:eastAsia"), font)
     return r
+
+
+def _runs(p, text, **kw):
+    """Like _run, but _{x} and ^{x} in the text become real subscript and superscript runs."""
+    last = None
+    for chunk in re.split(r"([_^]\{[^}]*\})", text):
+        if not chunk:
+            continue
+        if chunk[0] in "_^" and chunk[1:2] == "{":
+            last = _run(p, chunk[2:-1], **kw)
+            if chunk[0] == "_":
+                last.font.subscript = True
+            else:
+                last.font.superscript = True
+        else:
+            last = _run(p, chunk, **kw)
+    return last
 
 
 def P(text="", *, bold=False, italic=False, size=BODY, align=None, indent=False,
@@ -87,8 +119,49 @@ def P(text="", *, bold=False, italic=False, size=BODY, align=None, indent=False,
     if keep:
         f.keep_with_next = True
     if text:
-        _run(p, text, bold=bold, italic=italic, size=size, caps=caps, font=font)
+        _runs(p, text, bold=bold, italic=italic, size=size, caps=caps, font=font)
     return p
+
+
+_BM_ID = [0]
+
+
+def BM(p, name):
+    """Bookmark a paragraph, so that a PAGEREF field (and the paginator) can find it.
+    Names carry no underscore: LibreOffice escapes it in the PDF destinations it exports."""
+    _BM_ID[0] += 1
+    start = OxmlElement("w:bookmarkStart")
+    start.set(qn("w:id"), str(_BM_ID[0])); start.set(qn("w:name"), name)
+    end = OxmlElement("w:bookmarkEnd")
+    end.set(qn("w:id"), str(_BM_ID[0]))
+    pPr = p._p.pPr
+    if pPr is not None:
+        pPr.addnext(start)
+    else:
+        p._p.insert(0, start)
+    p._p.append(end)
+    return p
+
+
+def PAGEREF(p, bookmark, *, bold=False, size=BODY):
+    """The page a bookmark is on, as a real field: Word refreshes it with F9. The cached
+    text is what the pagination pass measured, so the document reads correctly unrefreshed.
+    Only for arabic pages: LibreOffice shows a roman-numbered page's reference in arabic."""
+    def piece(child):
+        r = p.add_run()
+        r.bold = bold; r.font.size = Pt(size); r.font.name = FONT
+        r._element.append(child)
+    begin = OxmlElement("w:fldChar"); begin.set(qn("w:fldCharType"), "begin")
+    piece(begin)
+    instr = OxmlElement("w:instrText"); instr.set(qn("xml:space"), "preserve")
+    instr.text = f" PAGEREF {bookmark} \\h "
+    piece(instr)
+    sep = OxmlElement("w:fldChar"); sep.set(qn("w:fldCharType"), "separate")
+    piece(sep)
+    shown = OxmlElement("w:t"); shown.text = str(PAGES.get(bookmark, "0"))
+    piece(shown)
+    end = OxmlElement("w:fldChar"); end.set(qn("w:fldCharType"), "end")
+    piece(end)
 
 
 def RICH(parts, *, indent=False, align=None, space_before=0, space_after=0,
@@ -106,16 +179,19 @@ def RICH(parts, *, indent=False, align=None, space_before=0, space_after=0,
         f.left_indent = Inches(left + hanging)
         f.first_line_indent = Inches(-hanging)
     for t in parts:
-        _run(p, t[0], bold=t[1], italic=(t[2] if len(t) > 2 else False), size=size)
+        _runs(p, t[0], bold=t[1], italic=(t[2] if len(t) > 2 else False), size=size)
     return p
 
 
 def CHAPTER(num, title):
-    """14pt, CAPS, bold, centred, on a new page."""
+    """14pt, CAPS, bold, centred, on a new page. The new page is a paragraph property, not
+    an empty paragraph holding a break: that can itself spill onto a page of its own."""
+    head = P(f"CHAPTER {num}", bold=True, size=14, align=WD_ALIGN_PARAGRAPH.CENTER,
+             caps=True, space_after=6, keep=True)
     if num != 1:
-        PAGEBREAK()
-    P(f"CHAPTER {num}", bold=True, size=14, align=WD_ALIGN_PARAGRAPH.CENTER,
-      caps=True, space_after=6, keep=True)
+        head.paragraph_format.page_break_before = True
+    BM(head, f"tocch{num}")
+    TOC.append((1, str(num), title, f"tocch{num}"))
     P(title, bold=True, size=14, align=WD_ALIGN_PARAGRAPH.CENTER, caps=True,
       space_after=18, keep=True)
     FIG_N[num] = 0
@@ -124,9 +200,15 @@ def CHAPTER(num, title):
 
 
 def H(text, *, size=BODY, before=14, after=6):
-    """Sub heading: 12pt, no caps, bold, left."""
-    return P(text, bold=True, size=size, align=WD_ALIGN_PARAGRAPH.LEFT,
-             space_before=before, space_after=after, keep=True)
+    """Sub heading: 12pt, no caps, bold, left. A two-level number (5.4) goes in the Contents."""
+    p = P(text, bold=True, size=size, align=WD_ALIGN_PARAGRAPH.LEFT,
+          space_before=before, space_after=after, keep=True)
+    m = re.match(r"^(\d+\.\d+)  (\S.*)$", text)
+    if m:
+        name = "tocs" + m.group(1).replace(".", "x")
+        BM(p, name)
+        TOC.append((2, m.group(1), m.group(2), name))
+    return p
 
 
 def BULLETS(items, *, left=0.3):
@@ -158,6 +240,7 @@ def FIG(chapter, path, caption, width=5.6):
     p.add_run().add_picture(path, width=Inches(width))
     cap = P(f"{tag} {caption}", size=10, align=WD_ALIGN_PARAGRAPH.CENTER,
             space_after=12, line=1.0)
+    BM(cap, f"fig{chapter}x{FIG_N[chapter]}")
     FIGURES.append((f"{chapter}.{FIG_N[chapter]}", caption))
     return tag
 
@@ -175,8 +258,9 @@ def borders(table):
 def TABLE(chapter, caption, rows, widths, *, size=10.5, header=True):
     TAB_N[chapter] = TAB_N.get(chapter, 0) + 1
     tag = f"Table {chapter}.{TAB_N[chapter]}"
-    P(f"{tag} {caption}", size=10, align=WD_ALIGN_PARAGRAPH.CENTER,
-      space_before=10, space_after=4, line=1.0, keep=True)
+    BM(P(f"{tag} {caption}", size=10, align=WD_ALIGN_PARAGRAPH.CENTER,
+         space_before=10, space_after=4, line=1.0, keep=True),
+       f"tab{chapter}x{TAB_N[chapter]}")
     t = d.add_table(rows=len(rows), cols=len(rows[0]))
     borders(t)
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -246,8 +330,8 @@ def page_numbers(section, fmt, start=None):
 def CODE(lines, *, size=9, caption=None, chapter=None):
     """A listing. Monospace, boxed, kept together where it will fit."""
     if caption and chapter:
-        TAB_N[chapter] = TAB_N.get(chapter, 0) + 1
-        P(f"Listing {chapter}.{TAB_N[chapter]} {caption}", size=10,
+        LST_N[chapter] = LST_N.get(chapter, 0) + 1
+        P(f"Listing {chapter}.{LST_N[chapter]} {caption}", size=10,
           align=WD_ALIGN_PARAGRAPH.CENTER, space_before=10, space_after=4,
           line=1.0, keep=True)
     t = d.add_table(rows=1, cols=1)
@@ -268,3 +352,75 @@ def CODE(lines, *, size=9, caption=None, chapter=None):
     t.columns[0].width = Inches(5.6)
     t.rows[0].cells[0].width = Inches(5.6)
     P("", space_after=8, line=1.0)
+
+
+# ------------------------------------------------------------------ equations
+# Word's own equation format (OMML), so the equations are editable in Word's equation
+# editor. Each is numbered at the right margin and cited in the text as "Eqn. 3.1".
+def _mel(tag, *children, **attrs):
+    el = OxmlElement("m:" + tag)
+    for k, v in attrs.items():
+        el.set(qn("m:" + k), v)
+    for c in children:
+        el.append(c)
+    return el
+
+
+def MR(text, plain=False):
+    """A run of math text; plain=True is upright (names, operators), else italic (variables)."""
+    r = _mel("r")
+    if plain:
+        r.append(_mel("rPr", _mel("nor")))
+    wr = OxmlElement("w:rPr")
+    rf = OxmlElement("w:rFonts")
+    rf.set(qn("w:ascii"), "Cambria Math"); rf.set(qn("w:hAnsi"), "Cambria Math")
+    wr.append(rf)
+    r.append(wr)
+    t = _mel("t")
+    t.text = text
+    t.set(qn("xml:space"), "preserve")
+    r.append(t)
+    return r
+
+
+def MSUB(base, sub):
+    return _mel("sSub", _mel("e", *base), _mel("sub", *sub))
+
+
+def MSUP(base, sup):
+    return _mel("sSup", _mel("e", *base), _mel("sup", *sup))
+
+
+def MPAREN(*inner):
+    return _mel("d", _mel("e", *inner))
+
+
+def MLIMLOW(base, lim):
+    return _mel("limLow", _mel("e", *base), _mel("lim", *lim))
+
+
+def MHAT(*inner):
+    return _mel("acc", _mel("accPr", _mel("chr", val="̂")), _mel("e", *inner))
+
+
+def EQN(chapter, key, *parts):
+    """A numbered display equation. Returns the tag the text cites ("Eqn. 3.1")."""
+    EQ_N[chapter] = EQ_N.get(chapter, 0) + 1
+    num = f"{chapter}.{EQ_N[chapter]}"
+    EQ_TAGS[key] = f"Eqn. {num}"
+    p = d.add_paragraph()
+    f = p.paragraph_format
+    f.line_spacing = 1.0
+    f.space_before = Pt(6); f.space_after = Pt(10)
+    f.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    f.keep_together = True
+    f.tab_stops.add_tab_stop(Inches(2.885), WD_TAB_ALIGNMENT.CENTER)
+    f.tab_stops.add_tab_stop(Inches(5.77), WD_TAB_ALIGNMENT.RIGHT)
+    _run(p, "\t")
+    p._p.append(_mel("oMath", *parts))
+    _run(p, f"\t({num})")
+    return EQ_TAGS[key]
+
+
+def SYMRUNS(p, text, *, bold=False):
+    _runs(p, text, bold=bold)

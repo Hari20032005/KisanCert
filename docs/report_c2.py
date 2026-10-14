@@ -111,14 +111,14 @@ P("The Reserve Bank of India's own Internal Working Group to Review "
 
 H("2.5  Findings of the Survey")
 P("Table 2.1 summarises what each reviewed work establishes and where it stops "
-  "short of the problem addressed here.")
+  "short of the problem addressed here.", indent=True)
 TABLE(ch, "Summary of the Literature Reviewed", [
  ["No.", "Work", "Merits", "Limitations"],
  ["1", "Sergot et al. (1986)",
   "Proves statute can be executed as logic; establishes isomorphism between "
   "source and code as a design discipline",
-  "Encodes one version of the Act; no temporal dimension and no mechanism for "
-  "judging an act against the law of its own date"],
+  "Encodes the Act as it stood; does not address which version of the Act "
+  "governed a particular decision"],
  ["2", "Bench-Capon et al. (2012)",
   "Comprehensive framing of the field; confirms provision-level traceability "
   "as its central commitment",
@@ -203,7 +203,7 @@ P("Across the sixteen works a single space is left open. The legal-informatics "
   indent=True)
 RICH([("No reviewed work produces, for an individual credit decision, a "
        "judgement bound to a named provision as it stood on the decision date, "
-       "guaranteed never to worsen the applicant's position, and independently "
-       "verifiable by a third party who holds neither the lender's model nor "
-       "its data. That intersection of three properties is the gap this "
+       "built so that no code path turns an approval into a refusal, and "
+       "independently verifiable by a third party who holds neither the "
+       "lender's model nor its data. That intersection of three properties is the gap this "
        "project addresses.", True)], indent=True, space_before=6)

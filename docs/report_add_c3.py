@@ -1,7 +1,7 @@
 
 H("3.8  Testing Strategy")
 P("Testing is organised in six layers, each able to detect a different class "
-  "of fault. The distribution across the 587 collected cases is given in "
+  "of fault. The distribution across the 718 collected cases is given in "
   "Table 7.2; what follows is why each layer exists.", indent=True)
 TABLE(ch, "The Six Layers of the Testing Strategy", [
  ["Layer", "Method", "The fault class it detects"],
@@ -44,7 +44,7 @@ TABLE(ch, "Threats Considered and the Design Response", [
  ["A stored certificate is altered after issue to change the outcome",
   "Each record's digest covers the previous record's, so an alteration breaks "
   "the chain from that point forward as well as invalidating the record's own "
-  "signature. Detection measured at 100 of 100"],
+  "signature. Detection measured at 100 of 100 edits made without the key"],
  ["A record is forged and presented as genuine",
   "Verification takes the key from the registry or from one the reader pins, "
   "never from the certificate. A record signed with an outsider's key returns "

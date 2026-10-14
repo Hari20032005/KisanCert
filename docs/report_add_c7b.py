@@ -1,6 +1,6 @@
 
 H("7.13  Performance and Scalability")
-P("A single audit completes in 5.6 milliseconds at the median and 6.5 "
+P("A single audit completes in 5.6 milliseconds at the median and 6.0 "
   "milliseconds at the ninety-fifth percentile, measured over two hundred runs "
   "against a warm engine. Table 7.9 decomposes that figure, because the "
   "distribution across the layers determines what would need attention if the "

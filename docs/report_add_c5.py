@@ -54,9 +54,15 @@ P("The statistical component is a gradient-boosted tree ensemble over twelve "
   "tuned; they are ordinary values, and that is deliberate. The model stands "
   "in for a risk engine the lender already operates, and the project claims "
   "nothing for its accuracy.", indent=True)
+P("Its output p̂ is the estimated probability of default, and the "
+  "stand-in lender refuses exactly when p̂ reaches the model's decision "
+  "threshold (Eqn. 5.4). The threshold is an ordinary value, in keeping with "
+  "the rest of the model.", indent=True)
+EQN(ch, "refuse", MR("decision", plain=True), MR(" = "), MR("deny", plain=True),
+    MR(" \u21D4 "), MHAT(MR("p")), MR(" \u2265 0.5"))
 P("It is nevertheless benchmarked, because a model that is never measured "
   "cannot be relied upon even as a stand-in. The benchmark uses the UCI "
-  "Statlog German Credit dataset, a thousand real credit files with observed "
+  "Statlog German Credit dataset (Hofmann, 1994), a thousand real credit files with observed "
   "repayment outcomes, on a 750 by 250 split. The result, about 0.78 area "
   "under the curve averaged over a hundred splits, is unremarkable and is "
   "reported as such. The in-domain figure against the generated label is 0.65 "

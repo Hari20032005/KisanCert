@@ -22,7 +22,7 @@ TABLE(ch, "Work Breakdown by Phase", [
   "instrument/7 registry, in_force/2, supersession for all seven rule families",
   "14 instruments; 66 temporal assertions"],
  ["P5 Real data", "Sep 2026",
-  "NSS 77 and Agriculture Census ingestion with checksum pinning; corpus "
+  "NSS 77 and Agriculture Census ingestion with recorded source hashes; corpus "
   "calibration; German Credit benchmark",
   "Nine extracted tables; Part E within 0.94 points"],
  ["P6 Hardening", "Sep 2026",
@@ -37,13 +37,13 @@ TABLE(ch, "Work Breakdown by Phase", [
   "refusal phrasings", "reason_classifier.py; a reported negative result"],
  ["P9 Pre-review audit", "Oct 2026",
   "Concurrency, verifier trust, property and boundary testing",
-  "Five further defects fixed; suite grown to 587 cases"],
+  "Six further defects fixed; suite grown to 718 cases"],
 ], [1.35, 0.95, 2.0, 1.85])
 
 H("4.2  Milestones and Evidence")
 P("Four milestones were set against the academic review points. Each was "
   "assessed against evidence that could be produced on demand rather than "
-  "against a subjective judgement of progress.")
+  "against a subjective judgement of progress.", indent=True)
 TABLE(ch, "Milestones and the Evidence Produced", [
  ["Milestone", "Date", "Criterion", "Evidence at the milestone"],
  ["M1 Review 1", "Aug 2026", "Problem framed, architecture proposed, fifteen "
@@ -53,12 +53,13 @@ TABLE(ch, "Milestones and the Evidence Produced", [
  ["M3 Final build", "Oct 2026", "Temporal correctness, real data, hardening "
   "complete", "14 instruments; 7 of 7 families; six evaluation tracks"],
  ["M4 Audit", "Oct 2026", "Independent pass over concurrency, trust and "
-  "properties", "587 test cases; 24 defects documented with regression tests"],
+  "properties", "718 test cases; 25 defects documented with regression tests"],
 ], [1.3, 0.85, 2.0, 2.0])
 
 H("4.3  Risk Register")
 P("Five risks were identified at the proposal stage. Table 4.3 records each "
-  "with the mitigation applied and the outcome. Two materialised.")
+  "with the mitigation applied and the outcome. Two materialised.",
+  indent=True)
 TABLE(ch, "Risk Register and Outcomes", [
  ["Risk", "Mitigation planned", "Outcome"],
  ["No public dataset of real refusals exists",

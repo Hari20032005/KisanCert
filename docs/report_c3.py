@@ -24,8 +24,8 @@ TABLE(ch, "Responsibilities of the Six Layers", [
   "SWI-Prolog through pyswip; instrument/7 registry with in_force/2 and "
   "active_clause/3"],
  ["L3", "One-directional gate",
-  "Reconcile the lender's decision with the lawful outcome without ever "
-  "worsening the applicant's position", "apply_gate; measured over the corpus"],
+  "Reconcile the lender's decision with the lawful outcome, with no code path "
+  "from an approval to a refusal", "apply_gate; measured over the corpus"],
  ["L4", "Certificate ledger",
   "Issue a signed, hash-chained record of each assessment",
   "SHA-256 chain, Ed25519 signatures, dated key registry with rotation and "
@@ -68,6 +68,36 @@ P("Every instrument is stored as a fact carrying its citation, issue date, the "
 FIG(ch, os.path.join(DIAG, "fig6_temporal.png"),
     "The Same Application Judged Under the Instruments in Force on Two "
     "Different Dates", width=5.9)
+P("The rule that decides which instruments count is small enough to state "
+  "exactly. For an instrument I with first date f_{I} and end date u_{I}, "
+  "Eqn. 3.1 defines when I is in force on the decision date D. Dates are "
+  "compared as ISO text, which is correct for that format and is why a "
+  "malformed date is refused rather than compared (Section 7.3.1). An "
+  "instrument that has not been superseded has no end date, and u_{I} is then "
+  "open.", indent=True)
+EQN(ch, "in_force", MR("in_force", plain=True), MPAREN(MR("I"), MR(", "), MR("D")),
+    MR(" \u21D4 "), MSUB([MR("f")], [MR("I")]), MR(" \u2264 "), MR("D"), MR(" < "),
+    MSUB([MR("u")], [MR("I")]))
+P("Each clause family F collects the successive versions of one rule. Where "
+  "more than one instrument of the family is in force on D, the one with the "
+  "latest first date governs, as Eqn. 3.2 states, and C(D) is the clause that "
+  "instrument carries in the family. Where none is in force, C(D) is "
+  "undefined: the derivation then reports that no instrument governed, and "
+  "does not reach for the nearest one.", indent=True)
+EQN(ch, "argmax", MSUP([MR("I")], [MR("*")]), MR(" = "),
+    MLIMLOW([MR("arg max", plain=True)],
+            [MR("I"), MR(" \u2208 "), MR("F"), MR(" : "), MR("in_force", plain=True),
+             MPAREN(MR("I"), MR(", "), MR("D"))]),
+    MSUB([MR("f")], [MR("I")]))
+P("Instruments also differ in authority. The rule base ranks a binding "
+  "direction of the Reserve Bank above a state advisory, and an advisory above "
+  "the lender's own credit policy (Eqn. 3.3). The weight w(I) of the "
+  "controlling clause is carried onto the certificate, so that a reviewer can "
+  "see when an outcome rests only on the weaker footing of an advisory.",
+  indent=True)
+EQN(ch, "weight", MR("w"), MPAREN(MR("binding", plain=True)), MR(" = 3 > "), MR("w"),
+    MPAREN(MR("advisory", plain=True)), MR(" = 2 > "), MR("w"),
+    MPAREN(MR("policy", plain=True)), MR(" = 1"))
 H("3.2.3  Construction of the evaluation population", before=10, after=4)
 P("The population is not invented. State weights, size-class distribution, "
   "indebtedness, institutional access share, monthly income and farmer "
@@ -113,7 +143,7 @@ TABLE(ch, "The Six Evaluation Tracks and Their Failure Modes", [
 H("3.3  Codes and Standards")
 P("The work follows published standards in four areas, listed in Table 3.3. "
   "Three are regulatory instruments that the system encodes; the remainder are "
-  "technical standards it implements.")
+  "technical standards it implements.", indent=True)
 TABLE(ch, "Codes and Standards Applied", [
  ["Area", "Standard or instrument", "Application in this work"],
  ["Scheme eligibility",
@@ -141,7 +171,7 @@ TABLE(ch, "Codes and Standards Applied", [
   "Decision dates and validity windows; non-conforming input is rejected "
   "rather than coerced"],
  ["Interface", "OpenAPI 3.1 through FastAPI",
-  "The nine endpoints exposed to a caseworker and to a verifier"],
+  "The ten endpoints exposed to a caseworker and to a verifier"],
 ], [1.1, 2.3, 2.8])
 
 H("3.4  Constraints, Alternatives and Tradeoffs")

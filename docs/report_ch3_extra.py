@@ -21,13 +21,13 @@ TABLE(ch, "Functional Requirements and Their Evidence", [
   "lawful outcome and escalate", "apply_gate; 56 of 56 protections fired",
   "Met"],
  ["FR6", "Issue a hash-chained, digitally signed certificate for every audited "
-  "decision", "SHA-256 chain with Ed25519; 100 of 100 tamper detections",
+  "decision", "SHA-256 chain with Ed25519; 100 of 100 tamper detections (edits made without the key)",
   "Met"],
  ["FR7", "Verify a certificate and re-walk the ledger, reporting the first "
   "broken link", "verify_certificate and verify_chain; three-state result",
   "Met"],
  ["FR8", "Expose audit, verify and ledger-verify through an interface usable "
-  "by a caseworker", "FastAPI with nine endpoints; browser console", "Met"],
+  "by a caseworker", "FastAPI with ten endpoints; browser console", "Met"],
 ], [0.5, 2.0, 2.15, 0.6])
 TABLE(ch, "Non-Functional Requirements and Their Evidence", [
  ["No.", "Requirement", "Evidence", "State"],
@@ -37,11 +37,11 @@ TABLE(ch, "Non-Functional Requirements and Their Evidence", [
  ["NFR2", "Auditability: verification needs neither the lender's model nor its "
   "data", "verify.py takes a certificate and a 32-byte key", "Met"],
  ["NFR3", "Integrity: any alteration to a stored certificate is detectable",
-  "100 per cent detection across six mutated fields", "Met"],
+  "100 per cent detection across six mutated fields, edited without the key", "Met"],
  ["NFR4", "Traceability: every clause emitted resolves to a named instrument",
   "An automated test walks every clause identifier in the rule base", "Met"],
  ["NFR5", "Performance: a single audit completes within interactive time",
-  "5.6 ms median, 6.5 ms at p95, warm engine, 200 runs", "Met"],
+  "5.6 ms median, 6.0 ms at p95, warm engine, 200 runs", "Met"],
  ["NFR6", "Maintainability: regulatory constants are declared in one place",
   "The registry at the head of kcc_psl.pl; extensible at run time", "Met"],
  ["NFR7", "Portability: open-source components on a standard workstation",

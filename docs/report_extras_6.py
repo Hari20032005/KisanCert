@@ -5,7 +5,7 @@ P("Every figure quoted in Chapter 7 can be reproduced from the repository. "
   "reviewer need not take any number on trust.", indent=True)
 TABLE(ch, "Commands That Reproduce Each Reported Result", [
  ["Claim", "Command"],
- ["586 tests pass, 587 collected", "python3 -m pytest"],
+ ["717 tests pass, 718 collected, one opt-in skipped", "python3 -m pytest"],
  ["Six evaluation tracks", "python3 -m eval.evaluate"],
  ["Six of eight reconstructed incidents addressed",
   "python3 -m eval.real_cases"],

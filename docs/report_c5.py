@@ -1,7 +1,7 @@
 # ########################### CHAPTER 5 ######################################
 ch = CHAPTER(5, "System Implementation")
 
-P("The system is implemented in 11,091 lines of Python and Prolog across "
+P("The system is implemented in 11,460 lines of Python and Prolog across "
   "application and test code. This chapter describes each of the six layers in "
   "turn, with the parts of the implementation that carry the design's "
   "guarantees. Code listings are extracts rather than complete modules; "
@@ -33,11 +33,31 @@ CODE([
  "            return verdict.ground, 'classified_from_text', True",
  "    return code, 'recorded_reason_code', False  # abstained: unchanged",
  "if model_top_driver:",
- "    return model_top_driver, 'model_attribution', True",
+ "    ground = MODEL_FEATURE_TO_GROUND.get(model_top_driver, model_top_driver)",
+ "    return ground, 'model_attribution', True",
  "return None, 'none', False",
 ], caption="Ground Resolution with the Classifier Strictly Subordinate",
    chapter=ch)
-P("The statistical model behind step 4 is an XGBoost classifier over twelve "
+P("The classifier's rule in step 2 is a single comparison. Let x be the "
+  "lender's free text, P(c | x) the probability the classifier gives class c, "
+  "ĉ the class it ranks first and G the grounds the system may act on, "
+  "which are landholding and credit_score. The ground g is taken from the text "
+  "only when Eqn. 5.1 holds. The floor τ is 0.99, the lowest threshold at "
+  "which no unsafe decision survives leave-one-group-out validation "
+  "(Section 7.2.1). Otherwise the classifier abstains and the code passes "
+  "through unchanged.", indent=True)
+EQN(ch, "ground", MR("g"), MR(" = "), MHAT(MR("c")), MR("   if   ", plain=True),
+    MHAT(MR("c")), MR(" \u2208 "), MR("G"), MR("   and   ", plain=True), MR("P"),
+    MPAREN(MHAT(MR("c")), MR(" | "), MR("x")), MR(" \u2265 "), MR("\u03C4"))
+P("Step 4 needs one translation. The risk model names its inputs by column and "
+  "the rule base names grounds by fact, and the two differed for one input: "
+  "the model's landholding_acres is the rule base's landholding. A small map, "
+  "MODEL_FEATURE_TO_GROUND, aligns them and every other column passes through "
+  "unchanged. Without it a tenant farmer refused with no reason recorded "
+  "reached the rules under a ground none of them tests, and the refusal stood "
+  "(defect E, Section 7.3.2).", indent=True)
+P("The statistical model behind step 4 is an XGBoost classifier (Chen and "
+  "Guestrin, 2016) over twelve "
   "features, with SHAP attribution supplying the largest contributing factor. "
   "It stands in for the risk engine a lender already operates and nothing is "
   "claimed for it. Its benchmark on real repayment outcomes is reported in "
@@ -120,6 +140,27 @@ P("Each assessment is serialised to a payload carrying the final decision, the "
 FIG(ch, os.path.join(DIAG, "fig3_certificate.png"),
     "Certificate Structure and the Hash Chain That Makes Alteration "
     "Detectable", width=5.5)
+P("Let n be a record's position in the ledger, a_{n} its application "
+  "identifier, t_{n} its issue time and π_{n} its payload. The record's hash "
+  "h_{n} is the SHA-256 digest of the canonical JSON encoding of those fields "
+  "together with the previous hash (Eqn. 5.2). The first record chains to h_{0}, "
+  "a string of sixty-four zeros. The issuer signs the hash and not the payload "
+  "(Eqn. 5.3), so a reader holding the certificate and the public key pk can "
+  "check both the record and its place in the chain. Altering any field of "
+  "record n changes h_{n}, which then no longer matches the hash stored in "
+  "record n + 1 or the signature on record n, and the verifier reports the "
+  "first link that fails.", indent=True)
+EQN(ch, "hash", MSUB([MR("h")], [MR("n")]), MR(" = "), MR("H"),
+    MPAREN(MR("canon", plain=True),
+           MPAREN(MR("n"), MR(", "), MSUB([MR("a")], [MR("n")]), MR(", "),
+                  MSUB([MR("t")], [MR("n")]), MR(", "), MSUB([MR("\u03C0")], [MR("n")]), MR(", "),
+                  MSUB([MR("h")], [MR("n"), MR("\u2212"), MR("1")]))),
+    MR(",     "), MSUB([MR("h")], [MR("0")]), MR(" = "), MSUP([MR("0")], [MR("64")]))
+EQN(ch, "sign", MSUB([MR("\u03C3")], [MR("n")]), MR(" = "),
+    MSUB([MR("Sign", plain=True)], [MR("sk", plain=True)]),
+    MPAREN(MSUB([MR("h")], [MR("n")])), MR(",     "), MR("valid iff   ", plain=True),
+    MSUB([MR("Verify", plain=True)], [MR("pk", plain=True)]),
+    MPAREN(MSUB([MR("\u03C3")], [MR("n")]), MR(", "), MSUB([MR("h")], [MR("n")])))
 P("A dated key registry supports rotation and revocation with the same shape "
   "as the instrument registry: an identifier, a validity window and a status. "
   "The key identifier sits inside the signed payload, which means a record "

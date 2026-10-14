@@ -9,23 +9,24 @@ P("KisanCert audits an individual agricultural-credit decision against the "
   "requirements declared at the proposal stage are implemented and evidenced.")
 TABLE(ch, "Evidence Accumulated Across the Three Review Points", [
  ["Evidence", "Review 1", "Review 2", "Final"],
- ["Automated test cases", "28", "63", "587"],
+ ["Automated test cases", "28", "63", "718"],
  ["Independent golden cases", "12", "22", "22"],
  ["Instruments encoded", "5", "10", "14"],
  ["Rule families with a supersession chain", "0", "5 of 7", "7 of 7"],
  ["Temporal assertions", "0", "8", "66"],
- ["Defects found and fixed", "—", "10", "24"],
+ ["Defects found and fixed", "—", "10", "25"],
  ["Evaluation tracks", "2", "4", "6"],
- ["Lines of application and test code", "—", "—", "11,091"],
+ ["Lines of application and test code", "—", "—", "11,460"],
 ], [2.6, 0.95, 0.95, 1.05])
 P("The contribution is the symbolic layer rather than the statistical one. "
   "Three properties distinguish it from the reviewed literature: a judgement "
   "bound to a named provision as that provision stood on the decision date; a "
-  "reconciliation incapable by construction of worsening the applicant's "
-  "position; and a record that a party outside the bank can verify offline. No "
-  "reviewed work produces all three for an individual credit decision.",
+  "reconciliation with no code path from an approval to a refusal; and a "
+  "record that a party holding the issuer's public key can "
+  "verify without the bank's model or data. No reviewed work produces all "
+  "three for an individual credit decision.",
   indent=True)
-P("The honesty of the evaluation is itself a finding. Twenty-four defects are "
+P("The honesty of the evaluation is itself a finding. Twenty-five defects are "
   "documented with what was wrong, what the instrument text actually says and "
   "the regression test that now pins the fix. One of them, defect 16, defeated "
   "the system's own purpose while producing no error at all. Another, defect "

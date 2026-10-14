@@ -60,16 +60,20 @@ P("The practical consequence appears in the Karnataka and Maharashtra "
   "them.", indent=True)
 
 H("5.9  The Application Programming Interface")
-P("Nine endpoints are exposed. Table 5.2 lists them with their purpose. All "
-  "carry key authentication read from the environment, per-caseworker "
-  "token-bucket rate limiting and an entry in the append-only audit log.",
-  indent=True)
+P("Ten endpoints are exposed, besides an unauthenticated health check. Table "
+  "5.2 lists them with their purpose. All ten carry key authentication read "
+  "from the environment, per-caseworker token-bucket rate limiting and an "
+  "entry in the append-only audit log.", indent=True)
 TABLE(ch, "Endpoints Exposed by the Service", [
  ["Endpoint", "Purpose"],
  ["POST /api/audit", "Audit one decision and issue a certificate"],
  ["GET /api/certificate/{seq}", "Retrieve a certificate, its verification "
   "state and its plain-language rendering in five languages"],
- ["GET /api/verify", "Verify a supplied certificate against a key"],
+ ["POST /api/verify", "Verify a supplied certificate against a registry key "
+  "or a public key the reader pins; never against a key the certificate "
+  "carries"],
+ ["GET /api/qr/{seq}", "A QR code, as SVG, that points a phone at the "
+  "certificate's page"],
  ["GET /api/ledger/verify", "Re-walk the whole chain and report the first "
   "broken link"],
  ["GET /api/instruments", "The registry as it stood on a given date"],

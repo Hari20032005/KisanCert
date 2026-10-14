@@ -83,7 +83,7 @@ P("Department of Software and Systems Engineering", align=C, space_after=0)
 PAGEBREAK()
 
 # ============================ ACKNOWLEDGEMENT ===============================
-P("ACKNOWLEDGEMENT", bold=True, size=14, align=C, caps=True, space_after=20)
+BM(P("ACKNOWLEDGEMENT", bold=True, size=14, align=C, caps=True, space_after=20), "tocfmack")
 P(f"It is my pleasure to express with a deep sense of gratitude to my project "
   f"guide {GUIDE}, {DESIG}, Department of Software and Systems Engineering, "
   f"School of Computer Science Engineering and Information Systems, VIT, for "
@@ -94,13 +94,16 @@ P(f"It is my pleasure to express with a deep sense of gratitude to my project "
 P("I would like to express my heartfelt gratitude to Honourable Chancellor "
   "Dr. G. Viswanathan; respected Vice Presidents Mr. Sankar Viswanathan, "
   "Dr. Sekar Viswanathan, Mr. G. V. Selvam; Vice Chancellor and Pro-Vice "
-  "Chancellor of VIT, Vellore, for providing an environment in which an "
-  "undergraduate project could be taken as far as this one went.",
+  "Chancellor of VIT, Vellore, for providing an environment in which a "
+  "student project could be taken as far as this one went.",
   indent=True, space_after=12)
 P("My whole-hearted thanks to Dean Dr. Daphne Lopez, School of Computer "
-  "Science Engineering and Information Systems, and to the Head of the "
-  "Department of Software and Systems Engineering, for the facilities and the "
-  "freedom extended to me through the course of this work.",
+  "Science Engineering and Information Systems; to the Head of the Department "
+  "of Software and Systems Engineering, Dr. Thanapal P; to the MTech Software "
+  "Engineering Project Coordinators, Dr. Thilagavathi M and Dr. Brijendra "
+  "Singh; to the SCORE School Project Coordinator, Dr. Karthikeyan P; and to "
+  "all faculty and staff, for the facilities and the freedom extended to me "
+  "through the course of this work.",
   indent=True, space_after=12)
 P("I am grateful to the Reserve Bank of India, the National Statistical "
   "Office and the Ministry of Agriculture and Farmers Welfare, whose "
@@ -116,100 +119,35 @@ _run(p, "Date:"); _run(p, "\t\t\t\t\t\t"); _run(p, STUDENT, bold=True)
 PAGEBREAK()
 
 # ========================== EXECUTIVE SUMMARY ===============================
-P("EXECUTIVE SUMMARY", bold=True, size=14, align=C, caps=True, space_after=20)
-P("Indian banking law already protects the smallest farmers. The Reserve Bank "
-  "of India's Master Circular on the Kisan Credit Card Scheme covers tenant "
-  "farmers, oral lessees and share croppers by name; collateral is barred "
-  "below a stated ceiling and a concessional rate is payable. Yet the National "
-  "Sample Survey 77th round, covering 58,035 rural households, records that a "
-  "cultivator holding under one-hundredth of a hectare draws 28.0 per cent of "
-  "credit from institutional sources against 80.5 per cent for a holder of "
-  "four to ten hectares. The gap is not in the rule. No mechanism checks "
-  "whether an individual refusal obeyed the rule in force on the day it was "
-  "taken.", indent=False, space_after=12)
-P("KisanCert is a neuro-symbolic compliance auditor that closes that gap. A "
-  "gradient-boosted model stands in for the lender's risk engine; a rule base "
-  "in SWI-Prolog encodes fourteen dated RBI instruments; and a one-directional "
-  "gate can stop a refusal resting on an impermissible ground but can never "
-  "create one. Each assessment is bound to a citable provision and written to "
-  "a hash-chained, Ed25519-signed ledger that any party can verify offline. "
-  "Because every instrument carries its validity window, a decision is judged "
-  "against the law of its own date and reproduces byte for byte afterwards.",
-  indent=True, space_after=12)
-P("Evaluation rests on published government data throughout. Twenty-two golden "
-  "cases written by hand from circular text pass, tamper detection is 100 per "
-  "cent over 100 mutations, and the governing provision is correct at all 53 "
-  "registry boundaries. Twenty-four defects were found and fixed, four sharing "
-  "one pattern: a silent fallback where a refusal was required.",
+BM(P("EXECUTIVE SUMMARY", bold=True, size=14, align=C, caps=True, space_after=20), "tocfmexec")
+P("Indian banking law protects the smallest farmers: the Reserve Bank of "
+  "India's Master Circular on the Kisan Credit Card Scheme covers tenant "
+  "farmers, oral lessees and share croppers by name. Yet the National Sample "
+  "Survey 77th round shows a cultivator holding under one-hundredth of a "
+  "hectare drawing 28.0 per cent of credit from institutions, against 80.5 per "
+  "cent for a holder of four to ten hectares. Nothing checks whether a refusal "
+  "obeyed the rule in force on the day it was taken.", indent=False,
+  space_after=12)
+P("KisanCert, a neuro-symbolic compliance auditor, closes that gap. A "
+  "gradient-boosted model stands in for the lender's risk engine; an SWI-Prolog "
+  "rule base encodes fourteen dated RBI instruments; a one-directional gate can "
+  "stop an unlawful refusal but cannot create one. Each assessment is bound to "
+  "a citable provision and written to a hash-chained, Ed25519-signed ledger "
+  "that a holder of the issuer's public key can verify. A decision is judged "
+  "against the law of its own date.", indent=True, space_after=12)
+P("Twenty-two hand-written golden cases pass, the right provision governs at "
+  "all 53 registry boundaries, and 717 automated tests pass. Twenty-five "
+  "defects were found and fixed, including a shared-engine race, a "
+  "certificate-forgery path and a request that could freeze the service.",
   indent=True, space_after=0)
 PAGEBREAK()
 
 # ================================ CONTENTS ==================================
 P("CONTENTS", bold=True, size=14, align=C, caps=True, space_after=16)
 
-def toc_row(label, page, *, bold=False, left=0.0):
-    p = d.add_paragraph()
-    f = p.paragraph_format
-    f.line_spacing = 1.5; f.space_after = Pt(2); f.left_indent = Inches(left)
-    f.tab_stops.add_tab_stop(Inches(5.3), 2, 1)        # right-aligned, dotted
-    _run(p, label, bold=bold)
-    _run(p, "\t" + page, bold=bold)
-
-toc_row("Acknowledgement", "iv")
-toc_row("Executive Summary", "v")
-toc_row("List of Figures", "viii")
-toc_row("List of Tables", "ix")
-toc_row("List of Abbreviations", "x")
-toc_row("Symbols and Notations", "xi")
-P("", space_after=6, line=1.0)
-CONTENTS = [
- ("1", "INTRODUCTION", "1", [
-    ("1.1", "Background", "1"), ("1.2", "Objective", "4"),
-    ("1.3", "Motivation", "6"), ("1.4", "Scope of the Work", "8"),
-    ("1.5", "Organisation of the Report", "9")]),
- ("2", "LITERATURE REVIEW", "10", [
-    ("2.1", "Law as Executable Logic", "10"),
-    ("2.2", "Neuro-Symbolic Integration", "13"),
-    ("2.3", "Explanation and Algorithmic Accountability", "15"),
-    ("2.4", "Agricultural Credit Exclusion in India", "17"),
-    ("2.5", "Findings of the Survey", "19"),
-    ("2.6", "The Gap Identified", "22")]),
- ("3", "DESIGN APPROACH AND DETAILS", "24", [
-    ("3.1", "Design Approach", "24"),
-    ("3.2", "Materials and Methods", "28"),
-    ("3.3", "Codes and Standards", "33"),
-    ("3.4", "Constraints, Alternatives and Tradeoffs", "35")]),
- ("4", "SCHEDULE, TASKS AND MILESTONES", "40", [
-    ("4.1", "Work Breakdown", "40"), ("4.2", "Milestones and Evidence", "42"),
-    ("4.3", "Risk Register", "44")]),
- ("5", "SYSTEM IMPLEMENTATION", "46", [
-    ("5.1", "Layer 1 — Ground Resolution", "46"),
-    ("5.2", "Layer 2 — The Dated Instrument Registry", "49"),
-    ("5.3", "Layer 3 — The One-Directional Gate", "53"),
-    ("5.4", "Layer 4 — The Certificate Ledger", "55"),
-    ("5.5", "Layer 5 — Verification", "58"),
-    ("5.6", "Layer 6 — Interfaces", "60")]),
- ("6", "PROJECT DEMONSTRATION", "63", [
-    ("6.1", "Running the System", "63"),
-    ("6.2", "The Flagship Case", "64"),
-    ("6.3", "The Same Facts on Two Dates", "66"),
-    ("6.4", "Tamper Detection", "68"),
-    ("6.5", "The Farmer's Certificate", "69")]),
- ("7", "RESULT AND DISCUSSION", "71", [
-    ("7.1", "Evaluation Design", "71"),
-    ("7.2", "Results by Track", "73"),
-    ("7.3", "Defects Found and Fixed", "78"),
-    ("7.4", "Discussion", "82"),
-    ("7.5", "Limitations", "85")]),
- ("8", "SUMMARY", "88", []),
-]
-for num, title, pg, subs in CONTENTS:
-    toc_row(f"{num}.  {title}", pg, bold=True)
-    for sn, st, sp in subs:
-        toc_row(f"{sn}  {st}", sp, left=0.35)
-P("", space_after=4, line=1.0)
-toc_row("REFERENCES", "91", bold=True)
-toc_row("APPENDIX A", "95", bold=True)
+# The Contents is generated from the headings and their measured pages; see
+# fill_contents() in build_report.py.
+CONTENTS_ANCHOR = P("@@CONTENTS@@", space_after=0)
 PAGEBREAK()
 
 # ===================== LISTS OF FIGURES AND TABLES ==========================
@@ -220,8 +158,8 @@ LOT_ANCHOR = P("@@LIST_OF_TABLES@@", space_after=0)
 PAGEBREAK()
 
 # ========================= LIST OF ABBREVIATIONS ============================
-P("LIST OF ABBREVIATIONS", bold=True, size=14, align=C, caps=True,
-  space_after=18)
+BM(P("LIST OF ABBREVIATIONS", bold=True, size=14, align=C, caps=True,
+  space_after=18), "tocfmabbr")
 ABBR = [
  ("AgCensus", "Agriculture Census of India"),
  ("API", "Application Programming Interface"),
@@ -233,6 +171,7 @@ ABBR = [
  ("FIDD", "Financial Inclusion and Development Department, RBI"),
  ("IDF", "Invention Disclosure Form"),
  ("JLG", "Joint Liability Group"),
+ ("JSON", "JavaScript Object Notation"),
  ("KCC", "Kisan Credit Card"),
  ("LEC", "Loan Eligibility Card"),
  ("MISS", "Modified Interest Subvention Scheme"),
@@ -242,6 +181,7 @@ ABBR = [
  ("PSL", "Priority Sector Lending"),
  ("RB-IOS", "Reserve Bank Integrated Ombudsman Scheme"),
  ("RBI", "Reserve Bank of India"),
+ ("RFC", "Request for Comments (Internet Engineering Task Force)"),
  ("SHAP", "SHapley Additive exPlanations"),
  ("SHG", "Self Help Group"),
  ("SLBC", "State Level Bankers' Committee"),
@@ -260,25 +200,37 @@ for a, full in ABBR:
 PAGEBREAK()
 
 # ========================= SYMBOLS AND NOTATIONS ============================
-P("SYMBOLS AND NOTATIONS", bold=True, size=14, align=C, caps=True,
-  space_after=18)
+BM(P("SYMBOLS AND NOTATIONS", bold=True, size=14, align=C, caps=True,
+  space_after=18), "tocfmsym")
 SYMS = [
  ("D", "the decision date of the lending decision under audit"),
  ("I", "an instrument in the registry, carrying a validity window"),
- ("[f, u)", "the window during which an instrument is in force; f inclusive, "
-            "u exclusive"),
+ ("F", "a clause family: the successive versions of one rule"),
+ ("f_{I}, u_{I}", "the date from which instrument I is in force (inclusive) and the "
+                  "date until which (exclusive; open if there is none)"),
+ ("I^{*}", "the instrument of a family that governs on date D"),
+ ("C(D)", "the clause in force for a family on date D: the clause I^{*} carries"),
  ("w(I)", "the legal weight of instrument I: binding, advisory or policy"),
- ("g", "the ground recorded by the lender for a refusal"),
- ("C(D)", "the clause in force for a given family on date D"),
- ("H(·)", "the SHA-256 digest function"),
- ("hₙ", "the hash of the n-th certificate in the ledger"),
- ("σₙ", "the Ed25519 signature over the n-th signed payload"),
+ ("g", "the ground on which a refusal rests, recorded by the lender or resolved "
+       "by the system"),
+ ("x", "the lender's free text accompanying a refusal"),
+ ("ĉ", "the ground class the text classifier ranks first"),
+ ("G", "the grounds the classifier may act on: landholding and credit_score"),
+ ("P(c | x)", "the probability the classifier assigns to class c given the text x"),
  ("τ", "the confidence floor below which the text classifier abstains"),
  ("p̂", "the probability of default returned by the risk model"),
+ ("n", "the position of a record in the ledger, its sequence number"),
+ ("a_{n}, t_{n}, π_{n}", "the application identifier, issue time and payload of record n"),
+ ("canon(·)", "the canonical JSON encoding: sorted keys, no insignificant whitespace"),
+ ("H(·)", "the SHA-256 digest function"),
+ ("h_{n}", "the hash of the n-th certificate in the ledger"),
+ ("sk, pk", "the issuer's Ed25519 signing key and public key"),
+ ("σ_{n}", "the Ed25519 signature over the hash of the n-th certificate"),
 ]
 for s_, meaning in SYMS:
     p = d.add_paragraph()
     f = p.paragraph_format
     f.line_spacing = 1.5; f.space_after = Pt(1)
-    f.tab_stops.add_tab_stop(Inches(1.3))
-    _run(p, s_, bold=True); _run(p, "\t" + meaning)
+    f.tab_stops.add_tab_stop(Inches(1.5))
+    f.left_indent = Inches(1.5); f.first_line_indent = Inches(-1.5)
+    SYMRUNS(p, s_, bold=True); SYMRUNS(p, "\t" + meaning)

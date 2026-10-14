@@ -28,7 +28,7 @@ TABLE(ch, "Results of the Six Evaluation Tracks", [
   "The same, where the ground is inferred rather than recorded",
   "74.0 per cent ground match; 94.5 per cent clause binding"],
  ["C. Certificate integrity",
-  "100 mutations across six payload and envelope fields", "100 of 100 detected"],
+  "100 mutations across six payload and envelope fields, made without the key", "100 of 100 detected"],
  ["D. Temporal correctness",
   "Governing clause at every registry boundary, and outcome by date",
   "53 of 53, and 13 of 13"],
@@ -47,18 +47,20 @@ TABLE(ch, "Results of the Six Evaluation Tracks", [
   "AUC 0.82 on one split, about 0.78 over 100 splits; 0.65 in-domain against "
   "a modelled label"],
  ["Latency", "Single audit, warm engine, 200 runs",
-  "5.6 ms median, 6.5 ms at the 95th percentile"],
+  "5.6 ms median, 6.0 ms at the 95th percentile"],
  ["Automated tests", "Unit, regression, property, concurrency and boundary",
-  "586 passing, 587 collected, one opt-in"],
+  "717 passing, 718 collected, one opt-in"],
 ], [1.6, 2.45, 2.1])
-P("The test suite is distributed across twelve files, shown in Table 7.2. The "
-  "distribution is itself informative: more than a third of the cases are "
-  "boundary and property tests added during the audit phase, which is where "
-  "the later defects were found.", indent=True)
-TABLE(ch, "Distribution of the 587 Collected Test Cases", [
+P("The test suite is distributed across fourteen files, shown in Table 7.2. The "
+  "distribution is itself informative: a third of the cases (251 of 718) are "
+  "boundary, property, exhaustive and hostile-input tests added during the "
+  "audit phase, which is where the later defects were found.", indent=True)
+TABLE(ch, "Distribution of the 718 Collected Test Cases", [
  ["Test module", "Cases", "What it covers"],
  ["test_kisancert.py", "281", "The core suite: derivation, gate, certificates, "
   "verification, API, data"],
+ ["test_bad_input.py", "129", "Hostile and malformed input: control characters, "
+  "unencodable text, absurd numbers, malformed bodies"],
  ["test_boundaries.py", "111", "Registry date boundaries and threshold edges"],
  ["test_reason_classifier.py", "77", "The free-text classifier, its abstention "
   "and its provenance tiers"],
@@ -74,6 +76,8 @@ TABLE(ch, "Distribution of the 587 Collected Test Cases", [
  ["test_properties.py", "7", "Invariants over generated inputs"],
  ["test_engine_concurrency.py", "4", "The Prolog engine under concurrent audits"],
  ["test_prolog_exhaustive.py", "4", "An exhaustive grid over the rule base"],
+ ["test_farmer_page_needs_a_key.py", "2", "That the farmer's page cannot read its "
+  "data when API keys are configured"],
  ["test_ledger_concurrency.py", "1", "Ledger sequence allocation under load"],
 ], [2.0, 0.7, 3.45])
 H("7.2.1  The free-text classifier and the cost of safety", before=12, after=4)
@@ -104,14 +108,14 @@ P("The upper panel shows the share of phrases the classifier is willing to act "
   "analysis, which is worse than silence.", indent=True)
 
 H("7.3  Defects Found and Fixed")
-P("Twenty-four defects were found and fixed during the work, each with a "
+P("Twenty-five defects were found and fixed during the work, each with a "
   "regression test that now pins the behaviour. Nineteen were found before the "
-  "final review and five during an independent audit pass. Four of the "
+  "final review and six during an independent audit pass. Four of the "
   "nineteen shared a single shape: a silent fallback where there should have "
   "been a refusal.", indent=True)
 H("7.3.1  Defect 16, the date format that selected the wrong law",
   before=10, after=4)
-P("The most instructive of the twenty-four defeated the purpose of the system "
+P("The most instructive of the twenty-five defeated the purpose of the system "
   "without producing an error. Dates are compared as text, which is correct "
   "for ISO format. A decision date written 01/09/2026, the ordinary Indian "
   "format, sorted before every instrument in the registry. No law was in "
@@ -123,7 +127,7 @@ P("The fix raises an exception at the single boundary every derivation passes "
   "rather than a wrong answer. Twenty-six tests cover the behaviour. The "
   "defect is worth recording in full because it is the clearest illustration "
   "of why a compliance system must refuse rather than guess.", indent=True)
-H("7.3.2  The five defects found in the audit pass", before=10, after=4)
+H("7.3.2  The six defects found in the audit pass", before=10, after=4)
 TABLE(ch, "Defects Found During the Independent Audit Pass", [
  ["No.", "Defect", "Fix and regression test"],
  ["A", "The Prolog engine is one shared object and every audit asserts facts "
@@ -148,6 +152,16 @@ TABLE(ch, "Defects Found During the Independent Audit Pass", [
   "A feature-to-ground map aligns the two vocabularies. Of 118 refusals "
   "recorded as landholding the fallback named it for none before and for eight "
   "now; test_ground_vocabulary.py"],
+ ["F", "One hostile request could freeze or kill the whole service. A NUL byte "
+  "in a text field left a Prolog query unterminated, and after any Prolog "
+  "error the embedded interpreter enters its debugger on the next call, which "
+  "waits for the keyboard while holding the engine lock, or ends the process "
+  "when no terminal is attached. Malformed bodies and absurd numbers returned "
+  "HTTP 500",
+  "The debugger is disabled at start-up; control characters are escaped; facts "
+  "are retracted in a finally block; text and numbers are bounded and a "
+  "malformed body returns 422 without echoing its input. 87 hostile requests "
+  "now give no server error; test_bad_input.py"],
 ], [0.4, 3.0, 2.75])
 P("Defect E deserves particular comment because it was invisible to every "
   "evaluation figure. Each track continued to report the same numbers before "
@@ -156,6 +170,18 @@ P("Defect E deserves particular comment because it was invisible to every "
   "vocabularies side by side rather than by any test that was expected to "
   "fail. That is an argument for inspection alongside testing, not a "
   "substitute for either.", indent=True)
+P("Defect F was found by a method none of the others used: sending the live "
+  "service a NUL byte in a text field and watching what happened next. The "
+  "request itself failed harmlessly. The damage was the call after it, because "
+  "once any Prolog error has occurred the embedded interpreter enters its "
+  "interactive debugger and reads the keyboard. Under a terminal the server "
+  "waited for input for ever while holding the engine lock, so every other "
+  "caller queued behind it; with no terminal the process exited. Three "
+  "defences are pinned by tests that fail if any is removed: the debugger is "
+  "switched off, control characters are escaped rather than sent raw, and a "
+  "request that fails part-way retracts its facts. At the interface, text and "
+  "numeric fields are bounded. Eighty-seven hostile requests then produced no "
+  "server error on two software stacks.", indent=True)
 
 H("7.4  Discussion")
 H("7.4.1  What the 100 per cent figures mean", before=10, after=4)
@@ -186,7 +212,7 @@ P("The population is real and the decision layer is modelled. Every "
   "fitted to a measured quantity rather than chosen.", indent=True)
 
 H("7.5  Limitations")
-P("Four limitations are recorded here rather than left for a reader to find.",
+P("Seven limitations are recorded here rather than left for a reader to find.",
   indent=True)
 BULLETS([
  [("The reason-code attack. ", True), ("The auditor tests the ground the "
@@ -211,5 +237,27 @@ BULLETS([
   "checked by anyone other than its author against real decisions. This is the "
   "defined step from Technology Readiness Level 4 to Level 5 and it requires "
   "an institutional arrangement rather than further code.", False)],
+ [("Tamper-evident, not tamper-proof. ", True), ("The certificate is "
+  "tamper-evident against parties who cannot re-sign the chain: a hash an "
+  "editor recomputes carries no valid signature unless they hold the issuing "
+  "key. The ledger is hash-chained, signed and append-only by convention, in "
+  "the spirit of git and of the signed-checkpoint idea behind Certificate "
+  "Transparency, but it has no Merkle inclusion proofs, independent monitors "
+  "or witnesses. Truncating it, or re-issuing a record under the same sequence "
+  "number, is detectable only through copies held elsewhere or a head hash "
+  "published outside the lender's control, and neither exists yet. If the "
+  "lender runs the instance, the lender is the adversary this does not defend "
+  "against.", False)],
+ [("Verification today means Python. ", True), ("A reader needs the "
+  "certificate, a public key they trust and the Python verifier. Checking in "
+  "another language would need a standard canonical JSON (RFC 8785), which is "
+  "planned and would change the signed bytes. The signature is cryptographic, "
+  "not a statutory electronic signature; no claim of non-repudiation is made, "
+  "and none of this has been reviewed by counsel.", False)],
+ [("The farmer's page cannot read its data when API keys are configured. ",
+   True), ("The page is public but the endpoints it calls are keyed. Making "
+  "them public would let anyone read every certificate by counting, so the "
+  "intended fix is an unguessable per-certificate link. It is not built, and "
+  "two tests pin today's behaviour.", False)],
 ])
 

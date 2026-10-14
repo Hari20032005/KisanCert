@@ -5,7 +5,8 @@ P("Four contributions are claimed, in descending order of confidence.",
 NUMBERED([
  "A working system that binds an individual credit decision to a named "
  "provision as that provision stood on the decision date, and issues a record "
- "that a party outside the lender can verify offline. The conjunction of "
+ "that a party holding the issuer's public key can verify without the "
+ "lender's model or data. The conjunction of "
  "date-bound selection and cryptographic binding of the applied version is, "
  "on the evidence of the survey in Chapter 2, not present in the reviewed "
  "literature.",
@@ -17,7 +18,7 @@ NUMBERED([
  "genuinely fail, and in which the weaker evidence is labelled weak. The "
  "harness found a defect in its own labelling, which is the clearest argument "
  "for building it before trusting any result.",
- "A documented account of twenty-four defects, including one that defeated the "
+ "A documented account of twenty-five defects, including one that defeated the "
  "system's purpose while producing no error, and one that was invisible to "
  "every evaluation figure and was found by reading rather than testing.",
 ])
@@ -49,6 +50,13 @@ P("Two further directions are worth recording although they were not pursued. "
   "decisions would surface patterns an individual audit cannot see, but it "
   "requires the same decision records that are presently unavailable.",
   indent=True)
+P("Two limitations in Section 7.5 are engineering rather than research, and "
+  "are noted here so that they are not mistaken for finished work. The "
+  "ledger's head hash is not yet published outside the lender's control, so "
+  "truncation is detectable only through copies held elsewhere. And the "
+  "farmer's page needs an unguessable per-certificate link before it can open "
+  "a certificate on a service that requires keys. Neither changes a result "
+  "reported here.", indent=True)
 
 H("8.3  Concluding Remarks")
 P("The rules already protect the farmers who are being refused. The Kisan "

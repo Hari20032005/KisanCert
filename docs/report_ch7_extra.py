@@ -1,9 +1,9 @@
 
 H("7.6  The Complete Defect Record")
-P("Table 7.4 lists all twenty-four defects. The column headed Found by is the "
+P("Table 7.4 lists all twenty-five defects. The column headed Found by is the "
   "useful one: it records which kind of evidence surfaced each defect, and it "
   "shows that no single technique would have found them all.", indent=True)
-TABLE(ch, "The Twenty-Four Defects Found and Fixed", [
+TABLE(ch, "The Twenty-Five Defects Found and Fixed", [
  ["No.", "Defect", "Found by"],
  ["1", "The small-and-marginal ceiling compared acres against 2.0 as though "
   "acres were hectares, excluding every farmer between 2 and 4.94 acres",
@@ -69,14 +69,22 @@ TABLE(ch, "The Twenty-Four Defects Found and Fixed", [
  ["E", "The fallback ground used the model's feature name while the rule base "
   "tests a different name, so an inferred landholding ground could never "
   "trigger the tenant-farmer rule", "Reading the two vocabularies side by side"],
+ ["F", "One hostile request could freeze or kill the service: a NUL byte left a "
+  "query unterminated, and the error put the embedded Prolog into its "
+  "interactive debugger on the next call", "Fuzzing the live API with hostile "
+  "input"],
 ], [0.4, 3.45, 1.75], size=9.5)
-P("Ten of the twenty-four came from re-reading the circulars against the code, "
+P("Ten of the twenty-five came from re-reading the circulars against the code, "
   "which is the single most productive technique in the project and the "
-  "cheapest. Four came from testing the registry's dates. Three came from an "
-  "adversarial pass over the inputs. Three came from concurrency and trust "
-  "review during the audit phase. Two came from the word-by-word provenance "
-  "check. One, defect E, came from neither testing nor reading the law, but "
-  "from comparing two vocabularies that had drifted apart.", indent=True)
+  "cheapest. Two came from the word-by-word provenance check, two from an "
+  "adversarial pass over the inputs and two from concurrency testing. Two came "
+  "from fuzzing: defect 15 from the string fields and defect F from the live "
+  "interface. The remaining seven each came from a different technique: "
+  "boundary testing the registry, giving the corpus real decision dates, "
+  "auditing what happens when the registry grows, running the interface "
+  "against a real ledger, a trust-boundary review and property testing. The "
+  "last, defect E, came from neither testing nor reading the law, but from "
+  "comparing two vocabularies that had drifted apart.", indent=True)
 
 H("7.7  What Each Track Can and Cannot Detect")
 P("A reader is entitled to know what a passing track rules out. Table 7.5 "

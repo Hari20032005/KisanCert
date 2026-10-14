@@ -19,7 +19,7 @@ TABLE(ch, "Distribution of Effort Across the Work", [
  ["Interfaces", "15 per cent", "10 per cent", "Server-rendered pages kept this "
   "small"],
  ["Hardening and audit", "10 per cent", "15 per cent",
-  "Five further defects surfaced, including two concurrency faults"],
+  "Six further defects surfaced, including two concurrency faults"],
  ["Free-text classifier", "5 per cent", "5 per cent",
   "Completed; the result was negative and is reported as such"],
 ], [1.75, 0.95, 0.95, 2.0])
@@ -35,11 +35,11 @@ TABLE(ch, "Development Environment", [
  ["SWI-Prolog", "10.0.2; the rule base, accessed through pyswip"],
  ["XGBoost", "2.x; the stand-in risk model"],
  ["scikit-learn", "1.5; the free-text classifier and the benchmark split"],
- ["FastAPI and uvicorn", "The service and its nine endpoints"],
+ ["FastAPI and uvicorn", "The service and its ten endpoints"],
  ["cryptography", "Ed25519 signing and verification"],
  ["SQLite", "The append-only certificate ledger and the audit log"],
  ["poppler", "Extraction of the published survey and census tables"],
- ["pytest", "587 collected test cases across twelve modules"],
+ ["pytest", "718 collected test cases across fourteen modules"],
  ["Git", "Version control; every defect fix carries its regression test in the "
   "same commit"],
 ], [1.5, 4.1])

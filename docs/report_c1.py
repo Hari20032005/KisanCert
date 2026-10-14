@@ -50,7 +50,7 @@ P("The objective of this project is to design, build and evaluate a system "
   "that audits an individual agricultural-credit decision against the "
   "regulatory instruments in force on the date that decision was taken, and "
   "issues a signed certificate of the finding that a third party can verify "
-  "without access to the lender's model or data.")
+  "without access to the lender's model or data.", indent=True)
 P("Seven specific objectives were framed at the proposal stage, each with a "
   "criterion that the evaluation either produces or fails to produce. They are "
   "set out in Table 1.1 with the result obtained. No objective is "
@@ -71,7 +71,7 @@ TABLE(ch, "Objectives and Their Measured Outcomes", [
   "Gate effectiveness and approval preservation over the whole corpus",
   "56 of 56 protected; 665 of 665 approvals untouched"],
  ["O5", "Issue a certificate verifiable offline without the lender's model",
-  "Tamper detection rate across mutated fields", "100 of 100 detected"],
+  "Tamper detection rate across mutated fields", "100 of 100 detected (edits made without the key)"],
  ["O6", "Build the evaluation population from published government statistics",
   "Corpus marginals reproduce published figures within a stated tolerance",
   "Largest deviation 0.94 percentage points"],
@@ -81,7 +81,8 @@ TABLE(ch, "Objectives and Their Measured Outcomes", [
 
 H("1.3  Motivation")
 P("Two properties of this problem defeat a purely statistical approach, and "
-  "together they are the reason the system is shaped the way it is.")
+  "together they are the reason the system is shaped the way it is.",
+  indent=True)
 P("The first is that compliance is not a prediction. Given correct facts and a "
   "correct reading of the provision, the answer is determined. A model that is "
   "ninety-five per cent accurate is simply wrong in one case in twenty, with "
@@ -105,7 +106,7 @@ P("A third motivation is practical rather than technical. An explanation that "
   "(Lundberg and Lee, 2017) describe a model's behaviour, and verifying one "
   "requires the model. A farmer at a grievance desk has neither the model nor "
   "the data. A certificate naming a circular number, a paragraph and a date "
-  "can be carried to the Banking Ombudsman and looked up by the officer who "
+  "can be carried to the RBI Ombudsman and looked up by the officer who "
   "receives it. That difference in who can check the claim is the difference "
   "between an explanation and an instrument of redress.", indent=True)
 
@@ -115,7 +116,8 @@ P("The work covers short-term crop credit and Kisan Credit Card linked "
   "about scheme eligibility, priority-sector classification, "
   "small-and-marginal classification, the collateral-free ceiling and the "
   "concessional rate under the subvention scheme. Fourteen central instruments "
-  "and two state advisories are encoded, spanning the period 2010 to 2027.")
+  "and two state advisories are encoded, spanning the period 2010 to 2027.",
+  indent=True)
 P("The system audits a decision the lender has already taken. It does not "
   "originate credit, score applicants on a lender's behalf, or disburse funds. "
   "This boundary is deliberate: an auditor that also decides is not an "
@@ -131,7 +133,7 @@ P("Field validation against live lender decision records is outside the "
   "these is a registry entry rather than new code.", indent=True)
 
 H("1.5  Organisation of the Report")
-P("The remainder of this report is organised as follows.")
+P("The remainder of this report is organised as follows.", indent=True)
 BULLETS([
  [("Chapter 2", True), (" reviews the literature across four strands and "
   "identifies the gap this work occupies.", False)],
@@ -144,7 +146,7 @@ BULLETS([
   "layers in detail.", False)],
  [("Chapter 6", True), (" demonstrates the working system.", False)],
  [("Chapter 7", True), (" reports the results of all six evaluation tracks, "
-  "the twenty-four defects found, and the limitations.", False)],
+  "the twenty-five defects found, and the limitations.", False)],
  [("Chapter 8", True), (" summarises the findings and the work that remains.",
   False)],
 ])

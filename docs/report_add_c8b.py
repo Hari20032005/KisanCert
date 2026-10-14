@@ -4,7 +4,7 @@ P("Three lessons came out of this work that generalise beyond the particular "
   "problem, and they are recorded here because they changed how the project "
   "was conducted rather than merely what it produced.", indent=True)
 P("The first is that a silent fallback is the characteristic failure of a "
-  "rule-based system. Four of the twenty-four defects shared that shape, and "
+  "rule-based system. Four of the twenty-five defects shared that shape, and "
   "all four were invisible to the test suite as it stood when they were "
   "introduced. A fallback is attractive because it keeps the system "
   "responding; it is dangerous because it keeps the system responding with an "
@@ -14,7 +14,7 @@ P("The first is that a silent fallback is the characteristic failure of a "
   "cannot establish an answer it must say so rather than supply one.",
   indent=True)
 P("The second is that comparing an encoding against its source is worth more "
-  "per hour than any other single activity. Ten of the twenty-four defects "
+  "per hour than any other single activity. Ten of the twenty-five defects "
   "came from re-reading the circulars against the code, and two more from the "
   "formal word-by-word check. Both of the latter changed an outcome for a real "
   "category of farmer: one would have classified a share cropper farming "
@@ -49,7 +49,7 @@ TABLE(ch, "The Seven Objectives Against the Evidence Produced", [
  ["O4", "Gate effectiveness and approval preservation over the whole corpus",
   "56 of 56 protections fired; 665 of 665 approvals untouched", "Yes"],
  ["O5", "Tamper detection across mutated fields; offline verification",
-  "100 of 100 detected; verification needs a certificate and a 32-byte key",
+  "100 of 100 detected, for edits made without the key; verification needs a certificate and a 32-byte key",
   "Yes"],
  ["O6", "Corpus marginals reproduce published figures within a stated "
   "tolerance", "Largest deviation 0.94 points; independent census check at "

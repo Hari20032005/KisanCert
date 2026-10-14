@@ -32,7 +32,7 @@ TABLE(ch, "Week-by-Week Schedule as Executed", [
  ["23", "Oct 2026", "Free-text classifier; harvest of real refusal phrasings",
   "35 verified rows; the floor rose to 0.99; a negative result"],
  ["24", "Oct 2026", "Independent audit: concurrency, trust, properties",
-  "Defects A to E; the suite grown to 587 cases"],
+  "Defects A to F; the suite grown to 718 cases"],
  ["25", "Oct 2026", "Documentation and report", "This report"],
 ], [0.75, 0.8, 2.0, 2.05], size=9.5)
 
@@ -48,7 +48,7 @@ BULLETS([
  [("The audit phase was added entirely. ", True), ("Week 24 did not exist in "
   "the plan. It was added after reading the code with fresh attention raised "
   "doubts about thread safety that no existing test could settle. It found "
-  "five defects, two of which were live faults under concurrent use.",
+  "six defects, two of which were live faults under concurrent use.",
   False)],
  [("The classifier phase produced a negative result. ", True), ("The plan "
   "anticipated a working lender adapter. What it produced was a classifier "
