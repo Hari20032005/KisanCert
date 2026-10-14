@@ -1109,7 +1109,11 @@ def test_a_chain_with_a_real_edit_is_reported_as_broken(tmp_path):
 # recorded the malformed string as the law applied.
 # ---------------------------------------------------------------------------
 _BAD_DATES = ["garbage", "01/09/2026", "09-01-2026", "9999-99-99", "2026-02-30",
-              "2026-13-01", "20260901", "2026/09/01", "'); pwned(x", "0"]
+              "2026-13-01", "20260901", "2026/09/01", "'); pwned(x", "0",
+              # Python 3.11+ date.fromisoformat() reads these as 2026-09-01. They are
+              # valid ISO 8601 but are not the YYYY-MM-DD the rule base compares lexically.
+              "2026-W36-2", "2026W362", "2026-9-1", "2026-09-01T00:00:00",
+              "\uff12\uff10\uff12\uff16-\uff10\uff19-\uff10\uff11"]
 
 
 @pytest.mark.parametrize("bad", _BAD_DATES)
@@ -1127,6 +1131,12 @@ def test_registry_lookups_refuse_a_malformed_date_too(engine, bad):
         engine.governing_clauses(bad)
     with pytest.raises(InvalidDecisionDate):
         engine.instruments_in_force(bad)
+
+
+def test_a_padded_iso_date_is_accepted_and_normalised(engine):
+    """Surrounding whitespace is tolerated, but only the canonical text reaches the rules."""
+    r = engine.evaluate(dict(_BASE_APP), bank_decision="approve", decision_date=" 2026-09-01 ")
+    assert r.law_as_at == "2026-09-01"
 
 
 def test_the_indian_date_format_no_longer_strands_a_protected_farmer(engine):

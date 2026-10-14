@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import glob
 import os
+import re
 import subprocess
 from dataclasses import dataclass, field
 from datetime import date
@@ -26,6 +27,7 @@ _FACT_PREDS = ["occupation", "farmer_category", "kcc_registered", "crop", "activ
                "bank_decision", "deny_driver", "collateral_demanded", "rate_charged",
                "repaid_on_time", "state", "decision_date"]
 _APP = "app"
+_ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")    # ASCII digits only
 
 #: Rule families reported alongside the controlling clause, so a certificate can
 #: show which version of each rule governed the decision.
@@ -252,7 +254,13 @@ class EntitlementEngine:
         if not decision_date:
             return date.today().isoformat()
         text = str(decision_date).strip()
+        # date.fromisoformat() is not a format check: from Python 3.11 it also reads
+        # "20260901" and "2026-W36-2". Those are valid ISO 8601, but the registry is
+        # compared lexically and only YYYY-MM-DD sorts correctly, so require exactly
+        # that shape first, then let fromisoformat reject impossible calendar dates.
         try:
+            if not _ISO_DATE.fullmatch(text):
+                raise ValueError(text)
             parsed = date.fromisoformat(text)
         except ValueError:
             raise InvalidDecisionDate(
