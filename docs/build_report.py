@@ -150,6 +150,10 @@ cp.comments = ""
 cp.keywords = "neuro-symbolic; legal compliance; Kisan Credit Card; SWI-Prolog; hash-chained ledger"
 cp.created = cp.modified = datetime.datetime.now()
 
+# the review template's page border on every page, and Word's schema order for properties
+from ooxml_tidy import tidy
+tidy(d)
+
 d.save(OUT)
 print("saved:", OUT)
 print(f"  figures {len(FIGURES)}, tables {len(TABLES)}, equations {len(EQ_TAGS)}, "

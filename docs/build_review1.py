@@ -20,9 +20,9 @@ from docx.oxml import OxmlElement
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIAG = os.path.join(HERE, "diagrams")
 ASSETS = os.path.join(HERE, "review1_assets")
-DEFAULT_OUT = os.path.join(
-    os.path.expanduser("~"), "Documents", "my projects", "ganga",
-    "SWE3004_Review1_KisanCert_22MIS0340.docx")
+# Written into docs/ beside the other documents. (It used to default to a folder outside this
+# repository, which a plain re-run would silently overwrite.)
+DEFAULT_OUT = os.path.join(HERE, "SWE3004_Review1_KisanCert_22MIS0340.docx")
 
 REGNO = "22MIS0340"
 NAME = "Hariharan S"
@@ -647,6 +647,9 @@ for i, r in enumerate(refs, start=1):
     run.font.size = Pt(11); run.font.name = "Times New Roman"
 
 out = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_OUT
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ooxml_tidy import tidy
+tidy(doc)                    # the review template's page border; Word-safe property order
 doc.save(out)
 print("SAVED:", out)
 print("literature entries:", len(lit), "| references:", len(refs))

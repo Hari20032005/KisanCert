@@ -313,5 +313,7 @@ for _i, _p in enumerate(_paras):
     _prevPr.append(_sect)
     print("moved section break off %r" % _p.text.strip()[:42])
 
+from ooxml_tidy import tidy
+tidy(d)                      # page border like the review documents; Word-safe property order
 d.save(OUT)
 print("saved:", OUT)

@@ -1266,5 +1266,7 @@ for i, r in enumerate(refs, 1):
     _run(p, r, size=10)
 
 fix_footer()
+from ooxml_tidy import tidy
+tidy(d)                      # the template's border is re-stated, and property order made Word-safe
 d.save(OUT)
 print("saved:", OUT)
