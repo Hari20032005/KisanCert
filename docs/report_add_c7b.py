@@ -27,7 +27,7 @@ P("Two observations follow. The first is that interactive use is comfortable: "
   "made, because it would have been optimisation for a workload the project "
   "does not have and cannot test.", indent=True)
 P("Memory is similarly undemanding. The registry is fourteen facts, the rule "
-  "base is 621 lines of Prolog, and the ledger is a SQLite file that grows by "
+  "base is 648 lines of Prolog, and the ledger is a SQLite file that grows by "
   "roughly one kilobyte per assessment. Nothing in the design requires "
   "specialised hardware, which was a stated non-functional requirement and is "
   "the reason the system can be demonstrated on a laptop.", indent=True)

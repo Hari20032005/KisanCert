@@ -329,7 +329,7 @@ GOLDEN_CASES = [
     },
     {
         "id": "G18-eligibility-under-the-2026-directions",
-        "note": ("The RBI (Kisan Credit Card) Directions, 2026 apply to loans sanctioned "
+        "note": ("The RBI (Commercial Banks - Kisan Credit Card) Directions, 2026 apply to loans sanctioned "
                  "on or after 01-01-2027 and carry the eligibility categories forward. A "
                  "refusal dated 01-06-2027 on absence of land title must therefore cite "
                  "the 2026 Directions, not the superseded 2018 Master Circular."),

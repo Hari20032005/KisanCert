@@ -165,14 +165,17 @@ Pace: one slide per 35–40 seconds. **Pause after every bolded sentence.**
 > Same farmer, same land, same loan, same reason recorded by the bank. The **only**
 > thing I change is the day it's judged on.
 >
-> In January 2018 the KCC circular did not exist. Nothing protected him, so the
-> refusal stands — and the system binds to the priority-sector direction that *was*
-> in force, rather than borrowing a rule that hadn't been written yet.
+> In January 2018 my registry holds no KCC rule: the Master Circular I encode is dated
+> July 2018. So the system finds no breach and binds to the priority-sector direction
+> that *is* in the registry for that date, rather than borrowing a rule it can't date.
+> A 2017 circular had the same paragraph 4; I haven't encoded it, and I'll say so if
+> asked.
 >
-> On the later date, the circular is in force, paragraph 4 covers him, and the
-> refusal is stopped.
+> On the later date, the 2018 circular is in the registry, paragraph 4 covers him, and
+> the refusal is stopped.
 >
-> **Same facts. Opposite outcomes.** I'll show you this live in a moment.
+> **Same facts, different outcome, because the registry's content differs.** I'll show
+> you this live in a moment.
 
 ---
 

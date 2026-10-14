@@ -32,8 +32,8 @@ def _read(path):
 # ---- 3a. the PSL-25 Master Direction number
 def test_the_psl25_citation_carries_the_directions_own_number():
     cite = EntitlementEngine().citation_for("PSL-25/9.4").citation
-    assert "FIDD.CO.PSD.BC.No.13/04.09.001/2024-25" in cite
-    assert "BC.No.12" not in cite          # BC.12 of the same date is a different circular
+    assert "FIDD.CO.PSD.BC.13/04.09.001/2024-25" in cite     # as RBI's own page prints it
+    assert "BC.No.12" not in cite and "BC.12" not in cite          # BC.12 of the same date is a different circular
     assert "RBI/FIDD/2024-25/128" in cite   # the circular number was never in question
 
 

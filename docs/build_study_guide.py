@@ -236,9 +236,10 @@ a(P("Cell 1 prints the project root, the Python version and the SWI-Prolog versi
 ex(SAY("First I check SWI-Prolog is installed, because the rule base genuinely runs in "
        "Prolog — it is not simulated in Python."))
 a(P("Cell 2 prints the size of each part of the project.", "body"))
-ex(CODE(["Prolog rule base       621 lines  ####",
-         "Python (src)         6,282 lines",
-         "Tests                2,289 lines",
+ex(CODE(["Prolog rule base       648 lines",
+         "Python (src)         5,442 lines",
+         "Evaluation           1,217 lines",
+         "Tests                4,180 lines",
          "instruments encoded: 14"]))
 ex(SAY("Notice the Prolog is small. That is the point — law is compact when written "
        "as rules. The Python around it is plumbing and tests."))
@@ -348,8 +349,9 @@ ex(CODE(["on 2018-01-01:   4 instruments in force",
          "on 2024-06-01:   7 instruments in force",
          "on 2026-09-01:   8 instruments in force"]))
 ex(SAY("In 2018 only four were live, and kcc_eligibility is not among the governing "
-       "families — <b>the KCC circular was not issued until July 2018.</b> The "
-       "system says so rather than applying a rule that did not exist."))
+       "families — <b>the registry's KCC instrument is the Master Circular of July "
+       "2018.</b> The system says so rather than applying a rule it cannot date. "
+       "(A 2017 Master Circular had the same paragraph 4; it is not encoded.)"))
 
 a(P("§6 The payoff — cell 16", "h2"))
 ex(WARN("<b>The most distinctive result in the project.</b> Do not rush it.", GREEN2))
@@ -359,12 +361,14 @@ ex(CODE(["2018-01-01   DENY               PSL-16/farm-credit   protected=False",
          "2026-09-01   MANDATORY_REVIEW   KCC-MC/4             protected=True"]))
 ex(SAY("Same farmer. Same land. Same loan. Same reason recorded by the bank. <b>The only "
        "thing I changed is the day it is judged on.</b><br/><br/>"
-       "In January 2018 nothing protected him, so the refusal stands — and notice it "
-       "binds to the priority-sector rule that <i>was</i> in force, rather than borrowing "
-       "one that had not been written. From September 2018 the KCC circular is live and "
-       "the refusal is stopped.<br/><br/>"
-       "A decision is judged against the law of <b>the day it was taken</b>. Most rule "
-       "engines only ever encode today's rule."))
+       "In January 2018 the registry holds no KCC rule, so no breach is found and the "
+       "refusal stands in the registry's terms — and notice it binds to the "
+       "priority-sector rule that <i>is</i> in the registry, rather than borrowing one it "
+       "cannot date. From September 2018 the Master Circular is in the registry and the "
+       "refusal is stopped. This shows the dated registry at work, not a change in the "
+       "law: the 2017 circular had the same paragraph 4.<br/><br/>"
+       "A decision is judged against the registry's law for <b>the day it was taken</b>. "
+       "Most rule engines only ever encode today's rule."))
 
 a(P("§7 The risk model — cells 17–18", "h2"))
 ex(SAY("This is the ‘neuro’ half — XGBoost over twelve features. But say "
@@ -500,8 +504,8 @@ a(P("§13 Playground — cell 29", "h2"))
 a(P("<b>Leave this cell open at the end.</b> When someone asks “what if the farmer "
     "were…?”, change a field and re-run. It answers in ten seconds.", "body"))
 ex(TBL([["Change", "What you should see"],
- ["ON_DATE = \"2018-01-01\"", "the refusal <b>stands</b> — the KCC circular did not "
-  "exist yet"],
+ ["ON_DATE = \"2018-01-01\"", "the refusal <b>stands</b> — the registry holds no KCC "
+  "rule before July 2018"],
  ["BANK_DECISION = \"approve\"", "the approval survives; breaches are still listed"],
  ["REASON = \"patta not available\"", "abstains — correct reading, below the floor"],
  ["collateral_demanded = 0, rate_charged = 7.0", "the two extra breaches disappear"],
@@ -523,8 +527,9 @@ ex(TBL([["", "Click", "Say"],
   "Free text, no matching code. It reports classified_from_text and the same clause "
   "fires. Now type <font face='Courier'>patta not available</font> and audit again "
   "— it abstains, because it is below the confidence floor."],
- ["3", "Preset <b>Before the KCC circular existed</b> -&gt; Compare -&gt; 2026-09-01",
-  "Same facts, opposite outcomes. Deny in 2018, mandatory review in 2026."],
+ ["3", "Preset <b>Before the registry's KCC rules (2018)</b> -&gt; Compare -&gt; 2026-09-01",
+  "Same facts, different outcome because the registry's content differs. Deny in 2018, "
+  "mandatory review in 2026."],
  ["4", "<b>Registry</b> tab -&gt; 2018",
   "Four of fourteen instruments in force, and no KCC eligibility rule at all. That is "
   "why the answer differed."],

@@ -212,7 +212,7 @@ P("The population is real and the decision layer is modelled. Every "
   "fitted to a measured quantity rather than chosen.", indent=True)
 
 H("7.5  Limitations")
-P("Seven limitations are recorded here rather than left for a reader to find.",
+P("Eight limitations are recorded here rather than left for a reader to find.",
   indent=True)
 BULLETS([
  [("The reason-code attack. ", True), ("The auditor tests the ground the "
@@ -259,5 +259,17 @@ BULLETS([
   "them public would let anyone read every certificate by counting, so the "
   "intended fix is an unguessable per-certificate link. It is not built, and "
   "two tests pin today's behaviour.", False)],
+ [("The registry has a start date and one approximate date. ", True),
+  ("The first Kisan Credit Card instrument encoded is the Master Circular of "
+  "July 2018. The scheme dates from 1998 and a Master Circular of July 2017 "
+  "carries the same eligibility paragraph, but it is not encoded, so for a "
+  "decision dated earlier the registry holds no eligibility rule and finds no "
+  "breach. That is a statement about the registry, not about the law of the "
+  "day. Separately, the Karnataka advisory is carried from 1 January 2020, but "
+  "the earliest report of the letter is dated 26 December 2020, so that start "
+  "is probably about a year early. Every certificate that cites it marks the "
+  "date as approximate. Correcting it moves the corpus labels and several "
+  "headline evaluation figures by a few cases, so it was left for after the "
+  "review.", False)],
 ])
 

@@ -469,10 +469,12 @@ for date in ["2018-01-01", "2024-06-01", "2026-09-01"]:
 
 md(r"""
 Look at **2018-01-01**. Only four instruments were in force, and `kcc_eligibility` is not
-among the governing families — the KCC Master Circular was not issued until July 2018.
+among the governing families — the registry's KCC instrument is the Master Circular of July
+2018. (An earlier Master Circular, RBI/2017-18/4 of 3 July 2017, carried the same paragraph 4;
+it is not encoded, so the registry begins where its first verified KCC instrument does.)
 
-The system says so, rather than quietly applying a rule that did not yet exist. That is
-the behaviour section 6 turns into a demonstration.
+The system says so, rather than quietly applying a rule it cannot date. That is the
+behaviour section 6 turns into a demonstration.
 """)
 
 # ===================== 5 · THE SAME FACTS, TWO DATES ======================
@@ -504,15 +506,18 @@ for d in ["2018-01-01", "2018-09-01", "2024-06-01", "2026-09-01"]:
 """)
 
 md(r"""
-**Same facts. Opposite outcomes.**
+**Same facts, different outcome — because the registry's content differs.**
 
-In January 2018 nothing protected him, so the refusal stands — and the engine binds to the
-priority-sector direction that *was* in force rather than borrowing a rule that had not
-been written. From September 2018 the KCC circular is live, paragraph 4 covers him, and
-the refusal is stopped.
+In January 2018 the registry holds no KCC eligibility rule, so no breach is found and the
+refusal stands in the registry's terms; the engine binds to the priority-sector direction
+that *is* in the registry for that date rather than borrowing a rule it cannot date. From
+September 2018 the Master Circular is in the registry, paragraph 4 covers him, and the
+refusal is stopped. This shows the dated registry at work; it is not a claim that the law
+changed in 2018 (the 2017 circular had the same paragraph 4). A genuine change in the law
+is the collateral-free ceiling, which rose from Rs 1,60,000 to Rs 2,00,000 on 1 January 2025.
 
-A decision is judged against the law of **the day it was taken**, not today's law. Very
-few compliance systems do this; most encode only the current rule.
+A decision is judged against the registry's law for **the day it was taken**, not today's
+law. Very few compliance systems do this; most encode only the current rule.
 """)
 # ===================== 6 · L1 THE RISK MODEL ==============================
 md(r"""
@@ -1013,7 +1018,7 @@ md(r"""
 
 | Change | What you should see |
 |---|---|
-| `ON_DATE = "2018-01-01"` | the refusal **stands** — the KCC circular did not exist yet |
+| `ON_DATE = "2018-01-01"` | the refusal **stands** — the registry holds no KCC rule before July 2018 |
 | `BANK_DECISION = "approve"` | the approval survives, breaches still listed |
 | `REASON = "Applicant could not furnish land ownership documents"` | `classified_from_text` |
 | `REASON = "patta not available"` | abstains — correct reading, below the floor |

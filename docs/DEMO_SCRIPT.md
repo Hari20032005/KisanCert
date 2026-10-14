@@ -140,15 +140,18 @@ result, and saying so is more convincing than any accuracy figure.
 
 **This is the most technically distinctive part. Don't rush it.**
 
-Click the preset **"Before the KCC circular existed"**, then **"Compare on another
-date"** and enter **2026-09-01**.
+Click the preset **"Before the registry's KCC rules (2018)"**, then **"Compare on
+another date"** and enter **2026-09-01**.
 
-This is the beat-2 tenant farmer, unchanged, judged in January 2018 — six months before
-the KCC Master Circular was issued. Verified result:
+This is the beat-2 tenant farmer, unchanged, judged in January 2018. The registry's KCC
+instrument is the Master Circular of July 2018, so on that date the registry holds no KCC
+eligibility rule. **What flips is the registry's content, not the law**: an earlier
+Master Circular (RBI/2017-18/4, 3 July 2017) carried the same paragraph 4 and is simply
+not encoded. Verified result:
 
 | | 2018-01-01 | 2026-09-01 |
 |---|---|---|
-| Lawful outcome | **deny** | **mandatory_review** |
+| Outcome in the registry's terms | **deny** | **mandatory_review** |
 | Controlling clause | PSL-16/farm-credit | KCC-MC/4 |
 | Collateral-free | false | true |
 | Breaches | none | KCC-MC/4 |
@@ -158,25 +161,33 @@ the KCC Master Circular was issued. Verified result:
 > This is the same farmer you just saw. Same land, same loan, same reason recorded by the
 > bank. The only thing I have changed is the day it is judged on.
 >
-> In 2018 the KCC Master Circular did not exist yet. Nothing protected him, so the refusal
-> stands — and the system says so, binding to the priority-sector direction that *was* in
-> force rather than borrowing a rule that had not been written.
+> The Master Circular I encode is dated July 2018. In January 2018 my registry holds no
+> KCC eligibility rule, so the system has nothing to test the refusal against. It finds no
+> breach, and it binds to the priority-sector direction that *is* in the registry for that
+> date, rather than borrowing a rule it cannot date. I should be careful about what this
+> shows: an earlier circular, from 2017, had the same paragraph 4. I have not encoded it.
+> The registry begins where I could verify the instrument, and extending it backwards is a
+> registry entry, not a code change.
 >
-> On the later date the circular is in force, paragraph 4 covers him, and the refusal is
-> stopped. **Same facts. Opposite outcomes.**
+> On the later date the 2018 circular is in the registry, paragraph 4 covers him, and the
+> refusal is stopped. **Same facts, different outcome — because the registry's content
+> differs on the two dates.**
 >
-> Every rule carries the dates it was in force. A decision is judged against the law of
-> the day it was made, not today's law.
+> Every rule carries the dates it was in force, and a decision is judged against the
+> registry's law for the day it was made, not today's. A genuine change in the law is the
+> collateral-free ceiling, which went from ₹1,60,000 to ₹2,00,000 on 1 January 2025; I can
+> show that on request.
 
 **Then, in tab 1, go to the Registry tab and click "2018".**
 
 > Here's the whole registry on that date. Only four of fourteen instruments were in force,
-> and there was no KCC eligibility rule at all. That is why the answer differed.
+> and none of them is a KCC eligibility rule. That is why the answer differed.
 
 > **Why this preset and not "Same facts, judged in 2024":** that one is an approval, and
 > the gate never disturbs an approval — so both dates read *approve* and only the breach
-> list differs. It is correct, but the headline looks identical and the point is lost. Use
-> it only if a guide asks to see a breach appear rather than an outcome change.
+> list differs. It is correct, but the headline looks identical and the point is lost. It is
+> the preset to use if a guide asks for a *genuine change in the law*: judged in 2024 there
+> is no collateral breach, judged later there is, because the ceiling rose on 1 January 2025.
 
 ---
 
@@ -298,7 +309,7 @@ Let it scroll, then stop on the summary.
 | 1 Data | `./demo.sh data` | 2 |
 | 2 Flagship case | Console → "Tenant farmer + collateral" → Audit | 2 |
 | 3 Free text + the floor | "Refusal in the bank's own words"; then type `patta not available` | 2 |
-| 4 Two dates | "Before the KCC circular existed" → Compare → `2026-09-01`; Registry → 2018 | 2 |
+| 4 Two dates | "Before the registry's KCC rules (2018)" → Compare → `2026-09-01`; Registry → 2018 | 2 |
 | 5 Farmer certificate | Tab 2 → reload → தமிழ் | 2 |
 | 6 Tamper | Verify, then Tamper test | 1 |
 | 7 Defect 16 | `./demo.sh defect` | 2 |

@@ -128,16 +128,16 @@ that number has been checked against the published text.
 |---|---|---|---|
 | COLL-10 | Credit Flow to Agriculture – Waiver of Margin/Security Requirements, RPCD.PLFS.BC.No.85/05.04.02/2009-10 (₹1,00,000) | 2010-06-18 → 2019-02-07 | binding |
 | PSL-16 | Master Direction – PSL Targets and Classification, RBI/FIDD/2016-17/33, FIDD.CO.Plan.1/04.09.01/2016-17 | 2016-07-07 → 2020-09-04 | binding |
-| KCC-MC | Master Circular – KCC Scheme, RBI/2018-19/10, FIDD.CO.FSD.BC.No.6/05.05.010/2018-19 (para 4 eligibility, para 12 security) | 2018-07-04 → 2027-01-01 | binding |
-| KCC-D26 | RBI (Kisan Credit Card) Directions, 2026, RBI/FIDD/2026-27/402, issued 19-06-2026 | 2027-01-01 → | binding |
+| KCC-MC | Master Circular – KCC Scheme, RBI/2018-19/10, FIDD.CO.FSD.BC.No.6/05.05.010/2018-19 (para 4 eligibility, para 12 security). The earlier 2017 Master Circular, RBI/2017-18/4, has the same para 4 and is **not encoded**: the registry holds no KCC rule before this date | 2018-07-04 → 2027-01-01 | binding |
+| KCC-D26 | RBI [Commercial Banks – Kisan Credit Card (KCC) Scheme] Directions, 2026, RBI/FIDD/2026-27/402, FIDD.CO.FSD.BC.No.04/05.05.010/2026-27, issued 19-06-2026 (commercial banks only; RRBs, SFBs and rural co-operatives have separate Directions, not encoded) | 2027-01-01 → | binding |
 | COLL-19 | Collateral free agricultural loans, RBI/2018-19/118, FIDD.CO.FSD.BC.No.13/05.05.010/2018-19 (₹1,60,000) | 2019-02-07 → 2025-01-01 | binding |
 | COLL-24 | Collateral free agricultural loans, RBI/2024-2025/96, FIDD.CO.FSD.BC.No.10/05.05.010/2024-25 (₹2,00,000) | 2025-01-01 → | binding |
 | PSL-20 | PSL Directions, 2020, FIDD.CO.Plan.BC.5/04.09.01/2020-21 | 2020-09-04 → 2025-04-01 | binding |
-| PSL-25 | RBI (PSL – Targets and Classification) Directions, 2025, RBI/FIDD/2024-25/128, FIDD.CO.PSD.BC.No.13/04.09.001/2024-25 (para 9.1(A)(v), para 9.4) | 2025-04-01 → | binding |
+| PSL-25 | RBI (PSL – Targets and Classification) Directions, 2025, RBI/FIDD/2024-25/128, FIDD.CO.PSD.BC.13/04.09.001/2024-25 (para 9.1(A)(v), para 9.4) | 2025-04-01 → | binding |
 | MISS-2425 | Modified Interest Subvention Scheme FY 2024-25, RBI/2024-25/59, FIDD.CO.FSD.BC.No.8/05.02.001/2024-25 | 2024-04-01 → 2025-04-01 | binding |
 | MISS-2526 | Modified Interest Subvention Scheme FY 2025-26, RBI/2025-26/193, FIDD.CO.FSD.BC.No.10/05.02.001/2025-26 (₹3,00,000 ceiling, 7% rate, 3% PRI → 4% effective; allied ₹2,00,000) | 2025-04-01 → | binding |
-| KA-ADV | Karnataka Finance Department letter to SLBC on non-use of credit scores | c. 2020 → | state advisory |
-| MH-ADV | Maharashtra direction to banks on CIBIL scores for crop loans | 2024-06 → | state advisory |
+| KA-ADV | Karnataka Finance Department letter to SLBC on non-use of credit scores. **Date approximate**: the earliest report found is dated 26 Dec 2020, so 2020-01-01 is probably about a year early | c. 2020 → | state advisory |
+| MH-ADV | Maharashtra direction to banks on CIBIL scores for crop loans (reported by All India Radio, 25 Jun 2024) | 2024-06-25 → | state advisory |
 | LENDER | Lender credit policy — recorded so prudential refusals cite a named basis, not a statute | — | lender policy |
 | REGISTRY | Not an instrument. Marks a decision whose governing rule family had nothing in force on its date, so the record says so instead of borrowing a provision | — | none |
 

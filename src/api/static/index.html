@@ -291,7 +291,7 @@ tbody tr:hover{background:var(--surface-2)}
           <button class="preset" data-preset="prudential">Genuine prior default</button>
           <button class="preset" data-preset="oldlaw">Same facts, judged in 2024</button>
           <button class="preset" data-preset="freetext">Refusal in the bank&rsquo;s own words</button>
-          <button class="preset" data-preset="beforekcc">Before the KCC circular existed</button>
+          <button class="preset" data-preset="beforekcc">Before the registry&rsquo;s KCC rules (2018)</button>
         </div>
 
         <form id="auditForm" onsubmit="return false">
@@ -577,10 +577,14 @@ const PRESETS = {
     collateral_demanded:"0",rate_charged:7.0,repaid_on_time:"1",bank_decision:"deny",
     deny_reason_code:"Applicant could not furnish land ownership documents",
     decision_date:"2026-09-01"},
-  /* Same facts as the flagship case, judged in January 2018 -- six months
-     before the KCC Master Circular was issued. Nothing protected the tenant
-     farmer then, so the refusal stands. Compare against any later date and the
-     OUTCOME flips, not merely the breach list. */
+  /* Same facts as the flagship case, judged in January 2018. The registry's KCC
+     instrument is the Master Circular of July 2018; the 2017 Master Circular carried
+     the same para 4 but is not encoded. So on this date the registry holds no KCC
+     eligibility rule to test the refusal against, no breach is found, and the refusal
+     stands in the registry's terms. Compare against a later date and the OUTCOME
+     flips: that shows the dated registry at work, not a change in the law. For a real
+     change in the law use "Same facts, judged in 2024" (the collateral-free ceiling
+     rose from Rs 1,60,000 to Rs 2,00,000 on 1 January 2025). */
   beforekcc:{occupation:"farmer",farmer_category:"tenant_farmer",activity:"crop_production",
     kcc_registered:"1",crop:"paddy",landholding_acres:0,state:"Bihar",annual_income:200000,
     existing_emi:1000,loan_amount:120000,credit_score:700,prior_default:"0",

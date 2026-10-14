@@ -60,9 +60,9 @@ def part2():
                 ["MISS-2425", "Modified Interest Subvention Scheme FY 2024-25, RBI/2024-25/59", "2024-04-01 → 2025-04-01", "binding"],
                 ["MH-ADV", "Maharashtra government direction on CIBIL for crop loans", "2024-06-25 →", "state advisory"],
                 ["COLL-24", "Collateral-free agricultural loans, RBI/2024-2025/96 (₹2,00,000)", "2025-01-01 →", "binding"],
-                ["PSL-25", "PSL Directions 2025, RBI/FIDD/2024-25/128, FIDD.CO.PSD.BC.No.13 (para 9.1(A)(v), para 9.4)", "2025-04-01 →", "binding"],
+                ["PSL-25", "PSL Directions 2025, RBI/FIDD/2024-25/128, FIDD.CO.PSD.BC.13 (para 9.1(A)(v), para 9.4)", "2025-04-01 →", "binding"],
                 ["MISS-2526", "Modified Interest Subvention Scheme FY 2025-26, RBI/2025-26/193", "2025-04-01 →", "binding"],
-                ["KCC-D26", "RBI (Kisan Credit Card) Directions, 2026, RBI/FIDD/2026-27/402. Takes over eligibility from 1 Jan 2027, with no code change", "2027-01-01 →", "binding"],
+                ["KCC-D26", "RBI [Commercial Banks - Kisan Credit Card (KCC) Scheme] Directions, 2026, RBI/FIDD/2026-27/402. Takes over eligibility from 1 Jan 2027, with no code change", "2027-01-01 →", "binding"],
                 ["LENDER", "Not law: the lender's own credit policy, recorded so prudential refusals cite a named basis and not a statute", "always", "lender policy"],
                 ["REGISTRY", "Not an instrument: marks a decision where nothing was in force, so the record says so instead of borrowing a provision", "always", "none"]],
                [22, 94, 38, 20], mono_cols=(0,)))
@@ -71,10 +71,10 @@ def part2():
                "<font name='Mono'>psl_farm_credit</font>, <font name='Mono'>psl_smf</font>, <font name='Mono'>collateral_free</font>, "
                "<font name='Mono'>collateral_breach</font>, <font name='Mono'>subvention</font> and <font name='Mono'>rate_breach</font>, and every one has more than one version. "
                "For a given date, <b>the version whose instrument was in force and took effect most recently governs</b>."))
-    s += Callout("example", ["<b>Same farmer, two dates.</b> Ramesh's case judged on <b>1 Jan 2018</b> (six months before the KCC circular existed): "
-                             "lawful outcome <i>deny</i>, bound to <font name='Mono'>PSL-16/farm-credit</font>, no breaches. Judged on <b>1 Sep 2026</b>: "
-                             "<i>mandatory_review</i>, bound to <font name='Mono'>KCC-MC/4</font>, breach recorded. Nothing about the farmer changed; only the day. "
-                             "On the 2018 date, only 4 of the 14 registry entries were in force, and there was no KCC eligibility rule at all.",
+    s += Callout("example", ["<b>Same farmer, two dates.</b> Ramesh's case judged on <b>1 Jan 2018</b> (the registry's KCC instrument is the Master Circular of July 2018, so it holds no KCC rule on that date): "
+                             "outcome <i>deny</i>, bound to <font name='Mono'>PSL-16/farm-credit</font>, no breaches. Judged on <b>1 Sep 2026</b>: "
+                             "<i>mandatory_review</i>, bound to <font name='Mono'>KCC-MC/4</font>, breach recorded. Nothing about the farmer changed; only the day, and with it what the registry holds. "
+                             "On the 2018 date, only 4 of the 14 registry entries were in force, and none of them was a KCC eligibility rule (a 2017 Master Circular with the same paragraph 4 is not encoded).",
                              "A second example: a ₹1,80,000 collateral demand is <b>lawful</b> judged in June 2024 (the ceiling was ₹1,60,000, so the loan was above it) "
                              "and a <b>breach</b> judged in September 2026 (the ceiling is now ₹2,00,000)."])
     s += H3("The registry is data, not program")

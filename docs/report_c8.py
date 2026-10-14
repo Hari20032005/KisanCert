@@ -16,7 +16,7 @@ TABLE(ch, "Evidence Accumulated Across the Three Review Points", [
  ["Temporal assertions", "0", "8", "66"],
  ["Defects found and fixed", "—", "10", "25"],
  ["Evaluation tracks", "2", "4", "6"],
- ["Lines of application and test code", "—", "—", "11,460"],
+ ["Lines of application and test code", "—", "—", "11,487"],
 ], [2.6, 0.95, 0.95, 1.05])
 P("The contribution is the symbolic layer rather than the statistical one. "
   "Three properties distinguish it from the reviewed literature: a judgement "

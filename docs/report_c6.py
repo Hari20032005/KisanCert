@@ -42,8 +42,10 @@ P("The most distinctive behaviour of the system is demonstrated by judging one "
 P("The registry can also be inspected as at any date. On 1 January 2018 only "
   "four of the fourteen instruments were in force and no Kisan Credit Card "
   "eligibility rule existed in the registry at all. The system reports that "
-  "rather than silently borrowing a rule that did not govern. Figure 6.2 shows "
-  "the registry view.", indent=True)
+  "rather than silently borrowing a rule that did not govern. This shows the "
+  "extent of the registry, not a change in the law: the earlier Master "
+  "Circular of July 2017 carries the same eligibility paragraph and is not "
+  "encoded. Figure 6.2 shows the registry view.", indent=True)
 FIG(ch, os.path.join(SHOT, "shot3_registry_2018.png"),
     "The Instrument Registry as at 1 January 2018, With Four of Fourteen "
     "Instruments in Force", width=5.9)

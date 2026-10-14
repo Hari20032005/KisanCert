@@ -177,10 +177,10 @@ An earlier version of this project cited `FIDD.CO.PSD.BC.No.12/04.09.001/2024-25
 was a misreading: `BC.No.12/04.09.001/2024-25` also appears in the Direction's appendix,
 dated the same day, but as a *separate* circular, on Priority Sector Lending Certificates,
 not as the number of the Direction itself. The pre-review check of 14 October 2026 read
-the number off RBI's Master Directions page (id 12799). It was **not** re-opened when the
-correction was made, because `rbi.org.in` was not reachable from the build environment, so
-the number rests on that earlier reading; check it against the page before it goes into a
-patent specification.
+the number off RBI's Master Directions page (id 12799). The second pass of the same day
+(below) re-opened that page: its header reads `Master Directions
+FIDD.CO.PSD.BC.13/04.09.001/2024-25`, with no "No.". The registry carried
+`BC.No.13` until then and now carries the form RBI prints.
 
 Only the number was wrong. The title, the circular number `RBI/FIDD/2024-25/128`, the
 date, the effective date and paragraphs 9.1(A)(v) and 9.4 were unaffected. No registry
@@ -195,9 +195,10 @@ Honesty about the edges of this check:
 - **KA-ADV and MH-ADV**, the Karnataka and Maharashtra credit-score advisories, are
   carried as `date_approximate` in the registry and were not obtained in original. That
   marking is already on every certificate that cites them.
-- **KCC-D26**, the RBI (Kisan Credit Card) Directions 2026, takes effect 01-01-2027. Its
-  clause id is `KCC-D26/eligibility` rather than a paragraph number, precisely because the
-  paragraph has not been verified.
+- **KCC-D26**, the RBI [Commercial Banks - Kisan Credit Card (KCC) Scheme] Directions 2026,
+  takes effect 01-01-2027. Its clause id is still `KCC-D26/eligibility` rather than a
+  paragraph number; the second pass found the eligibility provision at para 12(2), but the
+  identifier was not changed.
 - **PSL-16 and PSL-20** were verified as to identity and effective date, not paragraph by
   paragraph. They govern only historical decisions.
 - **KCC-MC para 12.2** (margin and security) is registered but carries no
@@ -205,3 +206,57 @@ Honesty about the edges of this check:
 
 Every one of these is already marked in the registry by `source_status`, which is carried
 onto the certificate. The system does not claim more precision than it has.
+
+---
+
+## Second pass, 14 October 2026: read from RBI's own pages
+
+`rbi.org.in` was reachable on this pass. Identifiers, dates and the quoted figures below were
+read from the RBI pages (through a fetch tool that summarises pages, quoting where asked), not
+from secondary sites.
+
+| Instrument | Checked | Result |
+|---|---|---|
+| KCC-MC | RBI/2018-19/10, FIDD.CO.FSD.BC.No.6/05.05.010/2018-19, 4 July 2018; para 4(i)-(iii) | matches, verbatim |
+| KCC-D26 | RBI/FIDD/2026-27/402, 19 June 2026, applies from 1 Jan 2027; para 12(2); para 23 (collateral waiver up to Rs 2 lakh) | matches; **title and scope corrected** below |
+| COLL-10 / COLL-19 | RBI/2018-19/118, 7 Feb 2019, Rs 1 lakh to Rs 1.6 lakh, citing RPCD.PLFS.BC.No 85/05.04.02/2009-10 of 18 June 2010 | matches |
+| COLL-24 | RBI/2024-2025/96, 6 Dec 2024, Rs 2 lakh, implement by 1 Jan 2025 | matches |
+| PSL-16 / PSL-20 / PSL-25 | RBI/FIDD/2016-17/33 (7 Jul 2016); RBI/FIDD/2020-21/72, FIDD.CO.Plan.BC.5/04.09.01/2020-21 (4 Sep 2020); RBI/FIDD/2024-25/128 (24 Mar 2025, effective 1 Apr 2025); the small-and-marginal-farmer text, including "whose share of landholding is within the limits prescribed for SMFs", is the same in all three | matches |
+| MISS-2425 / MISS-2526 | RBI/2024-25/59 (6 Aug 2024); RBI/2025-26/193 (13 Jan 2026): 7%, Rs 3 lakh, 1.5%, 3% PRI, Rs 2 lakh sub-limit | matches |
+| NSS Statement 5.8 | institutional columns summed from the local PDF (hash as above): `< 0.01` ha 28.0%, `4.01 - 10.00` ha 80.5% | matches |
+
+### Corrections made on this pass
+
+- **The registry has a coverage limit, now stated.** The 2017 Master Circular
+  (RBI/2017-18/4, FIDD.CO.FSD.BC.No.7/05.05.010/2017-18, 3 July 2017) carries the same para 4
+  as the 2018 one, and the KCC scheme dates from 1998. The registry's first KCC instrument is
+  the 2018 circular, so for a decision dated before 4 July 2018 it holds no KCC eligibility
+  rule and finds no breach. That is a statement about the registry, not about the law of the
+  day. The demonstration "Before the registry's KCC rules (2018)" (formerly "Before the KCC
+  circular existed") was reworded accordingly: it shows the dated registry at work, not a
+  change in the law. A genuine change in the law is the collateral-free ceiling on 1 Jan 2025.
+- **KCC-D26 citation** now carries the title RBI prints, "[Commercial Banks - Kisan Credit
+  Card (KCC) Scheme] Directions, 2026", and its file number FIDD.CO.FSD.BC.No.04/05.05.010/
+  2026-27. The Directions cover commercial banks only; the regional rural bank, small finance
+  bank and rural co-operative bank versions (RBI/FIDD/2026-27/404, /403, /405) are not
+  encoded. The Directions' own repeal list names the 2017 Master Circular, not the 2018 one,
+  so ending KCC-MC on 1 Jan 2027 is this registry's reading of the transition.
+- **PSL-25 amendments**: besides 19 Jan 2026 there are amendments of 7 Aug and 11 Sep 2026.
+  The consolidated text carries no amendment footnote on 9.1(A)(v) or 9.4, and the August and
+  September amendments concern the ANBC exclusion for FCNR(B)/NRE deposits. Which paragraph
+  each of the amending Directions touches was not read from the amending texts themselves.
+
+### Found and deliberately not changed
+
+- **KA-ADV starts 2020-01-01; it is probably about a year early.** The earliest report found
+  (Deccan Herald, published 26 Dec 2020) postdates the 2020 floods it cites. Moving the date
+  also moves the corpus labeller's date (`src/data/augment.py`) and therefore headline
+  evaluation figures. Measured on a scratch copy with the date set to 2020-12-26: farmer
+  protection and gate effectiveness 56/56 become 54/54, lawful-refusal preservation 279/279
+  becomes 281/281, clause binding accuracy under an inferred ground 94.5% becomes 94.7%, and
+  farmer protection under an inferred ground 98.2% becomes 98.1% (55/56 to 53/54). Those
+  figures are quoted in about twenty documents, so the change is left for after the review.
+  Until then, decisions dated in 2020 before late December may be judged under an advisory
+  that had not yet been issued; the certificate already marks the date as approximate.
+- **MH-ADV** is dated 2024-06-25 on All India Radio's report of the 163rd SLBC meeting; the
+  order's own text was not read.

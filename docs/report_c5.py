@@ -1,7 +1,7 @@
 # ########################### CHAPTER 5 ######################################
 ch = CHAPTER(5, "System Implementation")
 
-P("The system is implemented in 11,460 lines of Python and Prolog across "
+P("The system is implemented in 11,487 lines of Python and Prolog across "
   "application and test code. This chapter describes each of the six layers in "
   "turn, with the parts of the implementation that carry the design's "
   "guarantees. Code listings are extracts rather than complete modules; "

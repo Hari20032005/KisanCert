@@ -103,14 +103,16 @@ Wait for the result.
 
 ## 3 · The same facts, two dates — 2 min  ← **the core idea**
 
-**[CLICK]** preset **"Before the KCC circular existed"**, then **"Audit decision →"**
+**[CLICK]** preset **"Before the registry's KCC rules (2018)"**, then **"Audit decision →"**
 
 > Same farmer. Same land, same loan, same reason recorded by the bank. The only
-> thing I've changed is the day it's judged on — January 2018, six months before
-> the KCC Master Circular was issued.
+> thing I've changed is the day it's judged on — January 2018. The Master Circular I
+> encode is dated July 2018, so on this date my registry holds no KCC rule.
 >
-> **Deny.** The refusal stands, and the system binds to the priority-sector direction
-> that *was* in force rather than borrowing a rule that hadn't been written yet.
+> **Deny.** The system finds no breach and binds to the priority-sector direction that
+> *is* in the registry for that date, rather than borrowing a rule it can't date.
+> To be precise about what this shows: a 2017 circular had the same paragraph 4, and I
+> haven't encoded it. The registry begins where I could verify the instrument.
 
 **[CLICK]** **"Compare on another date"** → a box appears → **type `2026-09-01`** → OK
 
@@ -121,14 +123,16 @@ Wait for the result.
 > 2018: lawful outcome **deny**, controlling clause PSL-16, no breaches.
 > 2026: **mandatory review**, clause KCC-MC/4, a breach.
 >
-> **Same facts. Opposite outcomes. Nothing changed but the date.**
+> **Same facts, different outcome — because the registry's content differs on the
+> two dates.** A genuine change in the law is the collateral-free ceiling, which went
+> from ₹1.6 lakh to ₹2 lakh on 1 January 2025 — I can show that if you'd like.
 
 **[CLICK]** the **Registry** tab, then the **2018** button.
 
 > Here's why. This is my instrument registry on that date. Four of fourteen
 > instruments were in force — and two of those four are placeholders for "nothing
-> governs" and "the bank's own policy". So **only two real circulars existed**, and
-> there was no KCC eligibility rule at all.
+> governs" and "the bank's own policy". So **only two real instruments are in the
+> registry for that date**, and neither is a KCC eligibility rule.
 >
 > Every instrument carries two dates: when it was issued, and when it took effect.
 > Those are different. The current collateral circular was issued in December 2024

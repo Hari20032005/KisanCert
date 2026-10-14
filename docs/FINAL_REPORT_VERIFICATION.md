@@ -16,7 +16,7 @@ as they were found; this block says what became of each.
 | F5 Acknowledgement | Names the Head, both MTech SE coordinators and the SCORE coordinator |
 | F6 No equations | Seven numbered Word equations (Eqn. 3.1-3.3, 5.1-5.4), each cited; the Symbols list now holds only symbols the text uses |
 | F7 Two references never cited | Chen and Guestrin (2016) and Hofmann (1994) are cited where XGBoost and German Credit are introduced |
-| Section B: counts, defect F, limitations, overclaims | 718 collected / 717 passing, 25 defects (A to F), 11,460 lines, seven limitations, ten endpoints, RBI Ombudsman, public-key wording; see the diff of `docs/report_*.py` |
+| Section B: counts, defect F, limitations, overclaims | 718 collected / 717 passing, 25 defects (A to F), 11,487 lines, eight limitations, ten endpoints, RBI Ombudsman, public-key wording; see the diff of `docs/report_*.py` |
 | Chapter 1 to References length | 72 pages (the template asks for 70) |
 
 Found and fixed while doing this, not in the list below: code listings shared the table counter, so the text said "Table 5.1" over a

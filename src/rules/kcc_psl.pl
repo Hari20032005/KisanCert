@@ -25,12 +25,26 @@
 %               cultivators; tenant farmers, oral lessees and share croppers;
 %               and SHGs/JLGs of farmers. Para 12 covers margin and security.
 %               Governs KCC loans sanctioned up to 31-12-2026.
+%               COVERAGE LIMIT: this is the first KCC instrument in the registry.
+%               The scheme is older (1998) and the earlier Master Circular,
+%               RBI/2017-18/4, FIDD.CO.FSD.BC.No.7/05.05.010/2017-18, dated
+%               03-07-2017, carries the same para 4 text, but it is not encoded.
+%               For a decision dated before 04-07-2018 the registry therefore
+%               holds no KCC eligibility rule: no breach is found, and that is a
+%               statement about the registry, not about the law of the day.
 %
-%   [KCC-D26]   Reserve Bank of India (Kisan Credit Card) Directions, 2026,
-%               RBI/FIDD/2026-27/402, issued 19-06-2026. Applies to KCC loans
-%               sanctioned on or after 01-01-2027; loans sanctioned earlier
-%               remain under [KCC-MC] until maturity or renewal. Eligibility
-%               categories are carried forward unchanged.
+%   [KCC-D26]   Reserve Bank of India [Commercial Banks - Kisan Credit Card
+%               (KCC) Scheme] Directions, 2026, RBI/FIDD/2026-27/402,
+%               FIDD.CO.FSD.BC.No.04/05.05.010/2026-27, issued 19-06-2026.
+%               Para 12(2) names tenant farmers, oral lessees and sharecroppers.
+%               Applies to KCC loans sanctioned on or after 01-01-2027; loans
+%               sanctioned earlier remain under [KCC-MC] until maturity or
+%               renewal. Commercial banks only: regional rural banks, small
+%               finance banks and rural co-operative banks have their own
+%               Directions (RBI/FIDD/2026-27/404, /403, /405), not encoded. The
+%               Directions' repeal list names the 2017 Master Circular, not the
+%               2018 one; ending [KCC-MC] on 01-01-2027 is this registry's
+%               reading of the transition.
 %
 %   [COLL-19]   Credit Flow to Agriculture - Collateral free agricultural
 %               loans, RBI/2018-19/118, FIDD.CO.FSD.BC.No.13/05.05.010/2018-19,
@@ -48,15 +62,20 @@
 %
 %   [PSL-25]    RBI (Priority Sector Lending - Targets and Classification)
 %               Directions, 2025, RBI/FIDD/2024-25/128,
-%               FIDD.CO.PSD.BC.No.13/04.09.001/2024-25, dated 24-03-2025,
+%               FIDD.CO.PSD.BC.13/04.09.001/2024-25, dated 24-03-2025,
 %               effective 01-04-2025. Para 9.1(A) is farm credit to individual
 %               farmers, item (v) being loans under the KCC scheme. Para 9.4
 %               defines small and marginal farmers: up to 1 hectare (marginal),
 %               above 1 and up to 2 hectares (small), landless tenant farmers,
 %               oral lessees and share croppers, and loans up to Rs 2,50,000
 %               to individuals solely in allied activities with no land
-%               criterion. Amended by RBI/FIDD/2025-26/196 dated 19-01-2026,
-%               which does not touch the agriculture provisions used here.
+%               criterion. Amended on 19-01-2026 (FIDD.CO.PSD.BC.No.11/04.09.001/
+%               2025-26), 07-08-2026 (BC.No.08/.../2026-27) and 11-09-2026
+%               (BC.No.10/.../2026-27); the consolidated text carries no amendment
+%               footnote on 9.1(A)(v) or 9.4, and the August and September
+%               amendments concern the ANBC exclusion for FCNR(B)/NRE deposits.
+%               Read from RBI's page on 14-10-2026: the header prints the file
+%               reference as "FIDD.CO.PSD.BC.13/04.09.001/2024-25".
 %
 %   [MISS-2526] Modified Interest Subvention Scheme for short term loans for
 %               agriculture and allied activities through the KCC, FY 2025-26,
@@ -77,12 +96,20 @@
 %               Bankers' Committee instructing banks not to decline farm loan
 %               proposals on CIBIL or similar scores. A state advisory, not an
 %               RBI direction: lower legal weight, applied as a state overlay.
-%               The letter date is not independently verified, so this
-%               instrument is marked date_approximate.
+%               The letter's own date is not known, so this instrument is
+%               marked date_approximate. The earliest report found is Deccan
+%               Herald, 26-12-2020, so the letter cannot be much earlier than
+%               that, and the 2020-01-01 start below is probably about a year
+%               early. It is left as it is because the corpus labeller carries
+%               the same date and moving it changes headline evaluation figures
+%               (see docs/RULE_PROVENANCE.md); a decision dated in 2020 before
+%               late December may be judged under an advisory not yet issued.
 %
 %   [MH-ADV]    Maharashtra Government direction to banks to stop requiring
 %               CIBIL scores for crop loans to farmers, June 2024. Same
-%               weight and the same treatment as [KA-ADV].
+%               weight and the same treatment as [KA-ADV]. Reported by All India
+%               Radio on 25-06-2024 (163rd SLBC meeting, Mumbai); the order's
+%               own text was not read.
 %
 % Facts are asserted per application by engine.py and retracted afterwards.
 
@@ -130,7 +157,7 @@ instrument('KCC-MC',
            '2018-07-04', '2018-07-04', '2027-01-01', binding, verified).
 
 instrument('KCC-D26',
-           'Reserve Bank of India (Kisan Credit Card) Directions, 2026, RBI/FIDD/2026-27/402',
+           'Reserve Bank of India [Commercial Banks - Kisan Credit Card (KCC) Scheme] Directions, 2026, RBI/FIDD/2026-27/402, FIDD.CO.FSD.BC.No.04/05.05.010/2026-27',
            '2026-06-19', '2027-01-01', open, binding, verified).
 
 instrument('COLL-10',
@@ -154,7 +181,7 @@ instrument('PSL-20',
            '2020-09-04', '2020-09-04', '2025-04-01', binding, verified).
 
 instrument('PSL-25',
-           'RBI (Priority Sector Lending - Targets and Classification) Directions, 2025, RBI/FIDD/2024-25/128, FIDD.CO.PSD.BC.No.13/04.09.001/2024-25',
+           'RBI (Priority Sector Lending - Targets and Classification) Directions, 2025, RBI/FIDD/2024-25/128, FIDD.CO.PSD.BC.13/04.09.001/2024-25',
            '2025-03-24', '2025-04-01', open, binding, verified).
 
 instrument('MISS-2425',

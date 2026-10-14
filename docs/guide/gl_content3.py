@@ -37,7 +37,7 @@ def part3():
                 ["Genuine prior default", "Owner, 3 acres, Punjab, prior default = yes, denied, code <i>prior_default</i>", "<b>DENY</b> stands under PRUDENTIAL/repayment-capacity: a lawful refusal is left alone"],
                 ["Same facts, judged in 2024", "Owner, 1.5 acres, Punjab, ₹1,80,000 loan, <b>approved</b>, collateral demanded, date 2024-06-01", "<b>APPROVE</b>, no breach (ceiling was ₹1,60,000). Press <i>Compare on another date</i> with 2026-09-01 and a breach appears"],
                 ["Refusal in the bank's own words", "The Bihar tenant again, but the reason is the sentence <i>“Applicant could not furnish land ownership documents”</i>", "<b>MANDATORY REVIEW</b>: the classifier reads it as landholding. Ground tested says “read from free text by the classifier”, and an amber note explains it"],
-                ["Before the KCC circular existed", "The Bihar tenant, <i>no_land_title</i>, date <b>2018-01-01</b>", "<b>DENY</b> stands, bound to PSL-16: nothing protected him then. Press <i>Compare</i> with 2026-09-01 and the <i>outcome</i> flips"]],
+                ["Before the registry's KCC rules (2018) (older screenshots show this button as “Before the KCC circular existed”)", "The Bihar tenant, <i>no_land_title</i>, date <b>2018-01-01</b>", "<b>DENY</b> stands, bound to PSL-16: the registry holds no KCC rule on that date (a 2017 circular had the same paragraph 4 but is not encoded). Press <i>Compare</i> with 2026-09-01 and the <i>outcome</i> flips"]],
                [34, 74, 66], bold_first=True))
     s.append(PageBreak())
     s += H2("The left card: every field")
@@ -137,7 +137,7 @@ def part3():
                "such a ground matches the lender's recorded reason about 74% of the time, and that this flatters the fallback."))
     s += fig("c_flag_nocode.png", 160, "Figure 16. The fallback warning, from the “Thin file, Karnataka” preset with the reason code emptied.")
     s += H3("7  Identical facts, two dates (after “Compare on another date”)")
-    s += fig("c_compare.png", 150, "Figure 17. The comparison table for “Before the KCC circular existed” against 2026-09-01.")
+    s += fig("c_compare.png", 150, "Figure 17. The comparison table for “Before the registry's KCC rules (2018)” against 2026-09-01.")
     s.append(P("Four rows: <b>Lawful outcome</b>, <b>Controlling clause</b>, <b>Collateral-free</b> and <b>Breaches</b>, with one column per date. The footer says it all: <i>“Nothing about the application changed. "
                "Only the day it is judged on.”</i>"))
     s += H3("8  The certificate card")
