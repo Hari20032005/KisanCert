@@ -26,7 +26,7 @@ OUT = os.path.join(HERE, "KisanCert_Explained.pdf")
 
 # --- the figures, in one place so they can be checked -----------------------
 F = dict(
-    tests=566, golden=22, real_cases=8, real_addressed=6, real_gaps=2,
+    tests=586, golden=22, real_cases=8, real_addressed=6, real_gaps=2,
     instruments=14, clause_ids=24, families=7, defects=19,
     nss_households="58,035", agcensus="146.45 million",
     german=1000, auc_real="0.82", auc_domain="0.65",
@@ -658,7 +658,7 @@ def story():
         ["Real reported cases", f"{F['real_addressed']} of {F['real_cases']} "
                                 f"addressed, {F['real_gaps']} known gaps"],
         ["Risk model on real repayment outcomes", f"AUC {F['auc_real']} on one "
-                                                  f"split; about 0.79 over 100 "
+                                                  f"split; about 0.78 over 100 "
                                                   f"splits (UCI German Credit)"],
         ["Risk model in-domain, modelled label", f"AUC {F['auc_domain']}"],
         ["Single audit, end to end", f"{F['latency']} ms (p95 {F['p95']} ms)"],
@@ -738,7 +738,7 @@ def story():
         ("Where is the “neuro” in neuro-symbolic?",
          f"The neural model is the thing being audited, not the contribution. It "
          f"stands in for the bank's existing risk engine. Its AUC on real German "
-         f"repayment data is {F['auc_real']} on one split and about 0.79 over 100 "
+         f"repayment data is {F['auc_real']} on one split and about 0.78 over 100 "
          f"random splits; in-domain it is {F['auc_domain']} on a modelled "
          f"label, which says nothing about the world and is reported as such."),
         ("What stops a bank from simply lying about the reason?",

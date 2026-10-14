@@ -319,7 +319,7 @@ the defect you found.
 | "Walk me through it at the terminal" | `python3 demo_walkthrough.py` then `python3 demo_certificate.py` |
 | "Show me the rules" | Open `src/rules/kcc_psl.pl`, scroll to INSTRUMENT REGISTRY |
 | "Did you check against the real circulars?" | `docs/RULE_PROVENANCE.md` — 23 of 25 exact, 2 fixed |
-| "How many tests?" | `python3 -m pytest` — 345 (269 core + 76 classifier) |
+| "How many tests?" | `python3 -m pytest` — 586 passed, 1 opt-in skipped |
 | "Rebuild the data from the PDFs" | `python3 -m src.data.extract_real` |
 | "Where did the classifier's training data come from?" | `data/reasons/README.md` — the tier table, and what each tier is worth |
 | "Is the API secure?" | `export KISANCERT_API_KEYS="you:$(openssl rand -hex 24)"` then serve — 401 without a key |
@@ -343,7 +343,7 @@ the defect you found.
 **"Where is the 'neuro' in neuro-symbolic?"**
 > Two places, doing different jobs. The risk model is the thing being audited, not the
 > contribution — it stands in for the bank's existing engine, and on real German repayment
-> data it scores AUC about 0.79 over a hundred random splits (0.82 on one). The classifier in beat 3 is the other one, and it feeds the symbolic
+> data it scores AUC about 0.78 over a hundred random splits (0.82 on one). The classifier in beat 3 is the other one, and it feeds the symbolic
 > layer rather than replacing it. The symbolic side is always authoritative.
 
 **"Is the machine learning any good?"**

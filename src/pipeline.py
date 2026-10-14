@@ -28,10 +28,12 @@ not equally good.
 
   model_attribution -- the feature with the largest positive contribution in
       the risk model, used only where no reason code is available. This is a
-      convenience. The evaluation harness measures how often it disagrees with
-      a plain reading of the file, and the answer is: most of the time. Any
-      outcome derived this way is marked ground_inferred, and that marking is
-      carried onto the certificate so a reader can discount it.
+      convenience. The evaluation harness measures how often it names the ground
+      the lender recorded: 74.0% (248/335) on the evaluation corpus, which is an
+      upper bound, because there the recorded reason is a function of the same
+      features the model sees. Any outcome derived this way is marked
+      ground_inferred, and that marking is carried onto the certificate so a
+      reader can discount it.
 """
 from __future__ import annotations
 
@@ -114,6 +116,18 @@ KNOWN_GROUNDS = {"credit_score", "landholding", "annual_income", "existing_emi",
                  "prior_default", "loan_amount", "kcc_registered"}
 
 
+#: The risk model names its inputs by column; the rule base tests grounds by fact. They
+#: differ for exactly one input. Without this, a refusal whose largest driver was
+#: landholding reached the rule base as `landholding_acres`, which no rule tests, so the
+#: tenant-farmer rule (KCC-MC para 4) could never fire on the model-attribution path while
+#: an inferred `credit_score` ground reached its rule and blocked, as a recorded one does.
+#: Every other column is passed through unchanged: it is either a ground already
+#: (`credit_score`, `prior_default`, ...) or one no rule tests, as before. Aligning the two
+#: names changes no figure the evaluation reports (B2 is identical) and cannot create a
+#: refusal: an inferred ground, like a recorded one, can only escalate a refusal to review.
+MODEL_FEATURE_TO_GROUND = {"landholding_acres": "landholding"}
+
+
 def compute_dti(app: dict) -> float:
     income = max(int(app.get("annual_income", 1)), 1)
     return round((int(app.get("existing_emi", 0)) * 12
@@ -167,7 +181,8 @@ def resolve_ground(deny_reason_code: Optional[str],
                 return verdict.ground, "classified_from_text", True
         return code, "recorded_reason_code", False
     if model_top_driver:
-        return model_top_driver, "model_attribution", True
+        return (MODEL_FEATURE_TO_GROUND.get(model_top_driver, model_top_driver),
+                "model_attribution", True)
     return None, "none", False
 
 

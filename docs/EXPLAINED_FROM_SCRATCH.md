@@ -474,7 +474,7 @@ Say these before your guide finds them. It is far stronger than being caught out
 
 **"Where is the 'neuro' in neuro-symbolic?"**
 > The neural model is the thing being audited, not the contribution. It stands in for the
-> bank's existing risk engine. Its AUC on real German repayment data is about 0.79 over 100 random splits (0.82 on one); in-domain it's 0.65
+> bank's existing risk engine. Its AUC on real German repayment data is about 0.78 over 100 random splits (0.82 on one); in-domain it's 0.65
 > on a modelled label, which says nothing about the world and is reported as such.
 
 **"What stops a bank from just lying about the reason?"**

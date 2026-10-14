@@ -98,3 +98,14 @@ test(controlling_clause_total_deterministic_and_gate_consistent, [true(Bad == 0)
     run_grid(Bad).
 
 :- end_tests(exhaustive_boundary_grid).
+
+%  The grid's summary is printed from inside the test body above, and SWI-Prolog 10's
+%  plunit captures the output of a test that passes, so on 10.x nothing reaches stdout.
+%  The counters survive the run, so the same summary is printed here, after run_tests,
+%  where nothing captures it. On 9.x the test body prints it too and this is a second
+%  copy of the same lines.
+grid_report :-
+    ( counter(cases, N) -> true ; N = 0 ),
+    format("cases checked: ~d~n", [N]),
+    findall(Cl-Cnt, counter(clause(Cl), Cnt), Reach), msort(Reach, Sorted),
+    forall(member(Cl-Cnt, Sorted), format("  reached ~w: ~d~n", [Cl, Cnt])).

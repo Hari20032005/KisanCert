@@ -551,7 +551,7 @@ table(sl, 0.72, y + 0.05, W - 1.44, [
 ], [3.0, 4.6, 2.2, 2.1], size=13, rowh=0.80)
 stat(sl, 0.85, y + 3.05, "0.94 pts", "largest deviation from\nmeasured access", w=2.6, vsize=32)
 stat(sl, 3.70, y + 3.05, "87.95 / 86.07", "corpus vs AgCensus\nsmall & marginal share", w=3.1, vsize=26)
-stat(sl, 7.05, y + 3.05, "0.82 | 0.79", "German Credit AUC: one\nsplit | mean of 100", w=2.6, vsize=24)
+stat(sl, 7.05, y + 3.05, "0.82 | 0.78", "German Credit AUC: one\nsplit | mean of 100", w=2.6, vsize=24)
 stat(sl, 9.90, y + 3.05, "0.65", "AUC in-domain, against\na modelled label", w=2.6,
      vsize=32, color=MUTED)
 # ========================= 16 · EVALUATION =================================
@@ -579,11 +579,11 @@ table(sl, 0.72, y + 0.02, W - 1.44, [
    "5 / 5 byte-identical", "Strong"],
 ], [0.45, 2.6, 4.5, 2.6, 1.75], size=13, rowh=0.52)
 r = y + 3.72
-stat(sl, 0.85, r, "566", "automated tests", w=2.3, vsize=40)
-stat(sl, 3.30, r, "19 + 4", "defects fixed (+4 from a\npre-review audit)", w=2.3, vsize=34)
+stat(sl, 0.85, r, "586", "automated tests", w=2.3, vsize=40)
+stat(sl, 3.30, r, "19 + 5", "defects fixed (+5 from a\npre-review audit)", w=2.3, vsize=34)
 stat(sl, 5.75, r, "5.4 ms", "median audit latency", w=2.3, vsize=36)
 stat(sl, 8.20, r, "14", "instruments encoded", w=2.3, vsize=40)
-stat(sl, 10.65, r, "10,700", "lines of Python\nand Prolog", w=2.3, vsize=34)
+stat(sl, 10.65, r, "11,100", "lines of Python\nand Prolog", w=2.3, vsize=34)
 
 # ========================= 17 · DEFECT 16 ==================================
 sl, y = slide("A defect that defeated the system's own purpose",
@@ -688,11 +688,11 @@ para(_tf(tb), "Where the project stands", size=34, bold=True, color=WHITE,
 rect(sl, 1.18, 1.72, 2.6, 0.03, EARTH)
 rows = [("All 15 requirements from the Review-1 proposal",
          "implemented and evidenced"),
-        ("566 automated tests, six evaluation tracks",
+        ("586 automated tests, six evaluation tracks",
          "22/22 golden cases; 100/100 edits caught; 53/53 boundaries"),
         ("14 dated instruments, 7 of 7 families chained",
          "a decision judged against the law of its own day"),
-        ("19 defects found and fixed, plus 4 from a pre-review audit",
+        ("19 defects found and fixed, plus 5 from a pre-review audit",
          "four of the 19 a silent fallback")]
 tf = _tf(box(sl, 1.15, 1.95, 11.2, 2.5))
 for i, (a, b) in enumerate(rows):

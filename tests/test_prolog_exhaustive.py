@@ -31,7 +31,7 @@ def _swipl(goal, timeout=240):
 
 def _grid_goal(rules, reduced=False):
     flag = "create_prolog_flag(kisancert_reduced_grid,true,[])," if reduced else ""
-    return f"{flag}consult('{rules}'),consult('{PLT}'),run_tests"
+    return f"{flag}consult('{rules}'),consult('{PLT}'),run_tests,grid_report"
 
 
 def test_check_finds_nothing_to_report():
@@ -57,7 +57,8 @@ def test_the_grid_fails_when_a_rule_stops_being_deterministic(tmp_path):
     mutant.write_text(src.replace(old, old.replace("(F), !.", "(F)."), 1), encoding="utf-8")
     proc = _swipl(_grid_goal(mutant, reduced=True), timeout=120)
     assert proc.returncode != 0
-    assert "VIOLATION: not_exactly_one" in proc.stdout
+    # a failing test's captured output is shown on stderr by SWI-Prolog 10, stdout by 9
+    assert "VIOLATION: not_exactly_one" in proc.stdout + proc.stderr
 
 
 @pytest.mark.skipif(os.environ.get("KISANCERT_SKIP_EXHAUSTIVE") == "1",

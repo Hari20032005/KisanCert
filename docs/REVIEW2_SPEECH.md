@@ -249,7 +249,7 @@ Pace: one slide per 35–40 seconds. **Pause after every bolded sentence.**
 > evaluation reports how close it lands — within 0.94 percentage points.
 >
 > I also benchmarked the risk model on UCI German Credit — a thousand real credit
-> files with observed outcomes. AUC 0.82 on one split; about 0.79 averaged over a
+> files with observed outcomes. AUC 0.82 on one split; about 0.78 averaged over a
 > hundred random splits, so 0.82 was a favourable draw. **That is the only AUC I
 > measure against real outcomes, and I infer nothing from it about Indian farm
 > lending.** The in-domain 0.65 measures self-consistency, and sits near the ceiling
@@ -261,7 +261,7 @@ Pace: one slide per 35–40 seconds. **Pause after every bolded sentence.**
 
 > Six tracks, weighted by what can actually fail.
 >
-> 345 automated tests. The headline numbers are high, but I'd point you at the
+> 586 automated tests. The headline numbers are high, but I'd point you at the
 > **22 hand-written golden cases** instead — written from the circular text rather
 > than from my own code. That's where the engine can genuinely be wrong, and that is
 > the number that should carry weight.
@@ -334,7 +334,7 @@ Pace: one slide per 35–40 seconds. **Pause after every bolded sentence.**
 ## 20 · Where the project stands — 35 sec
 
 > All fifteen requirements from the Review-1 proposal are implemented and evidenced.
-> 345 tests, six evaluation tracks, 22 of 22 golden cases.
+> 586 tests, six evaluation tracks, 22 of 22 golden cases.
 >
 > Next: a second reader for the law, and native-speaker verification of the
 > translations.
@@ -358,7 +358,7 @@ Pace: one slide per 35–40 seconds. **Pause after every bolded sentence.**
 **"Where is the 'neuro' in neuro-symbolic?"**
 > Two places, doing different jobs. The risk model is the thing being *audited* — it
 > stands in for the bank's engine, and on real German repayment data it scores AUC
-> about 0.79 over a hundred random splits. The text classifier reads the bank's free-text reason into the vocabulary the rules
+> about 0.78 over a hundred random splits. The text classifier reads the bank's free-text reason into the vocabulary the rules
 > understand. Both feed the symbolic layer; neither overrides it.
 
 **"Is the dataset real or synthetic?"**
