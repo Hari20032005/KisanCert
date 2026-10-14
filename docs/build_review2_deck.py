@@ -579,11 +579,11 @@ table(sl, 0.72, y + 0.02, W - 1.44, [
    "5 / 5 byte-identical", "Strong"],
 ], [0.45, 2.6, 4.5, 2.6, 1.75], size=13, rowh=0.52)
 r = y + 3.72
-stat(sl, 0.85, r, "566", "automated tests", w=2.3, vsize=40)
+stat(sl, 0.85, r, "586", "automated tests", w=2.3, vsize=40)
 stat(sl, 3.30, r, "19 + 5", "defects fixed (+5 from a\npre-review audit)", w=2.3, vsize=34)
 stat(sl, 5.75, r, "5.4 ms", "median audit latency", w=2.3, vsize=36)
 stat(sl, 8.20, r, "14", "instruments encoded", w=2.3, vsize=40)
-stat(sl, 10.65, r, "10,700", "lines of Python\nand Prolog", w=2.3, vsize=34)
+stat(sl, 10.65, r, "11,100", "lines of Python\nand Prolog", w=2.3, vsize=34)
 
 # ========================= 17 · DEFECT 16 ==================================
 sl, y = slide("A defect that defeated the system's own purpose",
@@ -688,7 +688,7 @@ para(_tf(tb), "Where the project stands", size=34, bold=True, color=WHITE,
 rect(sl, 1.18, 1.72, 2.6, 0.03, EARTH)
 rows = [("All 15 requirements from the Review-1 proposal",
          "implemented and evidenced"),
-        ("566 automated tests, six evaluation tracks",
+        ("586 automated tests, six evaluation tracks",
          "22/22 golden cases; 100/100 edits caught; 53/53 boundaries"),
         ("14 dated instruments, 7 of 7 families chained",
          "a decision judged against the law of its own day"),

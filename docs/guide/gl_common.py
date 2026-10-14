@@ -20,10 +20,20 @@ from reportlab.platypus.flowables import Flowable
 IMG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "img")
 
 #: The commit of main this edition of the guide was written from and checked against.
-COMMIT = "12a6500"
+COMMIT = "f4502a0"
 COMMIT_DATE = "14 October 2026"
-LIB = "/usr/share/fonts/truetype/liberation/"
-DJV = "/usr/share/fonts/truetype/dejavu/"
+def _fontdir(*candidates):
+    """The first directory that exists. The guide was first built on Linux; LibreOffice
+    ships the same Liberation and DejaVu files, so a Mac with LibreOffice builds it too."""
+    for d in candidates:
+        if os.path.isdir(d):
+            return d
+    return candidates[0]
+
+
+_LO_FONTS = "/Applications/LibreOffice.app/Contents/Resources/fonts/truetype/"
+LIB = _fontdir("/usr/share/fonts/truetype/liberation/", _LO_FONTS)
+DJV = _fontdir("/usr/share/fonts/truetype/dejavu/", _LO_FONTS)
 
 pdfmetrics.registerFont(TTFont("Sans", LIB + "LiberationSans-Regular.ttf"))
 pdfmetrics.registerFont(TTFont("Sans-B", LIB + "LiberationSans-Bold.ttf"))

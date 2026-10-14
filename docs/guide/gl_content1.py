@@ -223,19 +223,19 @@ def part1():
                 ["Size", "250 trees, depth 4, learning rate 0.08"],
                 ["Decision", "deny if the predicted probability of default is 0.5 or higher, otherwise approve"],
                 ["Explanation", "XGBoost's built-in SHAP values. The single feature pushing risk up the most is the <b>top driver</b>"],
-                ["Accuracy, real data", "AUC <b>0.82</b> on one 75/25 split of the UCI German Credit data (real repayment outcomes, a German bank of the 1970s). Over 100 random splits the mean is about <b>0.79</b> (spread about 0.03), so 0.82 is a favourable draw. The one figure measured against real repayment, and not evidence about Indian farm lending"],
+                ["Accuracy, real data", "AUC <b>0.82</b> on one 75/25 split of the UCI German Credit data (real repayment outcomes, a German bank of the 1970s). Over 100 random splits the mean is about <b>0.78</b> (spread about 0.03), so 0.82 is a favourable draw. The one figure measured against real repayment, and not evidence about Indian farm lending"],
                 ["Accuracy, in-domain", "AUC 0.65 on the generated corpus. Its label is modelled, so this says nothing about the world. It sits near the ceiling that label's own noise sets (the generator's true score gets 0.684)"]],
                [34, 140], bold_first=True))
     s += Callout("words", ["<b>AUC</b> is a score from 0.5 (a coin flip) to 1.0 (perfect) for how well a model ranks risky borrowers above safe ones. "
                            "<b>SHAP</b> splits one prediction into how much each input pushed it up or down, like itemising a bill."])
-    s += Callout("limit", ["<b>The fallback path cannot reach the flagship violation.</b> The model's “top driver” is the name of a <i>model input</i>, "
+    s += Callout("limit", ["<b>The fallback path reaches the flagship violation, but rarely.</b> The model's “top driver” is the name of a <i>model input</i>, "
                            "and the model's land input is called <font name='Mono'>landholding_acres</font>, while the rule that protects tenants looks for the ground "
-                           "<font name='Mono'>landholding</font>. They never match. Across the 5,000-row corpus there are <b>118</b> refusals recorded as "
-                           "<font name='Mono'>landholding</font>; with the reason code removed, the fallback named <font name='Mono'>landholding</font> for <b>none</b> of them "
-                           "(<font name='Mono'>credit_score</font> 64, <font name='Mono'>farmer_category</font> 25, <font name='Mono'>landholding_acres</font> 14, other inputs 15). "
-                           "Over all 1,713 refusals it matches the recorded ground 76% of the time, against 67% for always guessing <font name='Mono'>credit_score</font>. "
-                           "So model attribution cannot trigger the tenant-farmer rule: the lender's recorded code and the text classifier are the paths that do. "
-                           "Whether to map the two names is left as a <b>design decision</b>, not changed, because mapping them would let a model's guess block a refusal. "
+                           "<font name='Mono'>landholding</font>. They used to differ, so the fallback could never trigger that rule; the two names are now aligned "
+                           "(<font name='Mono'>MODEL_FEATURE_TO_GROUND</font>) and a test pins it. Across the 5,000-row corpus there are <b>118</b> refusals recorded as "
+                           "<font name='Mono'>landholding</font>; with the reason code removed, the fallback names <font name='Mono'>landholding</font> for <b>8</b> of them "
+                           "(<font name='Mono'>credit_score</font> 75, <font name='Mono'>farmer_category</font> 25, other inputs 10). "
+                           "Over all 1,713 refusals it matches the recorded ground 77.8% of the time, against 66.6% for always guessing <font name='Mono'>credit_score</font>. "
+                           "It is a last resort: the lender's recorded code and the text classifier are the paths that protect. "
                            "The console warns whenever the fallback was used."])
     s += H2("1.3  The free-text classifier")
     s.append(P("This is the newest part of the project, and the one with the most careful honesty around it. It exists because real banks write sentences, not codes."))

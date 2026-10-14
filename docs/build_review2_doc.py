@@ -934,7 +934,7 @@ TABLE(
    "Shared-engine race, certificate-key forgery, concurrent ledger issuance, "
    "strict dates, fallback ground vocabulary, factual corrections, property and "
    "boundary tests",
-   "566 tests; 5 further defects fixed", "Complete"],
+   "586 tests; 5 further defects fixed", "Complete"],
   ["P10 Field validation", "Not scheduled",
    "Validation against live lender decision records",
    "Requires institutional access — TRL 5", "Out of scope (declared)"]],
@@ -1002,7 +1002,7 @@ P("Testing is organised in thirteen layers, and the project deliberately reports
 TABLE(
  [["Layer", "Method", "Scale", "Result"],
   ["Unit and regression", "pytest over every module, one regression test per "
-   "fixed defect", "566 tests", "566 passed, 1 opt-in skipped"],
+   "fixed defect", "586 tests", "586 passed, 1 opt-in skipped"],
   ["Independent golden cases", "Expected outcomes written by hand from "
    "instrument text before running the engine", "22 cases", "22 / 22"],
   ["Corpus consistency", "Prolog engine against an independent Python mirror",
@@ -1081,7 +1081,7 @@ P("KisanCert audits an individual agricultural-credit decision against the "
   "evidenced.", align=J)
 TABLE(
  [["Evidence", "Review 1", "Review 2", "Now"],
-  ["Automated tests", "28", "63", "566"],
+  ["Automated tests", "28", "63", "586"],
   ["Independent golden cases", "12", "22", "22"],
   ["Instruments encoded", "5", "10", "14"],
   ["Rule families with a supersession chain", "0", "5 of 7", "7 of 7"],
@@ -1254,9 +1254,11 @@ refs = [
  "(PSL) Targets and Classification, FIDD.CO.Plan.BC.5/04.09.01/2020-21, "
  "as updated.",
 ]
+# 2 pt, not 4: at 4 the last two-line entry spilled alone onto a 24th page when the
+# document is rendered by LibreOffice on macOS (the Linux render fits in 23).
 for i, r in enumerate(refs, 1):
     p = d.add_paragraph()
-    p.paragraph_format.space_after = Pt(4)
+    p.paragraph_format.space_after = Pt(2)
     p.paragraph_format.left_indent = Inches(0.35)
     p.paragraph_format.first_line_indent = Inches(-0.35)
     p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY

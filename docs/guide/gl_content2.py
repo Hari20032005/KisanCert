@@ -317,7 +317,7 @@ def part2():
                [10, 90, 74], bold_first=True))
     s.append(P("R6 and R7 together are the temporal claim in miniature: identical conduct, opposite verdicts, because the ceiling moved on 1 January 2025."))
     s += H2("The tests")
-    s.append(P("<b>580 tests</b> are collected and <b>579 pass</b>; the one that does not run is the classifier's opt-in test. The suite passes on Python 3.11 in about 80 to 105 seconds; at the pre-review audit it passed on 3.10 as well, and for the last change the certificate tests were re-run on 3.10. "
+    s.append(P("<b>587 tests</b> are collected and <b>586 pass</b>; the one that does not run is the classifier's opt-in test. The suite passes on Python 3.11 in about 80 to 105 seconds; at the pre-review audit it passed on 3.10 as well, and for the last change the certificate tests were re-run on 3.10. "
                "(A saved classifier only loads under the scikit-learn version that trained it, so train it with the Python you will test with.) Run with <font name='Mono'>python3 -m pytest</font>. "
                "The tests now come in layers, from examples to exhaustive checks:"))
     s.append(T([["Suite", "Tests", "What it does"],

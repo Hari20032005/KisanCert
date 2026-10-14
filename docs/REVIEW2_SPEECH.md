@@ -261,7 +261,7 @@ Pace: one slide per 35–40 seconds. **Pause after every bolded sentence.**
 
 > Six tracks, weighted by what can actually fail.
 >
-> 579 automated tests. The headline numbers are high, but I'd point you at the
+> 586 automated tests. The headline numbers are high, but I'd point you at the
 > **22 hand-written golden cases** instead — written from the circular text rather
 > than from my own code. That's where the engine can genuinely be wrong, and that is
 > the number that should carry weight.
@@ -334,7 +334,7 @@ Pace: one slide per 35–40 seconds. **Pause after every bolded sentence.**
 ## 20 · Where the project stands — 35 sec
 
 > All fifteen requirements from the Review-1 proposal are implemented and evidenced.
-> 579 tests, six evaluation tracks, 22 of 22 golden cases.
+> 586 tests, six evaluation tracks, 22 of 22 golden cases.
 >
 > Next: a second reader for the law, and native-speaker verification of the
 > translations.
