@@ -318,6 +318,14 @@ certificate is about, who will carry it to a grievance forum. One printable page
 type for a phone held outdoors, the bank's stated reason in plain words, what the rule
 says, where to take it, and a QR code an officer can scan to verify it.
 
+**A known gap in the authenticated configuration.** The page itself is public, but it reads its data from
+`/api/certificate/N` and `/api/qr/N`, which are keyed like every other endpoint, and the page sends no key.
+So with `KISANCERT_API_KEYS` set the page loads and has nothing to show; in the open demo configuration it
+works. Making the endpoints public would let anyone read every certificate by counting 1, 2, 3, so the right
+design is an unguessable per-certificate link (for example a token derived from the certificate's hash in
+the URL the QR code carries). That is not built, and `tests/test_farmer_page_needs_a_key.py` pins today's
+behaviour so the gap cannot move unnoticed.
+
 Available in **English, हिन्दी, ಕನ್ನಡ, मराठी and தமிழ்** — the three States with
 documented credit-score incidents, plus Hindi. **The citation is never translated.**
 Clause identifiers and circular numbers stay in English exactly as the Reserve Bank
