@@ -169,9 +169,11 @@ def part2():
                          "Python writes that as <font name='Mono'>0.0</font>, JavaScript as <font name='Mono'>0</font>. The console re-serialised the certificate before sending it to Verify, "
                          "so the recomputed hash differed and the flagship certificate was reported <b>Altered</b>. Fixed (upstream commit 25d61e2) by folding whole-number decimals to integers before hashing, "
                          "so the canonical bytes no longer depend on which language produced them. The first edition of this guide recorded exactly this failure on three presets. "
-                         "<b>One consequence to know about:</b> the fix changes the bytes that are hashed. I signed a certificate containing <font name='Mono'>0.0</font> the old way and checked it with the current verifier, "
-                         "and it is reported <b>Altered</b>. So a ledger kept from before the fix, holding a landless-applicant certificate, would no longer verify. The repository commits no ledger "
-                         "(<font name='Mono'>data/*.db</font> is git-ignored and the demo starts from an empty one), so nothing shipped is affected, but anyone who kept an old ledger should treat it that way."], "FOUND AND FIXED")
+                         "<b>A consequence, and its fix.</b> The change altered the bytes that are hashed, so a ledger written <i>before</i> it failed verification: every landless applicant's old record was reported <b>Altered</b>, "
+                         "and the Ledger tab said CHAIN BROKEN. (I reproduced it by signing certificates the old way and checking them with the new verifier.) The verifier now recognises a record whose hash was computed "
+                         "under <i>either</i> encoding, reports how many records used the original one, and warns on each. The two encodings differ only in how a whole-number decimal is written, "
+                         "so a changed value still changes the hash under both, and the signature is checked as before. New records are signed in the folded form only "
+                         "(<font name='Mono'>tests/test_legacy_encoding.py</font>)."], "FOUND AND FIXED")
     s += H3("What is in a certificate's payload")
     s.append(T([["Group", "Fields (all inside the signed payload)"],
                 ["The outcome", "final_decision, bank_decision, decision_source (lender_supplied or model_simulated), gated, gate_rationale, redressal_channel, unlawful_denial"],
@@ -234,7 +236,10 @@ def part2():
                          "or a forgery, and the verifier cannot tell which. That is why it is now worded “unverified”, and why the name <font name='Mono'>unattributable</font> is kept only because callers match on it."])
     s += H3("Walking the whole chain")
     s.append(P("<font name='Mono'>verify_chain</font> also handles old records that name no key: it tries every key the ledger holds and reports those as “unattributed” "
-               "rather than calling the ledger broken. The Ledger tab on the website runs exactly this, and prints <b>CHAIN INTACT</b> or <b>CHAIN BROKEN</b> with each problem listed."))
+               "rather than calling the ledger broken. The Ledger tab on the website runs exactly this, and prints <b>CHAIN INTACT</b> or <b>CHAIN BROKEN</b> with each problem listed. "
+               "Records signed before whole-number decimals were folded verify under the original encoding, and an amber note counts them (<font name='Mono'>n_legacy_encoding</font>). "
+               "One limit remains: an old record whose <font name='Mono'>0.0</font> has been rewritten as <font name='Mono'>0</font> by something with one number type has lost its original bytes and cannot verify. "
+               "It verifies wherever its decimals arrive as written: the chain walk, the farmer's page, a direct post of the stored JSON."))
     s.append(P("In the evaluation, <b>tamper detection is 100/100</b>: of 100 certificates with one field changed, every change was caught. "
                "That follows from SHA-256 and Ed25519 by construction, so it is a regression check and not a finding. It does not test truncating the ledger, re-issue by the key holder, or checking in another language."))
 
@@ -312,7 +317,7 @@ def part2():
                [10, 90, 74], bold_first=True))
     s.append(P("R6 and R7 together are the temporal claim in miniature: identical conduct, opposite verdicts, because the ceiling moved on 1 January 2025."))
     s += H2("The tests")
-    s.append(P("<b>567 tests</b> are collected and <b>566 pass</b>; the one that does not run is the classifier's opt-in test. The same result holds on Python 3.10 and on Python 3.11, in about 80 to 105 seconds. "
+    s.append(P("<b>580 tests</b> are collected and <b>579 pass</b>; the one that does not run is the classifier's opt-in test. The suite passes on Python 3.11 in about 80 to 105 seconds; at the pre-review audit it passed on 3.10 as well, and for the last change the certificate tests were re-run on 3.10. "
                "(A saved classifier only loads under the scikit-learn version that trained it, so train it with the Python you will test with.) Run with <font name='Mono'>python3 -m pytest</font>. "
                "The tests now come in layers, from examples to exhaustive checks:"))
     s.append(T([["Suite", "Tests", "What it does"],
@@ -323,6 +328,7 @@ def part2():
                 ["tests/test_properties.py", "7", "Hypothesis property tests over the engine and the gate: the gate never worsens an applicant; unlawful denial implies the bank denied; exactly one controlling clause for any facts; a date shift inside one validity window changes nothing; an irrelevant field does not matter; raising debt-to-income never removes a prudential denial. They are randomised, not proofs"],
                 ["tests/test_engine_concurrency.py, test_ledger_concurrency.py", "4 + 1", "Many threads and live concurrent requests, run in a child process so a hang cannot freeze the test run. These pin pre-review defects A and C"],
                 ["tests/test_verifier_trust.py", "16", "The verifier never takes its key from the certificate; a forgery signed with an outsider's key is UNVERIFIED; pinned keys behave as described (defect B)"],
+                ["tests/test_legacy_encoding.py", "13", "A ledger signed before whole-number decimals were folded still verifies, alone or mixed with new records, and tampering with an old record is still caught. Two mutants of the fix (accept anything as old; never recognise old) are each killed"],
                 ["tests/test_factual_strings.py, test_claims_wording.py", "8 + 58", "Strings a banker could check against rbi.org.in, and sentences the project no longer allows itself: they ban the overclaims a reviewer could disprove and require the qualifications that replaced them"]],
                [50, 14, 110], bold_first=True))
     s.append(P("The project also sets out to <b>prove the tests have teeth</b>: the property test is run against the original gate bug put back, and the boundary suite against its 33 mutants. "
