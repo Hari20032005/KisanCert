@@ -366,7 +366,7 @@ VALIDATION_TABLE = [
   "turned into a refusal", "56 of 56 protected; 665 of 665 approvals untouched"],
  ["Risk model benchmark",
   "The stand-in model on real repayment outcomes (UCI German Credit, n=1000)",
-  "AUC 0.82 on one split, about 0.79 over 100 random splits; in-domain "
+  "AUC 0.82 on one split, about 0.78 over 100 random splits; in-domain "
   "against a modelled label, AUC 0.65"],
  ["Latency", "Single audit, warm engine, 200 runs", "5.4 ms median, 6.0 ms at p95"],
  ["Automated tests", "Unit, regression and property tests across every module",

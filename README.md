@@ -200,7 +200,7 @@ the assessment is made again. The certificate payload is byte-identical.
 Plus **579 tests passing** (580 collected; one is opt-in), an audit in **5.4 ms** (p95 6.0 ms, 200 runs, warm engine), and two AUC figures:
 
 ```
-Risk model, UCI German Credit (real outcomes, one split) ... AUC 0.82   (about 0.79 over 100 splits)
+Risk model, UCI German Credit (real outcomes, one split) ... AUC 0.82   (about 0.78 over 100 splits)
 Risk model, in-domain corpus (modelled label)  ............. AUC 0.65
 ```
 
@@ -218,21 +218,26 @@ the same features the risk model sees, so the model can learn it. A real lender'
 adverse-action code comes from its own policy and would agree less often. Read 74.0% as
 an *upper bound* — and even there, the inferred ground is wrong in one refusal in four.
 
-The fallback also cannot reach the ground the project protects most. It names the model's
-largest SHAP feature, and the model's feature is `landholding_acres` while the rule base
-tests `landholding`. Across the 5,000-row corpus there are 118 refusals recorded as
-`landholding`; the fallback named `landholding` for none of them (`credit_score` 64,
-`farmer_category` 25, `landholding_acres` 14, other features 15). Over all 1,713 refusals
-it matches the recorded ground 76% of the time, against 67% for always guessing
-`credit_score`. So model attribution cannot trigger the tenant-farmer rule; the lender's
-recorded code and the text classifier below are the paths that do. Whether to map the two
-names is a design decision, because mapping them would let an inferred ground block a
-refusal; it has been left as it is.
+The fallback used to be unable to reach the ground the project protects most. It names
+the model's largest SHAP feature, and the model's column is `landholding_acres` while
+the rule base tests `landholding`, so a tenant farmer refused with no reason recorded,
+whose largest driver was landholding, reached the rules as a ground none of them tests
+and the refusal stood. The two names are now aligned (`MODEL_FEATURE_TO_GROUND` in
+`src/pipeline.py`, covered by `tests/test_ground_vocabulary.py`). Nothing the evaluation
+reports changes: B2 is identical to the digit, and the deployment path never uses the
+fallback. Measured on the 5,000-row corpus with the model `src.model.train` produces: of
+118 refusals recorded as `landholding` the fallback named it for none before and for 8
+now (`credit_score` 75, `farmer_category` 25, other features 10). Over all 1,713
+refusals it matches the recorded ground 77.8% of the time, against 66.6% for always
+guessing `credit_score`. It is still a last resort and still marked inferred, and it can
+only escalate a refusal, as an inferred `credit_score` ground already did; the lender's
+recorded code and the text classifier below remain the paths that protect. The exact
+counts move with the XGBoost build.
 
 **The German Credit AUC is the one figure here measured against real repayment outcomes,
 and it is not evidence about Indian farm lending.** The 0.82 is a single 75/25 split
 (seed 42, 250 test rows) of 1,000 credit files from a German bank of the 1970s. Over 100
-random 75/25 splits the mean is about 0.79 (SD about 0.03) and the seed-42 split sits at
+random 75/25 splits the mean is about 0.78 (SD about 0.03) and the seed-42 split sits at
 roughly the 90th percentile or above, so 0.82 is a favourable draw; the 95% bootstrap interval on that one split is
 about 0.76 to 0.88. The in-domain 0.65 is measured against a label this project generated,
 and it sits near the ceiling that label's own noise sets (the generator's true logit
@@ -343,6 +348,8 @@ see [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) for a twelve-minute walkthrough
 python3 -m pip install -r requirements.txt
 brew install swi-prolog libomp poppler      # macOS; poppler supplies pdftotext
 
+# On a fresh clone, `./demo.sh setup` runs the three generator steps below that are
+# missing (corpus, risk model, reason classifier) and nothing else.
 python3 -m src.data.fetch_real           # the two source PDFs (~72 MB)
 python3 -m src.data.extract_real         # rebuild every real table from them
 python3 -m src.data.augment -n 5000      # calibrated corpus + ground truth
@@ -489,7 +496,7 @@ each is now covered by a regression test.
 
 ### Found by the pre-review audit (14 October 2026)
 
-Four further defects, each reproduced by running the code and fixed with a regression test,
+Five further defects, each reproduced by running the code and fixed with a regression test,
 plus three factual corrections. They are listed apart from 1 to 19, which the project found
 in its own development.
 
@@ -499,6 +506,7 @@ in its own development.
 | B | The verifier fell back on the `issuer_pubkey` printed on the certificate, so a certificate signed with an outsider's own key returned `ok=True, intact` | The key comes only from the key registry or one the reader pins; unknown means UNVERIFIED | `tests/test_verifier_trust.py` |
 | C | Concurrent audits collided on the ledger sequence number: 2 of 30 live audits returned HTTP 500 | One lock around read, sign and insert | `tests/test_ledger_concurrency.py` |
 | D | Python 3.11 and later accept `20260901` and `2026-W36-2` as dates, so the lexical comparison against the registry was not protected | Exactly `YYYY-MM-DD`, ASCII digits | `tests/test_kisancert.py` |
+| E | The fallback ground comes from the risk model's largest SHAP feature, which is named `landholding_acres`; the rule base tests `landholding`. A tenant farmer refused with no reason recorded, whose largest driver was landholding, reached the rules as a ground none tests and the refusal stood: model attribution could never trigger the tenant-farmer rule, while an inferred `credit_score` ground blocked as a recorded one does | `MODEL_FEATURE_TO_GROUND` aligns the two names. Every evaluation figure is unchanged. Of 118 refusals recorded as `landholding` the fallback named it for none before and for 8 now | `tests/test_ground_vocabulary.py` |
 
 Corrected as well: the PSL-25 Master Direction number (`BC.No.13`, not `BC.No.12`), the
 Ombudsman scheme named in the redressal channel (the Reserve Bank - Integrated Ombudsman

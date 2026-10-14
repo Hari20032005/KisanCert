@@ -373,7 +373,7 @@ ex(SAY("This is the ‘neuro’ half — XGBoost over twelve features. But say "
        "decide a question of law."))
 a(P("<b>The two AUC figures, and why you report both:</b>", "h3"))
 ex(TBL([["Figure", "What it is", "What it means"],
-        ["0.82 (one split), about 0.79 over 100", "UCI German Credit — 1,000 real "
+        ["0.82 (one split), about 0.78 over 100", "UCI German Credit — 1,000 real "
          "files from a 1970s German bank, with observed repayment outcomes",
          "The only model number measured against real outcomes, and 0.82 is a "
          "favourable draw. It says nothing about Indian farm lending."],
@@ -557,7 +557,7 @@ for q, ans in [
  ("Where is the ‘neuro’ in neuro-symbolic?",
   "Two places, doing different jobs. The risk model is the thing being audited, not the "
   "contribution — it stands in for the bank's existing engine, and on real German "
-  "repayment data it scores AUC about 0.79 over 100 random splits (0.82 on one). "
+  "repayment data it scores AUC about 0.78 over 100 random splits (0.82 on one). "
   "The classifier is the other one, and it feeds the symbolic "
   "layer rather than replacing it. The symbolic side is always authoritative."),
  ("Is the machine learning any good?",

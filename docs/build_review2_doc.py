@@ -327,7 +327,7 @@ P("KisanCert is a neuro-symbolic compliance auditor that closes this "
 P("Evaluation uses real government data throughout. The population is drawn "
   "from NSS 77 and cross-checked against the Agriculture Census 2015-16 "
   "(146.45 million holdings); the risk model is benchmarked on the UCI German "
-  "Credit dataset (AUC 0.82 on one split and about 0.79 averaged over 100 "
+  "Credit dataset (AUC 0.82 on one split and about 0.78 averaged over 100 "
   "random splits; it says nothing about Indian farm lending). Twenty-two "
   "golden cases written by hand from circular text pass, no edit to a "
   "certificate by a party without the signing key goes undetected over 100 "
@@ -932,8 +932,9 @@ TABLE(
    "reason_classifier.py; 345 tests", "Complete, negative result reported"],
   ["P9 Pre-review audit", "Oct 2026",
    "Shared-engine race, certificate-key forgery, concurrent ledger issuance, "
-   "strict dates, factual corrections, property and boundary tests",
-   "566 tests; 4 further defects fixed", "Complete"],
+   "strict dates, fallback ground vocabulary, factual corrections, property and "
+   "boundary tests",
+   "566 tests; 5 further defects fixed", "Complete"],
   ["P10 Field validation", "Not scheduled",
    "Validation against live lender decision records",
    "Requires institutional access — TRL 5", "Out of scope (declared)"]],
@@ -1094,7 +1095,7 @@ TABLE(
  [["Scope area", "Weight", "Done", "Note"],
   ["L1 risk model", "10%", "100%",
    "Deliberately ordinary; benchmarked on real outcomes (AUC 0.82 on one "
-   "split, about 0.79 over 100 splits)"],
+   "split, about 0.78 over 100 splits)"],
   ["L2 symbolic engine and registry", "25%", "100%",
    "14 instruments, 7 of 7 families chained, runtime-extensible"],
   ["L3 binding and gate", "15%", "100%", "One-directional; checked over the corpus and by property tests"],
@@ -1127,13 +1128,14 @@ P("A pre-review audit on 14 October 2026 added three limits that are stated "
   "but the key holder could truncate it or re-issue a record, which only "
   "third-party copies or an externally anchored head would reveal; neither "
   "exists yet. The German Credit AUC of 0.82 is one 75/25 split of a 1970s "
-  "German bank's files; averaged over 100 random splits it is about 0.79, and "
+  "German bank's files; averaged over 100 random splits it is about 0.78, and "
   "it says nothing about Indian farm lending. And where the lender records no "
-  "reason, the model-attribution fallback names a feature (landholding_acres) "
-  "that the rule base does not test (landholding), so it cannot trigger the "
+  "reason, the model-attribution fallback named a feature (landholding_acres) "
+  "that the rule base does not test (landholding), so it could not trigger the "
   "tenant-farmer rule: none of 118 landholding refusals in the corpus was "
-  "named landholding. The fallback is marked inferred on the certificate, and "
-  "whether to map the two names is a design decision left open.", align=J)
+  "named landholding. The two names are now aligned and tested; the fallback "
+  "names landholding for 8 of the 118, is still a last resort, and is marked "
+  "inferred on the certificate.", align=J)
 P("Finally, the machine-learning extension added in the last phase produced a "
   "negative result that is reported as such. A classifier reads a ground from "
   "a bank's free text, and it demonstrably works — a refusal worded "

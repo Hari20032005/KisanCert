@@ -156,7 +156,7 @@ Same ₹1,80,000 loan with security taken:
 - **146.45m holdings** — the Agriculture Census count, used as an **independent denominator**: a second, unrelated source to check my corpus against.
 - **87.95 / 86.07** — my corpus says 87.95% of holdings are small-or-marginal; AgCensus says 86.07%. Close, from two independent sources.
 - **0.94 pts** — largest deviation anywhere between corpus and published figures.
-- **AUC 0.82 (about 0.79 over 100 random splits)** — risk model on **UCI German Credit**: 1,000 real credit files from a 1970s German bank with outcomes actually observed. One 75/25 split gave 0.82 (95% bootstrap interval about 0.76–0.88) and sits at roughly the 90th percentile or above of random splits, so it is a favourable draw. **The only AUC measured on real outcomes, and no evidence about Indian farm lending.**
+- **AUC 0.82 (about 0.78 over 100 random splits)** — risk model on **UCI German Credit**: 1,000 real credit files from a 1970s German bank with outcomes actually observed. One 75/25 split gave 0.82 (95% bootstrap interval about 0.76–0.88) and sits at roughly the 90th percentile or above of random splits, so it is a favourable draw. **The only AUC measured on real outcomes, and no evidence about Indian farm lending.**
 - **AUC 0.65** — the same model on my own corpus, whose repayment label I generated. **Measures self-consistency, not accuracy**, and sits near the 0.68 ceiling that the label's own noise sets. Say this before anyone asks.
 - **Population marginals** — the summary proportions (how many tenant farmers, which states, what size classes) the generated corpus is made to match.
 
@@ -206,6 +206,6 @@ Same ₹1,80,000 loan with security taken:
 |---|---|
 | "100% is suspicious" | *"It is — that's why I labelled it consistency only. Two implementations of my reading agreeing. The 22 golden cases are the number that should carry weight."* |
 | "Your data is synthetic" | *"The population is real, from named government tables. The bank's decision layer is modelled because no such data is public anywhere, and I say so on the slide."* |
-| "0.65 AUC is weak" | *"It is, and it's meant to be read that way — it's measured against a label I generated, and it sits near the ceiling that label's own noise allows. The only real-outcome number is about 0.79 on a thousand German credit files, and I infer nothing from it about Indian farm lending."* |
+| "0.65 AUC is weak" | *"It is, and it's meant to be read that way — it's measured against a label I generated, and it sits near the ceiling that label's own noise allows. The only real-outcome number is about 0.78 on a thousand German credit files, and I infer nothing from it about Indian farm lending."* |
 | "Where's the ML?" | *"Two models, both feeding the symbolic layer, neither overriding it. The risk model is the thing being audited; the classifier reads free-text refusal reasons."* |
 | "66 temporal assertions of what?" | *"Date-dependent assertions across the registry tests. Counting every execution inside the loops it's closer to a hundred."* |
