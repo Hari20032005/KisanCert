@@ -21,6 +21,11 @@ Three checks, in increasing order of what the verifier needs to hold:
         unless the caller supplies its public key out of band (`pinned_pubkey_hex`),
         which is how offline verification works.
 
+  Every check recognises a record whose hash was computed under either canonical
+  encoding: the current one, and the one in use before whole-number decimals were
+  folded (see `content_encoding`). Without that, a ledger kept from before the change
+  would fail verification as "altered" for every landless applicant's record.
+
   * verify_chain(db_path)
         Re-walk the whole ledger, confirming every record's prev_hash links to
         the real previous hash and every hash and signature is valid, and
@@ -35,7 +40,8 @@ import sqlite3
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-from src.cert.certificate import GENESIS_HASH, signed_content, PUB_KEY_PATH
+from src.cert.certificate import (GENESIS_HASH, PUB_KEY_PATH, signed_content,
+                                  signed_content_legacy)
 
 
 def _pubkey_from_hex(pubkey_hex: str) -> Ed25519PublicKey:
@@ -87,13 +93,48 @@ def content_is_intact(cert: dict) -> bool:
     """Does the certificate's hash still match its own contents?
 
     This is the question about the *record*, and it is answered without any key
-    at all. Separating it from the signature check matters: a record whose hash
-    recomputes correctly has not been altered, whatever can or cannot be proved
-    about who signed it.
+    at all. Separating it from the signature check matters: a hash that does not
+    recompute means the contents changed, whatever can or cannot be proved about
+    who signed it. (A hash that does recompute is not proof of authenticity: it
+    can be recomputed by whoever edits the record. The signature check is.)
     """
-    return _sha256_hex(signed_content(
-        cert["seq"], cert["app_id"], cert["issued_at"], cert["payload"],
-        cert["prev_hash"])) == cert["hash"]
+    return content_encoding(cert) is not None
+
+
+def content_encoding(cert: dict) -> str | None:
+    """Which canonical encoding the certificate's hash was computed over.
+
+    ``"current"``: the encoding new records are signed in, which writes a
+    whole-number decimal such as ``0.0`` as ``0``, so the bytes are the same in every
+    language. ``"legacy"``: the encoding used before commit 25d61e2, which wrote
+    ``0.0`` as Python does. ``None``: neither, so the contents changed.
+
+    Records signed before that commit still exist in any ledger kept from before
+    it, and every landless applicant's record carries ``landholding_hectares: 0.0``.
+    Without this, such a ledger fails verification as "altered", which is an
+    accusation and is wrong. Accepting a second encoding is safe because the two
+    differ only in how a whole-number decimal is written: they encode the same
+    JSON value, so a changed value changes the hash under both. The signature,
+    which is over the hash, is checked exactly as before.
+
+    One limit follows. A legacy record whose ``0.0`` has been rewritten as ``0`` by
+    something that has only one number type cannot be recognised, because the
+    original bytes are gone. It verifies wherever its decimals arrive as written:
+    the ledger walk, the farmer's page, a direct post of the stored JSON.
+    """
+    args = (cert["seq"], cert["app_id"], cert["issued_at"], cert["payload"],
+            cert["prev_hash"])
+    if _sha256_hex(signed_content(*args)) == cert["hash"]:
+        return "current"
+    if _sha256_hex(signed_content_legacy(*args)) == cert["hash"]:
+        return "legacy"
+    return None
+
+
+#: Said whenever a record is recognised by the older encoding, so a reader knows.
+LEGACY_ENCODING_NOTE = ("this record was signed before whole-number decimals were folded "
+                        "(commit 25d61e2); its hash matches the original encoding. The "
+                        "signature is checked exactly as for any record.")
 
 
 def verify_certificate(cert: dict, pubkey_hex: str) -> dict:
@@ -229,12 +270,14 @@ def verify_certificate_against_registry(cert: dict, db_path: str,
             candidates.append(disk)
         res, matched = _verify_unattributed(cert, candidates)
         if res["ok"]:
+            note = ["this record names no signing key (it predates the "
+                    "key registry); it verifies against a key this ledger "
+                    "holds, so its issuer is established by possession of "
+                    "that key, not by the record."]
+            if content_encoding(cert) == "legacy":
+                note.append(LEGACY_ENCODING_NOTE)
             return {"ok": True, "reasons": [], "integrity": "intact", "key_id": None,
-                    "key_status": "pre-registry",
-                    "warnings": ["this record names no signing key (it predates the "
-                                 "key registry); it verifies against a key this ledger "
-                                 "holds, so its issuer is established by possession of "
-                                 "that key, not by the record."]}
+                    "key_status": "pre-registry", "warnings": note}
         return {"ok": False, "reasons": res["reasons"], "warnings": warnings,
                 "integrity": res["integrity"], "key_id": None, "key_status": "unknown"}
     else:
@@ -261,6 +304,8 @@ def verify_certificate_against_registry(cert: dict, db_path: str,
             "the signature. Anyone who edits a record can recompute its hash, so a "
             "matching hash does not show the record is unaltered, and the issuer is "
             "not established.")
+    if res["ok"] and content_encoding(cert) == "legacy":
+        warnings.append(LEGACY_ENCODING_NOTE)
     return {"ok": res["ok"], "reasons": res["reasons"], "warnings": warnings,
             "integrity": res.get("integrity"),
             "key_id": key_id, "key_status": key_status}
@@ -328,6 +373,7 @@ def verify_chain(db_path: str, pubkey_hex: str | None = None) -> dict:
     keys_seen: dict[str, str] = {}
     n_unattributed = 0
     n_unverifiable = 0
+    n_legacy_encoding = 0
     prev = GENESIS_HASH
     for seq, app_id, issued_at, payload_json, prev_hash, h, sig in rows:
         payload = json.loads(payload_json)
@@ -357,6 +403,8 @@ def verify_chain(db_path: str, pubkey_hex: str | None = None) -> dict:
                 n_unverifiable += 1
             else:
                 problems.append(f"seq {seq}: " + "; ".join(res["reasons"]))
+        elif content_encoding(cert) == "legacy":
+            n_legacy_encoding += 1
         prev = h
 
     for key_id, status in sorted(keys_seen.items()):
@@ -375,6 +423,11 @@ def verify_chain(db_path: str, pubkey_hex: str | None = None) -> dict:
             f"Anyone who edits a record can recompute its hash, so this does not "
             f"show they are unaltered; they are UNVERIFIED and cannot be "
             f"attributed to an issuer.")
+    if n_legacy_encoding:
+        warnings.append(
+            f"{n_legacy_encoding} record(s) were signed before whole-number decimals "
+            f"were folded (commit 25d61e2) and verify under the original encoding. "
+            f"Nothing is wrong with them; new records are signed in the folded form.")
     if n_unattributed:
         warnings.append(
             f"{n_unattributed} record(s) predate the key registry and name no "
@@ -384,6 +437,7 @@ def verify_chain(db_path: str, pubkey_hex: str | None = None) -> dict:
 
     return {"ok": not problems, "n_certificates": len(rows),
             "n_unverifiable": n_unverifiable,
+            "n_legacy_encoding": n_legacy_encoding,
             "problems": problems, "warnings": warnings,
             "keys": [{"key_id": k, "status": v} for k, v in sorted(keys_seen.items())]}
 

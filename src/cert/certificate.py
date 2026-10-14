@@ -108,6 +108,18 @@ def canonical(obj) -> bytes:
                       separators=(",", ":"), default=str).encode()
 
 
+def canonical_legacy(obj) -> bytes:
+    """The encoding used before whole-number decimals were folded (commit 25d61e2).
+
+    Identical to `canonical` except that a float such as ``0.0`` is written as Python
+    writes it, ``0.0``, not folded to ``0``. Nothing is signed this way any more. It
+    exists so the verifier can still recognise records that were: a ledger written
+    before the change holds landless-applicant certificates (``landholding_hectares``
+    is ``0.0``) whose hashes were computed over these bytes. Only the verifier calls it.
+    """
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), default=str).encode()
+
+
 def _sha256_hex(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -120,6 +132,19 @@ def signed_content(seq: int, app_id: str, issued_at: str, payload: dict,
                    prev_hash: str) -> bytes:
     """The exact bytes covered by the hash + signature."""
     return canonical({
+        "seq": seq, "app_id": app_id, "issued_at": issued_at,
+        "payload": payload, "prev_hash": prev_hash,
+    })
+
+
+def signed_content_legacy(seq: int, app_id: str, issued_at: str, payload: dict,
+                          prev_hash: str) -> bytes:
+    """`signed_content` as it was before whole-number decimals were folded.
+
+    For recognising old records only; new records are always signed over
+    `signed_content`.
+    """
+    return canonical_legacy({
         "seq": seq, "app_id": app_id, "issued_at": issued_at,
         "payload": payload, "prev_hash": prev_hash,
     })

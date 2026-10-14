@@ -286,6 +286,21 @@ claimed to be a statutory electronic signature under section 3A of the Informati
 Technology Act, it makes no claim of non-repudiation, and none of this has been reviewed
 by counsel.
 
+**Records signed before 25d61e2 still verify.** That commit made the canonical JSON fold a
+whole-number decimal (`0.0` becomes `0`) so the console's Verify stopped calling untouched
+certificates altered. It also changed the bytes hashed for every landless applicant's
+record, where `landholding_hectares` is `0.0`, so a ledger written before it failed
+`verify_chain` with "hash mismatch" on those records. The verifier now accepts a record
+whose hash matches either encoding (`content_encoding` in `src/cert/verify.py`), reports
+how many records used the original one (`n_legacy_encoding`), and warns on each. The two
+encodings differ only in how a whole-number decimal is written, so a changed value still
+changes the hash under both, and the signature is checked as before; new records are
+signed in the folded form only. One limit remains: a legacy record whose `0.0` has been
+rewritten as `0` by something with a single number type has lost its original bytes and
+cannot verify. It verifies wherever its decimals arrive as written, which covers the
+ledger walk, the farmer's page and a direct post of the stored JSON.
+(`tests/test_legacy_encoding.py`)
+
 ## Two interfaces, two readers
 
 The **caseworker console** at `/` is dense on purpose: clause identifiers, the instrument
