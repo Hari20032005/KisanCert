@@ -1,5 +1,12 @@
 # Handoff: pre-review fixes for KisanCert
 
+> **Status: complete. Kept for the record; do not run it again.** Tasks 0-5 landed in pull requests
+> #1 (`fda21f1`) and #3 (`574eaa3`), with two extra fixes found along the way (ledger issuance races and
+> verifying records signed before whole-number decimals were folded). The design decision it asked about,
+> aligning the SHAP fallback's `landholding_acres` with the rule base's `landholding`, was made in #4
+> (`19ab34d`, commit `f4502a0`): it changes no evaluation figure and can only escalate a refusal. External
+> anchoring of the ledger head, RFC 8785 canonical JSON and replacing pyswip remain future work.
+
 Paste the block below into a new cloud session opened on this repository. It is
 also committed here so the session can re-read it.
 
