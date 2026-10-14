@@ -20,7 +20,7 @@ from reportlab.platypus.flowables import Flowable
 IMG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "img")
 
 #: The commit of main this edition of the guide was written from and checked against.
-COMMIT = "f4502a0"
+COMMIT = "2b546d2"
 COMMIT_DATE = "14 October 2026"
 def _fontdir(*candidates):
     """The first directory that exists. The guide was first built on Linux; LibreOffice

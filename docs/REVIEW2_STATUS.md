@@ -41,7 +41,7 @@ Since Review 2 the work has gone in four directions.
 
 | Evidence | Review 1 | Review 2 | Now |
 |---|---:|---:|---:|
-| Automated tests | 28 | 63 | **586** |
+| Automated tests | 28 | 63 | **717** |
 | Independent golden cases | 12 | 22 | **22** |
 | Instruments encoded | 5 | 10 | **14** |
 | Rule families with a supersession chain | 0 | 5 of 7 | **7 of 7** |
@@ -301,7 +301,7 @@ put something wrong on a certificate. They are all now raises.
 ## 6. Test and evaluation summary
 
 ```
-pytest ............................. 586 passed
+pytest ............................. 717 passed
 Golden cases (independent) ......... 22/22
 Corpus B1 (deployment path) ........ 100% on all nine measures, n=1000
 Corpus B2 (fallback path) .......... 94.5% binding, 74.0% ground match
@@ -358,7 +358,7 @@ TRL 5 and belongs on the roadmap, not in the completion denominator.
 ## 8. Demonstration script
 
 ```bash
-python3 -m pytest                  # 586 passed
+python3 -m pytest                  # 717 passed
 python3 -m src.data.real_sources   # the real tables, on one screen
 python3 -m eval.evaluate           # all six parts
 export KISANCERT_API_KEYS="priya:$(openssl rand -hex 24)"

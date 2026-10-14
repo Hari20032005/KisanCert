@@ -32,7 +32,12 @@ setup)
   echo; echo "Ready. Next: ./demo.sh check"
   ;;
 check)
-  b "1. Test suite";            python3 -m pytest 2>&1 | tail -1
+  # The summary is not always the last line: SWI-Prolog prints a harmless warning on exit when the API
+  # tests have used it from worker threads. Find the summary wherever it is; if there is none (the
+  # artifact guard stopped the run, say) show the end of the output instead.
+  b "1. Test suite"; out=$(python3 -m pytest 2>&1)
+  line=$(printf '%s\n' "$out" | grep -E '[0-9]+ (passed|failed|error)' | tail -1)
+  echo "${line:-$(printf '%s\n' "$out" | tail -4)}"
   b "2. Six evaluation tracks"; python3 -m eval.evaluate 2>&1 | grep -cE '100\.0%|22/22' \
                                   | xargs -I{} echo "{} measures at 100%"
   b "3. Real reported cases";   python3 -m eval.real_cases 2>&1 | tail -4

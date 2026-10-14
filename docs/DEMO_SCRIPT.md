@@ -12,7 +12,7 @@ Everything here is driven by `./demo.sh`. Run `./demo.sh check` the day before.
 ./demo.sh check
 ```
 
-Expect: **586 passed** (and 1 skipped), **14 measures at 100%**, **6 of 8 real cases addressed**.
+Expect: **717 passed** (and 1 skipped), **14 measures at 100%**, **6 of 8 real cases addressed**.
 
 Then start the server and leave it running — it takes about fifteen seconds to load
 SWI-Prolog and the model, and you don't want that pause in the room:
@@ -319,7 +319,7 @@ the defect you found.
 | "Walk me through it at the terminal" | `python3 demo_walkthrough.py` then `python3 demo_certificate.py` |
 | "Show me the rules" | Open `src/rules/kcc_psl.pl`, scroll to INSTRUMENT REGISTRY |
 | "Did you check against the real circulars?" | `docs/RULE_PROVENANCE.md` — 23 of 25 exact, 2 fixed |
-| "How many tests?" | `python3 -m pytest` — 586 passed, 1 opt-in skipped |
+| "How many tests?" | `python3 -m pytest` — 717 passed, 1 opt-in skipped |
 | "Rebuild the data from the PDFs" | `python3 -m src.data.extract_real` |
 | "Where did the classifier's training data come from?" | `data/reasons/README.md` — the tier table, and what each tier is worth |
 | "Is the API secure?" | `export KISANCERT_API_KEYS="you:$(openssl rand -hex 24)"` then serve — 401 without a key |

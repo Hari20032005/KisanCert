@@ -601,7 +601,7 @@ ex(NUM(["Read <b>Part A</b> until you can say it without looking at the page.",
 a(P("One hour before the review", "h2"))
 ex(CODE(["cd \"/Users/hariharansundaramoorthy/Documents/my projects/kisancert\"",
          "./demo.sh check"]))
-a(P("Expect <b>586 passed</b> (about 80 seconds), <b>14 measures at 100%</b>, "
+a(P("Expect <b>717 passed</b> (about 80 seconds), <b>14 measures at 100%</b>, "
     "<b>6 of 8 real cases</b>. "
     "Then start the server and leave it running — it takes about fifteen seconds to "
     "load and you do not want that pause in the room:", "body"))
