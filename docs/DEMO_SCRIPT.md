@@ -12,7 +12,7 @@ Everything here is driven by `./demo.sh`. Run `./demo.sh check` the day before.
 ./demo.sh check
 ```
 
-Expect: **345 passed**, **14 measures at 100%**, **6 of 8 real cases addressed**.
+Expect: **586 passed** (and 1 skipped), **14 measures at 100%**, **6 of 8 real cases addressed**.
 
 Then start the server and leave it running — it takes about fifteen seconds to load
 SWI-Prolog and the model, and you don't want that pause in the room:
