@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # KisanCert — review demonstration.
 #
+#   ./demo.sh setup    build what the repository does not commit (fresh clone)
 #   ./demo.sh check    verify everything runs (do this BEFORE the review)
 #   ./demo.sh data     the evidence the problem is real          [beat 1]
 #   ./demo.sh evidence the six evaluation tracks                 [beat 5]
@@ -12,6 +13,24 @@ cd "$(dirname "$0")"
 b(){ printf '\n\033[1m%s\033[0m\n%s\n' "$1" "$(printf '=%.0s' $(seq 1 ${#1}))"; }
 
 case "${1:-help}" in
+setup)
+  # The corpus and the trained models are gitignored, so a fresh clone has neither. This
+  # builds only what is missing and never retrains what is there, so it is safe to rerun.
+  b "Building what the repository does not commit"
+  if [ -e data/synth/kcc_applications.csv ]; then echo "  have  data/synth/kcc_applications.csv"
+  else echo "  make  data/synth/kcc_applications.csv"; python3 -m src.data.augment -n 5000 >/dev/null || exit 1; fi
+  if [ -e models/risk_xgb.json ] && [ -e models/risk_meta.json ]; then echo "  have  models/risk_xgb.json"
+  else echo "  make  models/risk_xgb.json"; python3 -m src.model.train >/dev/null || exit 1; fi
+  if [ -e models/reason_classifier.joblib ]; then echo "  have  models/reason_classifier.joblib"
+  else
+    echo "  make  models/reason_classifier.joblib"; python3 -m src.model.train_reason_classifier >/dev/null || exit 1
+    # that script also rewrites a tracked summary with this machine's library versions;
+    # the committed one is the reference, so put it back
+    git checkout -- eval/reason_classifier_summary.json 2>/dev/null || true
+  fi
+  [ -e data/raw/german.data ] || echo "  note  data/raw/german.data is absent (UCI, CC BY 4.0, not downloaded for you): the German Credit benchmark and notebook section 7 need it: https://archive.ics.uci.edu/dataset/144"
+  echo; echo "Ready. Next: ./demo.sh check"
+  ;;
 check)
   b "1. Test suite";            python3 -m pytest 2>&1 | tail -1
   b "2. Six evaluation tracks"; python3 -m eval.evaluate 2>&1 | grep -cE '100\.0%|22/22' \
