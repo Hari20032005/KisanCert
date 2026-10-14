@@ -197,7 +197,7 @@ on the size-class distribution.
 instrument effective *after* that decision date is added to the registry at run time, and
 the assessment is made again. The certificate payload is byte-identical.
 
-Plus **586 tests passing** (587 collected; one is opt-in), an audit in **5.4 ms** (p95 6.0 ms, 200 runs, warm engine), and two AUC figures:
+Plus **717 tests passing** (718 collected; one is opt-in), an audit in **5.4 ms** (p95 6.0 ms, 200 runs, warm engine), and two AUC figures:
 
 ```
 Risk model, UCI German Credit (real outcomes, one split) ... AUC 0.82   (about 0.78 over 100 splits)
@@ -364,7 +364,7 @@ python3 -m src.data.augment -n 5000      # calibrated corpus + ground truth
 python3 -m src.model.train               # German Credit benchmark + in-domain model
 python3 -m eval.evaluate                 # all six parts
 python3 -m src.model.train_reason_classifier   # optional: free-text refusal reasons
-python3 -m pytest                        # 587 collected, about 80 s; set KISANCERT_SKIP_EXHAUSTIVE=1 to skip the 20 s Prolog grid
+python3 -m pytest                        # 718 collected, about 80 s; set KISANCERT_SKIP_EXHAUSTIVE=1 to skip the 20 s Prolog grid
 
 python3 -m uvicorn src.api.main:app --port 8077
 # http://127.0.0.1:8077
@@ -424,7 +424,7 @@ eval/real_cases.py      8 fact patterns reconstructed from reported incidents
 eval/reason_classifier_summary.json  the classifier's evaluation, with its limits
 data/reasons/           refusal phrasings, one provenance tier per row
 eval/evaluate.py        six-part evaluation harness
-tests/                  587 pytest cases: the core suite, the classifier, concurrency,
+tests/                  718 pytest cases: the core suite, the classifier, concurrency,
                         verifier trust, Hypothesis properties, boundary mutants, and
                         tests/prolog/ (an exhaustive plunit grid over the rule base)
 ```
@@ -504,7 +504,7 @@ each is now covered by a regression test.
 
 ### Found by the pre-review audit (14 October 2026)
 
-Five further defects, each reproduced by running the code and fixed with a regression test,
+Six further defects, each reproduced by running the code and fixed with a regression test,
 plus three factual corrections. They are listed apart from 1 to 19, which the project found
 in its own development.
 
@@ -515,6 +515,7 @@ in its own development.
 | C | Concurrent audits collided on the ledger sequence number: 2 of 30 live audits returned HTTP 500 | One lock around read, sign and insert | `tests/test_ledger_concurrency.py` |
 | D | Python 3.11 and later accept `20260901` and `2026-W36-2` as dates, so the lexical comparison against the registry was not protected | Exactly `YYYY-MM-DD`, ASCII digits | `tests/test_kisancert.py` |
 | E | The fallback ground comes from the risk model's largest SHAP feature, which is named `landholding_acres`; the rule base tests `landholding`. A tenant farmer refused with no reason recorded, whose largest driver was landholding, reached the rules as a ground none tests and the refusal stood: model attribution could never trigger the tenant-farmer rule, while an inferred `credit_score` ground blocked as a recorded one does | `MODEL_FEATURE_TO_GROUND` aligns the two names. Every evaluation figure is unchanged. Of 118 refusals recorded as `landholding` the fallback named it for none before and for 8 now | `tests/test_ground_vocabulary.py` |
+| F | A single hostile request could freeze or kill the whole service. A NUL byte in a text field left a Prolog query unterminated; after any Prolog error the embedded SWI-Prolog drops into its interactive debugger on the next call, which under a terminal waits for the keyboard for ever while holding the engine lock (every caller is stuck behind it) and with stdin closed exits the process. Malformed bodies (`NaN`, an unpaired surrogate) and absurd numbers (`1e308` acres, a 400-digit loan amount) gave HTTP 500 | `debug_on_error` off; control characters escaped, not sent raw; facts retracted in a `finally`; an API 422 that never echoes the input; text capped at 1,000 characters and numbers bounded. 87 hostile requests on two stacks now give no 5xx and the next ordinary request is answered exactly as before | `tests/test_bad_input.py` (129 tests) |
 
 Corrected as well: the PSL-25 Master Direction number (`BC.No.13`, not `BC.No.12`), the
 Ombudsman scheme named in the redressal channel (the Reserve Bank - Integrated Ombudsman

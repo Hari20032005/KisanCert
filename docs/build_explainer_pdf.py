@@ -26,7 +26,7 @@ OUT = os.path.join(HERE, "KisanCert_Explained.pdf")
 
 # --- the figures, in one place so they can be checked -----------------------
 F = dict(
-    tests=586, golden=22, real_cases=8, real_addressed=6, real_gaps=2,
+    tests=717, golden=22, real_cases=8, real_addressed=6, real_gaps=2,
     instruments=14, clause_ids=24, families=7, defects=19,
     nss_households="58,035", agcensus="146.45 million",
     german=1000, auc_real="0.82", auc_domain="0.65",

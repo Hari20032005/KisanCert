@@ -370,7 +370,7 @@ VALIDATION_TABLE = [
   "against a modelled label, AUC 0.65"],
  ["Latency", "Single audit, warm engine, 200 runs", "5.4 ms median, 6.0 ms at p95"],
  ["Automated tests", "Unit, regression and property tests across every module",
-  "586 passing"],
+  "717 passing"],
 ]
 
 VALIDATION_NOTES = [
