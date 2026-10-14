@@ -342,8 +342,8 @@ the defect you found.
 
 **"Where is the 'neuro' in neuro-symbolic?"**
 > Two places, doing different jobs. The risk model is the thing being audited, not the
-> contribution — it stands in for the bank's existing engine, and on real repayment data
-> it scores AUC 0.82. The classifier in beat 3 is the other one, and it feeds the symbolic
+> contribution — it stands in for the bank's existing engine, and on real German repayment
+> data it scores AUC about 0.79 over a hundred random splits (0.82 on one). The classifier in beat 3 is the other one, and it feeds the symbolic
 > layer rather than replacing it. The symbolic side is always authoritative.
 
 **"Is the machine learning any good?"**

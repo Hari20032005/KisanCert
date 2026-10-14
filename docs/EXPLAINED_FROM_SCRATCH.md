@@ -136,7 +136,7 @@ lawful outcome and a signed certificate come out the other.
   L4  CERTIFICATE            Write it into a tamper-proof ledger,
     │                        signed.
     ▼
-  L5  VERIFICATION           Anyone can check it later, offline.
+  L5  VERIFICATION           A holder of the issuer's public key can check it later.
     │
     ▼
   L6  INTERFACE              Caseworker console + farmer's page
@@ -229,7 +229,7 @@ That sentence is worth memorising. It is the clearest statement of the design ph
 
 ### L4 — The certificate: *a record that cannot be quietly changed*
 
-Every audited decision is written to an append-only ledger as a certificate that is:
+Every audited decision is written to a hash-chained, signed ledger as a certificate that is:
 
 - **Hash-chained** — each record's fingerprint includes the previous record's fingerprint
 - **Digitally signed** — with an Ed25519 cryptographic key
@@ -241,21 +241,26 @@ Every audited decision is written to an append-only ledger as a certificate that
 Signing keys also carry validity windows and a status, so a key can be **rotated** or
 **revoked** and a reader is told which.
 
-### L5 — Verification: *anyone can check it, without the bank*
+### L5 — Verification: *a reader can check it, without the bank's model*
 
-To verify a certificate you need **only the certificate and a 32-byte public key.** No
-access to the bank's model, its training data, or the rule base. No internet.
+To verify a certificate you need **only the certificate and the issuer's 32-byte public
+key** (a Python caller can do it offline). No access to the bank's model, its training
+data, or the rule base. The verifier never takes its key from the certificate itself: a
+forger would print their own. Today the reference verifier is Python; checking in another
+language needs a standard canonical JSON (RFC 8785), which is planned.
 
 The verifier gives one of three answers, and the distinction matters:
 
 | Verdict | Meaning |
 |---|---|
-| **intact** | Contents match the hash, signature checks out |
-| **altered** | The record was edited after issue |
-| **unattributable** | Nothing was edited, but the issuing key isn't available |
+| **intact** | Contents match the hash, and the signature checks out under a key the verifier trusts |
+| **altered** | The contents no longer match the hash: the record was edited |
+| **unattributable** | **Unverified.** The hash matches, but no key the verifier trusts checks the signature |
 
-Reporting the third as the second would accuse someone of tampering when the only thing
-missing is a key.
+The third state is *not* "nothing was edited". A hash can be recomputed by anyone who edits
+a record, so a matching hash alone proves nothing. A genuine record whose key is missing,
+and a forgery signed with someone else's key, look the same here. The verifier says it
+cannot establish integrity or origin, and does not accuse or reassure.
 
 ### L6 — Two interfaces, two readers
 
@@ -469,7 +474,7 @@ Say these before your guide finds them. It is far stronger than being caught out
 
 **"Where is the 'neuro' in neuro-symbolic?"**
 > The neural model is the thing being audited, not the contribution. It stands in for the
-> bank's existing risk engine. Its AUC on real repayment data is 0.82; in-domain it's 0.65
+> bank's existing risk engine. Its AUC on real German repayment data is about 0.79 over 100 random splits (0.82 on one); in-domain it's 0.65
 > on a modelled label, which says nothing about the world and is reported as such.
 
 **"What stops a bank from just lying about the reason?"**
@@ -505,7 +510,7 @@ Say these before your guide finds them. It is far stronger than being caught out
 > it was in force, so a decision is judged against the law of the day it was made. It takes
 > the reason the bank recorded, tests it against the governing provision, blocks the
 > refusal if the reason isn't allowed, and issues a tamper-evident signed certificate the
-> farmer can carry to a grievance forum and anyone can verify offline.
+> farmer can carry to a grievance forum and a holder of the issuer's public key can verify offline.
 >
 > It's validated six ways, including 22 cases hand-written from the circulars and eight
 > reconstructed from real reported incidents. I found and fixed 19 defects — the worst was

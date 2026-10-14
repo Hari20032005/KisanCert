@@ -30,8 +30,8 @@ Given an application and a lender's decision, KisanCert:
    (**L2**);
 3. binds the decision to the controlling provision (**L3**);
 4. **blocks** an impermissible refusal before issuance and escalates it (**L3 gate**);
-5. issues a **hash-chained, Ed25519-signed compliance certificate** (**L4**) that anyone
-   can verify offline (**L5**);
+5. issues a **hash-chained, Ed25519-signed compliance certificate** (**L4**) that a holder
+   of the issuer's public key can verify offline with the Python verifier (**L5**);
 6. serves the whole thing over an API and browser UI, with authentication, rate
    limiting and a per-caseworker audit log (**L6**).
 
@@ -179,7 +179,11 @@ B2  Fallback path: no decision, no reason code (ground inferred)
   Farmer-protection rate ............  98.2%  (55/56)
 ```
 
-**C. Certificate integrity** — `Tamper detection 100.0% (100/100)` under field mutation.
+**C. Certificate integrity** — `Tamper detection 100.0% (100/100)` under field mutation: no
+false negatives for post-issue field edits by a party without the signing key. That follows
+from SHA-256 and Ed25519 by construction, so it is a regression check, not a finding. It
+does not test truncation of the ledger, re-issue by the key holder, or checking in another
+programming language (see the limits below).
 
 **D. Law in force on the decision date** — `53/53` governing-clause assertions at every
 registry boundary, plus `13/13` outcome cases where the same facts are judged on
@@ -196,7 +200,7 @@ the assessment is made again. The certificate payload is byte-identical.
 Plus **345 tests passing**, an audit in **5.4 ms** (p95 6.0 ms, 200 runs, warm engine), and two AUC figures:
 
 ```
-Risk model, UCI German Credit (real repayment outcomes) .... AUC 0.82
+Risk model, UCI German Credit (real outcomes, one split) ... AUC 0.82   (about 0.79 over 100 splits)
 Risk model, in-domain corpus (modelled label)  ............. AUC 0.65
 ```
 
@@ -214,10 +218,29 @@ the same features the risk model sees, so the model can learn it. A real lender'
 adverse-action code comes from its own policy and would agree less often. Read 74.0% as
 an *upper bound* — and even there, the inferred ground is wrong in one refusal in four.
 
-**Only the German Credit AUC is external.** It is measured on 1,000 real credit files
-with observed outcomes. The in-domain 0.65 is measured against a label this project
-generated and says nothing about the world. The risk model is deliberately ordinary
-either way: it stands in for the lender's engine, and nothing is claimed in it.
+The fallback also cannot reach the ground the project protects most. It names the model's
+largest SHAP feature, and the model's feature is `landholding_acres` while the rule base
+tests `landholding`. Across the 5,000-row corpus there are 118 refusals recorded as
+`landholding`; the fallback named `landholding` for none of them (`credit_score` 64,
+`farmer_category` 25, `landholding_acres` 14, other features 15). Over all 1,713 refusals
+it matches the recorded ground 76% of the time, against 67% for always guessing
+`credit_score`. So model attribution cannot trigger the tenant-farmer rule; the lender's
+recorded code and the text classifier below are the paths that do. Whether to map the two
+names is a design decision, because mapping them would let an inferred ground block a
+refusal; it has been left as it is.
+
+**The German Credit AUC is the one figure here measured against real repayment outcomes,
+and it is not evidence about Indian farm lending.** The 0.82 is a single 75/25 split
+(seed 42, 250 test rows) of 1,000 credit files from a German bank of the 1970s. Over 100
+random 75/25 splits the mean is about 0.79 (SD about 0.03) and the seed-42 split sits at
+roughly the 90th percentile or above, so 0.82 is a favourable draw; the 95% bootstrap interval on that one split is
+about 0.76 to 0.88. The in-domain 0.65 is measured against a label this project generated,
+and it sits near the ceiling that label's own noise sets (the generator's true logit
+scores 0.684 on this corpus), so it says nothing about the world. The risk model is
+deliberately ordinary either way: it stands in for the lender's engine, nothing is claimed
+for it, and in particular it is not claimed to predict farm-loan repayment in India. Its
+`farmer_category` input represents a lender whose engine may use tenancy, as a test
+scenario, not as a recommendation.
 
 **One ground is accepted but never tested — a third known gap.** `KNOWN_GROUNDS`
 contains `kcc_registered`, but no entry of `REASON_CODE_MAP` reaches it and no violation
@@ -233,10 +256,35 @@ and 19 were about. It is recorded here and pinned by a test instead. This sits a
 the two gaps in `eval/real_cases.py` (no Tamil Nadu standing direction; a cooperative's
 no-objection demand is not a *reason* at all).
 
-The certificate proves only that a record has not been altered since issue. It does not
-attest that the facts entered were true, and it assumes the issuing key is held honestly
-— though the key registry now records rotation and revocation, so a reader can at least
-see whether it was.
+The certificate is tamper-evident against parties who cannot re-sign the chain: editing a
+field breaks its hash, and a hash an editor recomputes carries no valid signature unless
+they hold the issuing key. It does not attest that the facts entered were true. It assumes
+the issuing key is held honestly, and the key registry records rotation and revocation so
+a reader can at least see whether it was. Truncating the ledger, or re-issuing a record
+under the same sequence number, is detectable only through third-party copies or an
+externally anchored head; neither exists yet, so if the lender runs the instance, the
+lender is the adversary this does not defend against. The ledger is hash-chained, signed
+and append-only by convention, in the spirit of git and of the signed-checkpoint idea
+behind Certificate Transparency; unlike Certificate Transparency it has no Merkle
+inclusion or consistency proofs, no independent monitors and no witnesses.
+
+**The verifier never takes its key from the certificate.** An earlier build verified a
+certificate against the `issuer_pubkey` printed on it whenever the registry did not know
+its key id, so an outsider could sign with their own key, print that key, and be told
+`intact`. The key now comes only from the registry or from a public key the reader pins
+out of band (`?pinned_pubkey=` on `/api/verify`). An unknown key is **UNVERIFIED**, and
+`unattributable` means exactly that: the hash matches the contents, but a hash can be
+recomputed by anyone, so the record is not shown to be unaltered and its issuer is not
+established. A genuine record with a missing key and a forgery look the same here.
+
+Offline verification today means a Python caller holding the certificate and the pinned
+32-byte public key; the console verifies on the server. Checking in another language
+would need a standard canonical JSON (RFC 8785), which is planned and would change the
+signed bytes. The signature is a cryptographic one, designed to support admissibility of
+an electronic record under section 63 of the Bharatiya Sakshya Adhiniyam; it is not
+claimed to be a statutory electronic signature under section 3A of the Information
+Technology Act, it makes no claim of non-repudiation, and none of this has been reviewed
+by counsel.
 
 ## Two interfaces, two readers
 
@@ -315,6 +363,8 @@ curl "localhost:8077/api/instruments?on_date=2024-06-01"   # registry as at a da
 curl  localhost:8077/api/keys                              # issuing keys and their status
 curl  localhost:8077/api/calibration                       # the published marginals
 curl  localhost:8077/api/ledger/verify                     # re-walk the whole chain
+curl -X POST -H 'Content-Type: application/json' -d @cert.json \
+      "localhost:8077/api/verify?pinned_pubkey=<64 hex characters>"   # a certificate from another ledger
 curl  localhost:8077/api/audit-log                         # who asked what, and the answer
 ```
 
@@ -431,7 +481,16 @@ attributions. And statutory rules engines for lending — closest of all, **US 7
 (Mavent / ICE Mortgage Technology) — derive rules from statutes with indexed source
 references and prevent non-compliant loans from being funded.
 
-None of them takes the ground on which an automated lending decision was made, tests it
-against the provision **in force on the date of that decision**, stops the decision when
-the ground is impermissible, and issues a signed certificate the farmer can carry to a
-grievance forum. That combination is what the filing claims.
+Each ingredient has prior art. Temporal evaluation of law is established (Palmirani and
+Brighi 2006; Governatori and Rotolo 2010; OpenFisca's dated parameters; Akoma Ntoso). A
+one-way intervention is the idea behind shielding and edit automata (Alshiekh et al.;
+Ligatti et al.). Signed, offline-checkable records have been proposed more than once
+(Kroll et al., among others). The references should be confirmed before print.
+
+To the best of my search, which was about 35 queries, snippet-based and US-centred, so
+that "found none" means not found and is not a proof of absence, none of the works I
+found combines, for a single lending decision, an audit against the provision **in force
+on the date of that decision**, an intervention that can only escalate a refusal and
+never create one, and a signed record whose key a third party can pin. That conjunction,
+applied per lending decision over RBI agricultural-credit instruments, is what the filing
+claims, and expect it to be called an integration of known parts.
