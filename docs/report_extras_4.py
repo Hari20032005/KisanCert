@@ -1,9 +1,9 @@
 
 H("4.4  Distribution of Effort")
-P("Table 4.4 records where the effort actually went, which differs "
+P("Table 4.4 records where the effort actually went, and it differs "
   "instructively from where it was planned to go. The symbolic core was "
-  "cheaper than expected and the hardening phases dearer. The free-text "
-  "classifier consumed a full phase and produced a negative result, which is "
+  "cheaper than expected, and the hardening phases dearer. The free-text "
+  "classifier took a full phase and produced a negative result, which is "
   "reported in Section 7.2.1 rather than quietly dropped.", indent=True)
 TABLE(ch, "Distribution of Effort Across the Work", [
  ["Area", "Planned", "Actual", "Comment"],
@@ -26,8 +26,8 @@ TABLE(ch, "Distribution of Effort Across the Work", [
 
 H("4.5  Tools and Development Environment")
 P("The work was carried out on a standard workstation with no specialised "
-  "hardware. Table 4.5 lists the environment, which matters because "
-  "reproducibility was a stated objective and a reader should be able to "
+  "hardware. Table 4.5 lists the environment. This matters because "
+  "reproducibility was a stated objective, and a reader should be able to "
   "rebuild every figure.", indent=True)
 TABLE(ch, "Development Environment", [
  ["Component", "Version and purpose"],

@@ -1,7 +1,7 @@
 
 H("7.6  The Complete Defect Record")
 P("Table 7.4 lists all twenty-five defects. The column headed Found by is the "
-  "useful one: it records which kind of evidence surfaced each defect, and it "
+  "useful one. It records which kind of evidence surfaced each defect, and it "
   "shows that no single technique would have found them all.", indent=True)
 TABLE(ch, "The Twenty-Five Defects Found and Fixed", [
  ["No.", "Defect", "Found by"],
@@ -48,8 +48,8 @@ TABLE(ch, "The Twenty-Five Defects Found and Fixed", [
   "force, no protection, and a protected farmer left refused",
   "Adversarial pass over the inputs"],
  ["17", "Submitting a non-certificate to the verifier raised an unhandled "
-  "error and returned a server fault, reporting “this cannot be "
-  "checked” as a crash", "Adversarial pass over the inputs"],
+  "error and returned a server fault, reporting \"this cannot be "
+  "checked\" as a crash", "Adversarial pass over the inputs"],
  ["18", "Paragraph 9.4(iii) as published covers landless categories only whose "
   "share of landholding is within the prescribed limits. The qualifier had "
   "been dropped, so a share cropper farming twenty hectares was classified "
@@ -75,9 +75,9 @@ TABLE(ch, "The Twenty-Five Defects Found and Fixed", [
   "input"],
 ], [0.4, 3.45, 1.75], size=9.5)
 P("Ten of the twenty-five came from re-reading the circulars against the code, "
-  "which is the single most productive technique in the project and the "
+  "which is the single most productive technique in the project, and the "
   "cheapest. Two came from the word-by-word provenance check, two from an "
-  "adversarial pass over the inputs and two from concurrency testing. Two came "
+  "adversarial pass over the inputs, and two from concurrency testing. Two came "
   "from fuzzing: defect 15 from the string fields and defect F from the live "
   "interface. The remaining seven each came from a different technique: "
   "boundary testing the registry, giving the corpus real decision dates, "

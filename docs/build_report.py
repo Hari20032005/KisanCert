@@ -77,7 +77,10 @@ NOLEAD, DOTS = WD_TAB_LEADER.SPACES, WD_TAB_LEADER.DOTS
 
 def fill_contents(anchor):
     cur = _Cursor(anchor)
+    hdr = cur.row(align=RIGHT, space_after=6)
+    _run(hdr, "Page No.", bold=True)
     front = [("Acknowledgement", "tocfmack"), ("Executive Summary", "tocfmexec"),
+             ("Table of Contents", "tocfmtoc"),
              ("List of Figures", "tocfmlof"), ("List of Tables", "tocfmlot"),
              ("List of Abbreviations", "tocfmabbr"),
              ("Symbols and Notations", "tocfmsym")]
@@ -127,8 +130,8 @@ def fill_list(anchor, heading, bookmark, rows, col_label, prefix):
 
 
 fill_contents(CONTENTS_ANCHOR)
-fill_list(LOF_ANCHOR, "LIST OF FIGURES", "tocfmlof", FIGURES, "Figure No.", "fig")
-fill_list(LOT_ANCHOR, "LIST OF TABLES", "tocfmlot", TABLES, "Table No.", "tab")
+fill_list(LOF_ANCHOR, "List of Figures", "tocfmlof", FIGURES, "Figure No.", "fig")
+fill_list(LOT_ANCHOR, "List of Tables", "tocfmlot", TABLES, "Table No.", "tab")
 
 # --- page numbers: roman through the front matter, arabic from Chapter 1 ----
 page_numbers(d.sections[0], "lowerRoman")
@@ -150,7 +153,7 @@ cp.comments = ""
 cp.keywords = "neuro-symbolic; legal compliance; Kisan Credit Card; SWI-Prolog; hash-chained ledger"
 cp.created = cp.modified = datetime.datetime.now()
 
-# the review template's page border on every page, and Word's schema order for properties
+# a page border on every page, and Word's schema order for properties
 from ooxml_tidy import tidy
 tidy(d)
 

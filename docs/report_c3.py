@@ -4,10 +4,10 @@ ch = CHAPTER(3, "Design Approach and Details")
 H("3.1  Design Approach", before=0)
 P("The system is organised in six layers. The statistical and symbolic "
   "components meet at exactly one place, a gate, and the direction of that "
-  "meeting is constrained by construction. An application, the lender's "
-  "decision, the ground recorded for a refusal and the date of the decision "
-  "enter at the left; a lawful outcome, the provision that settles it, and a "
-  "signed certificate leave at the right. Figure 3.1 shows the arrangement.")
+  "meeting is fixed by construction. An application, the lender's decision, "
+  "the ground recorded for a refusal and the date of the decision enter at the "
+  "left. A lawful outcome, the provision that settles it, and a signed "
+  "certificate leave at the right. Figure 3.1 shows the arrangement.")
 FIG(ch, os.path.join(DIAG, "fig1_architecture.png"),
     "System Architecture of the Six Layers", width=6.0)
 TABLE(ch, "Responsibilities of the Six Layers", [
@@ -38,11 +38,11 @@ TABLE(ch, "Responsibilities of the Six Layers", [
   "FastAPI with key authentication, rate limiting and an audit log; a dense "
   "console and a mobile-first certificate page in five languages"],
 ], [0.55, 1.3, 2.25, 2.1])
-P("The defining property of the design is that the gate is one-directional. It "
-  "may convert a refusal into a mandatory human review where the ground relied "
-  "upon is impermissible under a provision in force; it has no path by which "
-  "an approval can become a refusal. This is a structural guarantee rather "
-  "than a tuning choice, and Section 3.4 explains why the alternative was "
+P("The defining property of the design is that the gate is one-directional. "
+  "Where the ground relied upon is impermissible under a provision in force, "
+  "the gate may convert a refusal into a mandatory human review. It has no "
+  "path by which an approval becomes a refusal. This is a structural guarantee, "
+  "not a tuning choice, and Section 3.4 explains why the alternative was "
   "rejected.", indent=True)
 
 H("3.2  Materials and Methods")
@@ -50,28 +50,28 @@ H("3.2.1  Rule acquisition", before=10, after=4)
 P("Each instrument was downloaded from the Reserve Bank of India's website, "
   "converted to text, and the governing sentence located and quoted. The "
   "encoded predicate was then compared word by word against that sentence. "
-  "Twenty-five encoded items were checked in this way. Twenty-three matched "
-  "the published text exactly; two did not, and both discrepancies turned out "
-  "to be genuine defects in the implementation rather than in the circular. "
-  "The procedure and its outcome are recorded so that a reader can repeat the "
-  "comparison.", indent=True)
+  "Twenty-five encoded items were checked this way. Twenty-three matched the "
+  "published text exactly. Two did not, and both discrepancies turned out to be "
+  "genuine defects in the implementation, not in the circular. The procedure "
+  "and its outcome are recorded so that a reader can repeat the comparison.",
+  indent=True)
 H("3.2.2  The dated instrument registry", before=10, after=4)
 P("Every instrument is stored as a fact carrying its citation, issue date, the "
   "window during which it was in force, its legal weight and the status of its "
   "source. Entitlement rules never reference a circular directly. They "
   "reference a clause family, and the registry resolves which instrument "
   "governed on the decision date. Adding a later circular is therefore a "
-  "registry entry rather than a code change, and because the registry is "
-  "declared dynamic it can be extended at run time without altering the "
-  "payload hash of any assessment already issued. Figure 3.2 shows one "
-  "application judged under two different sets of instruments.", indent=True)
+  "registry entry, not a code change. The registry is declared dynamic, so it "
+  "can be extended at run time without altering the payload hash of any "
+  "assessment already issued. Figure 3.2 shows one application judged under two "
+  "different sets of instruments.", indent=True)
 FIG(ch, os.path.join(DIAG, "fig6_temporal.png"),
     "The Same Application Judged Under the Instruments in Force on Two "
     "Different Dates", width=5.9)
 P("The rule that decides which instruments count is small enough to state "
   "exactly. For an instrument I with first date f_{I} and end date u_{I}, "
   "Eqn. 3.1 defines when I is in force on the decision date D. Dates are "
-  "compared as ISO text, which is correct for that format and is why a "
+  "compared as ISO text. That is correct for this format, and it is why a "
   "malformed date is refused rather than compared (Section 7.3.1). An "
   "instrument that has not been superseded has no end date, and u_{I} is then "
   "open.", indent=True)
@@ -82,7 +82,7 @@ P("Each clause family F collects the successive versions of one rule. Where "
   "more than one instrument of the family is in force on D, the one with the "
   "latest first date governs, as Eqn. 3.2 states, and C(D) is the clause that "
   "instrument carries in the family. Where none is in force, C(D) is "
-  "undefined: the derivation then reports that no instrument governed, and "
+  "undefined. The derivation then reports that no instrument governed, and it "
   "does not reach for the nearest one.", indent=True)
 EQN(ch, "argmax", MSUP([MR("I")], [MR("*")]), MR(" = "),
     MLIMLOW([MR("arg max", plain=True)],
@@ -92,8 +92,8 @@ EQN(ch, "argmax", MSUP([MR("I")], [MR("*")]), MR(" = "),
 P("Instruments also differ in authority. The rule base ranks a binding "
   "direction of the Reserve Bank above a state advisory, and an advisory above "
   "the lender's own credit policy (Eqn. 3.3). The weight w(I) of the "
-  "controlling clause is carried onto the certificate, so that a reviewer can "
-  "see when an outcome rests only on the weaker footing of an advisory.",
+  "controlling clause is carried onto the certificate, so a reviewer can see "
+  "when an outcome rests only on the weaker footing of an advisory.",
   indent=True)
 EQN(ch, "weight", MR("w"), MPAREN(MR("binding", plain=True)), MR(" = 3 > "), MR("w"),
     MPAREN(MR("advisory", plain=True)), MR(" = 2 > "), MR("w"),
@@ -106,13 +106,13 @@ P("The population is not invented. State weights, size-class distribution, "
   "Agriculture Census. Only the lender's decision layer is modelled, because "
   "no public dataset records an individual Indian farm-credit refusal together "
   "with its reason. That layer has exactly one free parameter, a latent "
-  "credit-score mean per size class, and it is fitted by bisection so that the "
-  "corpus reproduces the measured institutional-access share rather than being "
+  "credit-score mean per size class. It is fitted by bisection so that the "
+  "corpus reproduces the measured institutional-access share. The value is not "
   "chosen by hand.", indent=True)
 H("3.2.4  Evaluation design", before=10, after=4)
-P("Six independent tracks were built and deliberately weighted so that the "
+P("Six independent tracks were built, and they were weighted so that the "
   "strongest evidence is the kind that can genuinely fail. Table 3.2 sets out "
-  "what each tests and why it can fail; the results are in Chapter 7.",
+  "what each tests and why it can fail. The results are in Chapter 7.",
   indent=True)
 TABLE(ch, "The Six Evaluation Tracks and Their Failure Modes", [
  ["Track", "What it tests", "Why it can fail"],
@@ -142,7 +142,7 @@ TABLE(ch, "The Six Evaluation Tracks and Their Failure Modes", [
 
 H("3.3  Codes and Standards")
 P("The work follows published standards in four areas, listed in Table 3.3. "
-  "Three are regulatory instruments that the system encodes; the remainder are "
+  "Three are regulatory instruments that the system encodes. The rest are "
   "technical standards it implements.", indent=True)
 TABLE(ch, "Codes and Standards Applied", [
  ["Area", "Standard or instrument", "Application in this work"],
@@ -178,41 +178,39 @@ H("3.4  Constraints, Alternatives and Tradeoffs")
 H("3.4.1  The absence of real decision records", before=10, after=4)
 P("The binding constraint on this work is that no public dataset records an "
   "individual Indian farm-credit refusal together with the reason given. Three "
-  "alternatives were considered. Using a foreign dataset was rejected because "
-  "the regulatory vocabulary does not transfer. Inventing a population "
-  "outright was rejected because the reviewer's first and correct question "
-  "would be where the distribution came from. The approach taken was to build "
-  "the population from published Indian marginals and model only the decision "
-  "layer, fitting its single free parameter to a measured quantity. The cost "
-  "of this choice is that no result in Chapter 7 is validation against real "
-  "lender behaviour, and the report states that wherever a figure might be "
-  "read otherwise.", indent=True)
+  "alternatives were considered. A foreign dataset was rejected because the "
+  "regulatory vocabulary does not transfer. Inventing a population outright "
+  "was rejected because the reviewer's first and correct question would be "
+  "where the distribution came from. The approach taken was to build the "
+  "population from published Indian marginals and model only the decision "
+  "layer, fitting its single free parameter to a measured quantity. The cost is "
+  "that no result in Chapter 7 is validation against real lender behaviour, "
+  "and the report states that wherever a figure might be read otherwise.",
+  indent=True)
 H("3.4.2  Rule base against classifier for the legal layer", before=10, after=4)
-P("A supervised classifier trained on decisions labelled lawful or unlawful "
-  "was considered and rejected. It would require exactly the labelled data "
-  "that does not exist, it would produce a probability where a citation is "
-  "needed, and it would have no representation of the date on which a rule "
-  "changed. A rule base has none of those weaknesses and one real one: it is "
-  "only as good as the reading of the circular behind it. That weakness was "
-  "addressed by the word-by-word provenance check described in Section 3.2.1, "
-  "which found two defects.", indent=True)
+P("A supervised classifier trained on decisions labelled lawful or unlawful was "
+  "considered and rejected. It would need exactly the labelled data that does "
+  "not exist, it would produce a probability where a citation is needed, and it "
+  "would carry no representation of the date on which a rule changed. A rule "
+  "base has none of those weaknesses, and one real one. It is only as good as "
+  "the reading of the circular behind it. That weakness was addressed by the "
+  "word-by-word provenance check in Section 3.2.1, which found two defects.",
+  indent=True)
 H("3.4.3  The direction of the gate", before=10, after=4)
 P("The obvious reconciliation of a model with a rule base lets either override "
   "the other according to confidence. That design was rejected outright. A "
   "compliance auditor that can convert an approval into a refusal is unsafe at "
   "any accuracy, because the harm it can cause is unbounded and falls on the "
-  "person it exists to protect. The gate was therefore constructed so that no "
-  "control path leads from approve to deny, and the property is measured over "
-  "the whole corpus rather than asserted. Figure 3.3 shows the control flow.",
-  indent=True)
+  "person it exists to protect. The gate was therefore built so that no control "
+  "path leads from approve to deny, and the property is measured over the whole "
+  "corpus rather than asserted. Figure 3.3 shows the control flow.", indent=True)
 FIG(ch, os.path.join(DIAG, "fig2_gate.png"),
     "Control Flow of the One-Directional Gate", width=5.2)
 H("3.4.4  Free text against an exact code vocabulary", before=10, after=4)
 P("A lender writes free text, not a controlled code. A classifier that reads a "
   "ground from that text extends the system's reach, but a confident wrong "
-  "reading is worse than silence: it would fabricate a protection analysis on "
-  "a ground the law does not cover. The tradeoff was resolved by an abstention "
-  "threshold derived from held-out data rather than chosen, and by ranking a "
-  "recorded code above any classifier reading. Section 7.2 reports what that "
-  "safety costs in coverage, and the answer is a great deal.", indent=True)
-
+  "reading is worse than silence. It would fabricate a protection analysis on a "
+  "ground the law does not cover. The tradeoff was resolved two ways. An "
+  "abstention threshold derived from held-out data, rather than chosen. And a "
+  "recorded code ranked above any classifier reading. Section 7.2 reports what "
+  "that safety costs in coverage, and the answer is a great deal.", indent=True)

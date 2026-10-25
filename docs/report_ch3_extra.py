@@ -1,10 +1,10 @@
 
 H("3.5  Software Requirements")
 P("Fifteen requirements were declared at the proposal stage, eight functional "
-  "and seven non-functional. Each is stated with the evidence that "
-  "demonstrates it, so that a reader can check the claim rather than accept "
-  "it. Table 3.4 gives the functional requirements and Table 3.5 the "
-  "non-functional ones.", indent=True)
+  "and seven non-functional. Each is stated with the evidence that demonstrates "
+  "it, so a reader can check the claim rather than accept it. Table 3.4 gives "
+  "the functional requirements, and Table 3.5 the non-functional ones.",
+  indent=True)
 TABLE(ch, "Functional Requirements and Their Evidence", [
  ["No.", "Requirement", "Evidence", "State"],
  ["FR1", "Accept an application, the lender's decision, and the ground given "
@@ -49,9 +49,8 @@ TABLE(ch, "Non-Functional Requirements and Their Evidence", [
 ], [0.6, 2.0, 2.05, 0.6])
 
 H("3.6  Process Flow of an Audit")
-P("An audit proceeds through eight steps. The order matters, and two of the "
-  "steps exist specifically to prevent failures described in Chapter 7.",
-  indent=True)
+P("An audit proceeds through eight steps. The order matters. Two of the steps "
+  "exist specifically to prevent failures described in Chapter 7.", indent=True)
 NUMBERED([
  "The decision date is validated. Anything that is not an ISO calendar date is "
  "rejected rather than coerced, because a lexical comparison against the "
@@ -73,16 +72,16 @@ NUMBERED([
  "and appended to the ledger.",
 ])
 P("Steps one and two were added after defects were found. Step one followed "
-  "defect 16, in which an Indian-format date selected no law at all. Step two "
-  "followed defect 15, in which Prolog facts and queries were built by string "
+  "defect 16, where an Indian-format date selected no law at all. Step two "
+  "followed defect 15, where Prolog facts and queries were built by string "
   "interpolation and a state recorded as a possessive left an unterminated "
   "atom. Neither defect ever produced a forged outcome, but a legal-record "
   "system must not break on an apostrophe in a place name.", indent=True)
 
 H("3.7  Technology Selection")
 P("Table 3.6 records each major technology choice, the alternatives "
-  "considered, and the reason for the selection. The choices were made for "
-  "properties the problem demands rather than for familiarity.", indent=True)
+  "considered, and the reason for the selection. The choices follow the "
+  "properties the problem demands, not familiarity.", indent=True)
 TABLE(ch, "Technology Choices and the Alternatives Considered", [
  ["Component", "Chosen", "Alternatives considered", "Reason"],
  ["Rule engine", "SWI-Prolog via pyswip",

@@ -17,7 +17,7 @@
  "fig7x1": "52",
  "tab1x1": "2",
  "tab1x2": "6",
- "tab2x1": "11",
+ "tab2x1": "10",
  "tab3x1": "16",
  "tab3x2": "19",
  "tab3x3": "19",
@@ -64,6 +64,7 @@
  "tocfmlof": "x",
  "tocfmlot": "xi",
  "tocfmsym": "xiii",
+ "tocfmtoc": "vii",
  "tocrefs": "70",
  "tocs1x1": "1",
  "tocs1x2": "2",
@@ -108,7 +109,7 @@
  "tocs5x15": "41",
  "tocs5x2": "32",
  "tocs5x3": "33",
- "tocs5x4": "34",
+ "tocs5x4": "33",
  "tocs5x5": "35",
  "tocs5x6": "35",
  "tocs5x7": "37",
@@ -143,5 +144,5 @@
  "tocs8x2": "66",
  "tocs8x3": "67",
  "tocs8x4": "68",
- "tocs8x5": "68"
+ "tocs8x5": "69"
 }

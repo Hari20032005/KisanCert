@@ -1,8 +1,8 @@
 
 H("6.8  The Demonstration in Seven Steps")
 P("A demonstration of roughly twelve minutes covers the system end to end. "
-  "Table 6.2 gives the sequence with the output a viewer should expect at each "
-  "step, so that a deviation is visible rather than glossed over.", indent=True)
+  "Table 6.2 gives the sequence, with the output a viewer should expect at each "
+  "step, so a deviation is visible rather than glossed over.", indent=True)
 TABLE(ch, "The Demonstration Sequence and Expected Output", [
  ["Step", "Action", "Expected output"],
  ["1", "./demo.sh data",
@@ -24,7 +24,7 @@ TABLE(ch, "The Demonstration Sequence and Expected Output", [
 
 H("6.9  Interpreting the Flagship Result")
 P("The flagship case repays closer reading, because three separate findings "
-  "appear in one assessment and they are of different kinds.", indent=True)
+  "appear in one assessment, and they are of different kinds.", indent=True)
 P("The first is the gated outcome. The refusal is stopped and replaced by a "
   "mandatory review, because the ground recorded is impermissible under a "
   "provision in force. The certificate names KCC-MC/4, gives the full circular "
@@ -36,23 +36,23 @@ P("The second and third are breaches detected independently of the ground. "
   "interest was charged above the concessional rate. Neither has anything to "
   "do with the reason the bank gave. They are reported because the system "
   "checks every provision that applies to the facts, not only the one the "
-  "lender invoked, and because a breach alongside an approval is still a "
+  "lender invoked. A breach alongside an approval is still a "
   "breach. Case G02 in Table 7.7 exists to assert exactly that behaviour.",
   indent=True)
-P("The certificate also records where the ground came from. In this case the "
-  "source is the lender's own recorded code, so the finding carries full "
+P("The certificate also records where the ground came from. Here the source is "
+  "the lender's own recorded code, so the finding carries full "
   "weight. Had the ground been read from free text or attributed from the "
-  "model, the certificate would say so and a reader could discount it "
+  "model, the certificate would say so, and a reader could discount it "
   "accordingly.", indent=True)
 
 H("6.10  Behaviour the Demonstration Deliberately Shows")
-P("Three behaviours are included in the demonstration because they are what "
-  "distinguish this system from a rule engine that happens to run.",
+P("Three behaviours are included in the demonstration because they distinguish "
+  "this system from a rule engine that happens to run.",
   indent=True)
 BULLETS([
  [("A refusal that is allowed to stand. ", True), ("A farmer with a genuine "
   "prior default, refused on that ground, is not protected. Entitlement does "
-  "not make a farmer unrefusable; it makes certain grounds unavailable to the "
+  "not make a farmer unrefusable. It makes certain grounds unavailable to the "
   "lender. A system that blocked every refusal of an entitled farmer would be "
   "useless to a bank and was in fact defect 6.", False)],
  [("A date before the law existed. ", True), ("A decision dated before any "
@@ -61,6 +61,6 @@ BULLETS([
   "match. That behaviour was added after defect 11.", False)],
  [("A failure reported as a failure. ", True), ("Submitting something that is "
   "not a certificate to the verifier returns a clear rejection rather than a "
-  "server fault. Reporting “this cannot be checked” as a crash was "
+  "server fault. Reporting \"this cannot be checked\" as a crash was "
   "defect 17.", False)],
 ])

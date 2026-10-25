@@ -1,5 +1,5 @@
 
-H("1.6  The Regulatory Landscape in Brief")
+H("1.6  The Regulatory Setting in Brief")
 P("A reader outside banking may reasonably ask what body of rule the system "
   "encodes. Four instruments carry most of the weight, and they interlock.",
   indent=True)
@@ -18,23 +18,23 @@ BULLETS([
   "holding falls within prescribed limits.", False)],
  [("Collateral-free lending. ", True), ("A separate line of circulars fixes "
   "the ceiling below which no collateral or margin may be demanded on an "
-  "agricultural loan. The ceiling has moved three times in the period "
-  "encoded, which is what makes the date of a decision material.", False)],
+  "agricultural loan. The ceiling has moved three times in the period encoded, "
+  "and that movement is what makes the date of a decision material.", False)],
  [("Interest subvention. ", True), ("The Modified Interest Subvention Scheme "
   "is notified annually and fixes the concessional rate payable on short-term "
   "crop credit, with an additional incentive for prompt repayment and a "
   "sub-limit for allied activities.", False)],
 ])
-P("Two state instruments are also encoded, from Karnataka and Maharashtra, "
-  "both discouraging insistence on a credit score for agricultural borrowers. "
+P("Two state instruments are also encoded, from Karnataka and Maharashtra, and "
+  "both discourage insistence on a credit score for agricultural borrowers. "
   "Neither is binding, and the difference in weight is carried explicitly "
   "rather than flattened, for the reason given in Section 5.8.", indent=True)
 
 H("1.7  Stakeholders and Their Different Needs")
-P("Three parties read the output of this system and they need different things "
-  "from it. Designing for one of them alone produces something the other two "
-  "cannot use, which is a failure mode visible in much of the explainable-AI "
-  "literature surveyed in Chapter 2.", indent=True)
+P("Three parties read the output of this system, and they need different things "
+  "from it. Designing for one alone produces something the other two cannot "
+  "use. That failure mode runs through much of the explainable-AI literature "
+  "surveyed in Chapter 2.", indent=True)
 TABLE(ch, "Stakeholders and What Each Requires", [
  ["Stakeholder", "What they need", "How the system serves it"],
  ["The farmer", "To know whether the refusal was permitted, in a language they "
@@ -54,14 +54,13 @@ TABLE(ch, "Stakeholders and What Each Requires", [
 ], [1.35, 2.1, 2.15])
 
 H("1.8  Statement of the Problem")
-P("The problem this project addresses can be stated in one sentence. No "
-  "mechanism exists by which an individual agricultural-credit refusal in "
-  "India can be checked, at the time it is made, against the specific "
-  "regulatory provision in force on that date, in a form the applicant can "
-  "carry to a grievance forum and a third party can verify without the "
-  "lender's cooperation.", indent=True)
-P("That statement decomposes into four deficiencies, each of which the design "
-  "in Chapter 3 answers directly.", indent=True)
+P("The problem can be stated in one sentence. No mechanism exists by which an "
+  "individual agricultural-credit refusal in India can be checked, at the time "
+  "it is made, against the specific regulatory provision in force on that "
+  "date, in a form the applicant can carry to a grievance forum and a third "
+  "party can verify without the lender's cooperation.", indent=True)
+P("The statement breaks into four deficiencies, and the design in Chapter 3 "
+  "answers each one directly.", indent=True)
 NUMBERED([
  "No provision-level binding. Credit-decisioning and loan-origination software "
  "records an outcome and an internal reason code. It does not identify the "

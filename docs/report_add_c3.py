@@ -1,8 +1,8 @@
 
 H("3.8  Testing Strategy")
 P("Testing is organised in six layers, each able to detect a different class "
-  "of fault. The distribution across the 718 collected cases is given in "
-  "Table 7.2; what follows is why each layer exists.", indent=True)
+  "of fault. Table 7.2 gives the distribution across the 718 collected cases. "
+  "What follows is why each layer exists.", indent=True)
 TABLE(ch, "The Six Layers of the Testing Strategy", [
  ["Layer", "Method", "The fault class it detects"],
  ["Unit and regression", "One test per module and one per fixed defect",
@@ -26,19 +26,19 @@ P("The adversarial layer earns its place by what it found. Defect 15 showed "
   "that Prolog facts and queries were built by string interpolation, so a "
   "state recorded with an apostrophe left an unterminated atom. Thirty-six "
   "injection attempts were then run across five fields and the refusal ground. "
-  "No attempt ever forged an outcome or left a fact behind, but a "
+  "No attempt ever forged an outcome or left a fact behind. But a "
   "legal-records system must not break on a place name, and it now does not.",
   indent=True)
-P("The property layer was added late and immediately found defect D, in which "
-  "newer Python releases accept compact and week-numbered date strings that "
-  "the lexical comparison against the registry was never designed to handle. "
-  "A fixed set of examples would not have found it; a generated one did.",
+P("The property layer was added late, and it immediately found defect D. Newer "
+  "Python releases accept compact and week-numbered date strings that the "
+  "lexical comparison against the registry was never designed to handle. A "
+  "fixed set of examples would not have found it. A generated one did.",
   indent=True)
 
 H("3.9  Threat Model")
 P("A compliance auditor is a target in a way that an ordinary application is "
   "not, because a party with an interest in the outcome also has access to the "
-  "record. Four threats were considered in the design.", indent=True)
+  "record. The design considered four threats.", indent=True)
 TABLE(ch, "Threats Considered and the Design Response", [
  ["Threat", "Design response"],
  ["A stored certificate is altered after issue to change the outcome",
@@ -61,5 +61,5 @@ P("One threat is explicitly not addressed, and it is the most important. A "
   "lender that wishes to refuse unlawfully can record a permitted reason code "
   "instead of the true one. The system tests what the lender says, not what it "
   "did. A partial mitigation reports whether the recorded ground is borne out "
-  "by the applicant's own file, and the certificate states when it is not, but "
-  "this is a mitigation and Section 7.5 describes it as one.", indent=True)
+  "by the applicant's own file, and the certificate states when it is not. That "
+  "is still only a mitigation, and Section 7.5 describes it as one.", indent=True)

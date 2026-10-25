@@ -31,13 +31,13 @@ P("Case G14 is the one that found defect 18. The expected outcome was written "
   "of landholding falls within the prescribed limits. The engine classified a "
   "share cropper farming twenty hectares as small or marginal, because the "
   "qualifier had been dropped in the encoding. Case G20 exists because of "
-  "defect 11, and asserts that the system says nothing governed rather than "
+  "defect 11. It asserts that the system says nothing governed rather than "
   "borrowing a rule that did not.", indent=True)
 
 H("7.10  The Fallback Path Examined")
 P("Track B reports two sets of figures. The first, at 100 per cent across nine "
   "measures, describes the deployment path in which the lender recorded a "
-  "reason code. The second describes the fallback path in which no reason was "
+  "reason code. The second describes the fallback path, where no reason was "
   "recorded and the ground is inferred from the model. Those figures are 74.0 "
   "per cent ground match and 94.5 per cent clause binding, and they are much "
   "the more interesting of the two.", indent=True)
@@ -47,8 +47,8 @@ P("The gap is not a defect. It measures how often an attribution over a model "
   "fallback, because the recorded reason code is itself a function of the same "
   "features the model sees, so the model can learn it. A real lender's "
   "adverse-action code comes from its own policy and would agree less often. "
-  "The figure should therefore be read as an upper bound, and even at that "
-  "bound the inferred ground is wrong in one refusal in four.", indent=True)
+  "The figure should therefore be read as an upper bound. Even at that "
+  "bound, the inferred ground is wrong in one refusal in four.", indent=True)
 P("This is the reason the order of preference in Section 5.1 places the "
   "recorded code first and marks anything inferred as inferred on the face of "
   "the certificate. A reader of the certificate can see which path produced "
@@ -80,7 +80,7 @@ TABLE(ch, "The Eight Reconstructed Incidents and the System's Response", [
   "Known gap: a procedural demand is not a reason, so a reason-based auditor "
   "cannot see it"],
 ], [0.55, 2.4, 2.65])
-P("The second gap is worth stating precisely because it is a limit of the "
+P("The second gap is worth stating precisely, because it is a limit of the "
   "approach rather than a missing rule. The system reasons about the ground a "
   "lender gives for a refusal. Where a society simply declines to process an "
   "application until an unrelated certificate is produced, there is no ground "
@@ -95,8 +95,8 @@ BULLETS([
   "rule base were written by the same person. If that person misread a "
   "provision, both would agree and track A would pass. The provenance check in "
   "Section 3.2.1 partially addresses this by comparing the encoding against "
-  "the published sentence, and it found two defects, but a second human reader "
-  "remains the proper mitigation and is the first item of further work.",
+  "the published sentence, and it found two defects. A second human reader "
+  "remains the proper mitigation, and that is the first item of further work.",
   False)],
  [("Calibration is not validation. ", True), ("Track E shows the corpus "
   "resembles the published population on the marginals it was fitted to, plus "
@@ -109,7 +109,7 @@ BULLETS([
   "estimate.", False)],
  [("The classifier's training set is small and partly author-written. ", True),
   ("Of 274 rows, 35 were fetched from named external sources and verified "
-   "verbatim; the remainder were written for the purpose. Results are reported "
+   "verbatim. The remainder were written for the purpose. Results are reported "
    "separately by provenance tier and never blended, and the figure quoted in "
    "Section 7.2.1 is the one measured on the fetched rows alone.", False)],
 ])

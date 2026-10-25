@@ -1,7 +1,7 @@
 
 H("6.6  Reproducing the Evidence")
 P("Every figure quoted in Chapter 7 can be reproduced from the repository. "
-  "Table 6.1 maps each claim to the command that produces it, so that a "
+  "Table 6.1 maps each claim to the command that produces it, so a "
   "reviewer need not take any number on trust.", indent=True)
 TABLE(ch, "Commands That Reproduce Each Reported Result", [
  ["Claim", "Command"],

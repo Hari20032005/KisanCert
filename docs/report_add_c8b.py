@@ -1,29 +1,29 @@
 
 H("8.4  Reflection on the Engineering Process")
 P("Three lessons came out of this work that generalise beyond the particular "
-  "problem, and they are recorded here because they changed how the project "
-  "was conducted rather than merely what it produced.", indent=True)
+  "problem. They are recorded here because they changed how the project "
+  "was conducted, not merely what it produced.", indent=True)
 P("The first is that a silent fallback is the characteristic failure of a "
   "rule-based system. Four of the twenty-five defects shared that shape, and "
   "all four were invisible to the test suite as it stood when they were "
   "introduced. A fallback is attractive because it keeps the system "
-  "responding; it is dangerous because it keeps the system responding with an "
-  "answer nobody asked it to guess. Defect 16 is the clearest case: an Indian "
+  "responding. It is dangerous because it keeps the system responding with an "
+  "answer nobody asked it to guess. Defect 16 is the clearest case. An Indian "
   "date format selected no law at all, produced no error, and left a protected "
   "farmer refused. The design rule that emerged is that where a derivation "
-  "cannot establish an answer it must say so rather than supply one.",
+  "cannot establish an answer, it must say so rather than supply one.",
   indent=True)
 P("The second is that comparing an encoding against its source is worth more "
   "per hour than any other single activity. Ten of the twenty-five defects "
   "came from re-reading the circulars against the code, and two more from the "
   "formal word-by-word check. Both of the latter changed an outcome for a real "
-  "category of farmer: one would have classified a share cropper farming "
-  "twenty hectares as small or marginal, and the other narrowed a subvention "
+  "category of farmer. One would have classified a share cropper farming "
+  "twenty hectares as small or marginal. The other narrowed a subvention "
   "sub-limit the circular leaves open. No test the project could have written "
   "would have caught either, because the tests and the rules encoded the same "
   "misreading.", indent=True)
 P("The third is that an evaluation harness is itself a subject for testing. "
-  "Defect 12 was found when real decision dates were given to the corpus: the "
+  "Defect 12 was found when real decision dates were given to the corpus. The "
   "labeller was applying a state direction of June 2024 to refusals dated 2020 "
   "and 2021, because the advisory carried no validity window on the labelling "
   "side. The harness caught a bug in its own labelling, which is the strongest "
@@ -34,7 +34,7 @@ H("8.5  Assessment Against the Objectives")
 P("Table 8.2 returns to the seven objectives of Section 1.2 and records the "
   "evidence for each. All seven are met on the criteria stated at the outset. "
   "The table deliberately repeats the criterion rather than paraphrasing it, "
-  "so that a reader can check the claim against what was promised rather than "
+  "so a reader can check the claim against what was promised rather than "
   "against what was convenient to deliver.", indent=True)
 TABLE(ch, "The Seven Objectives Against the Evidence Produced", [
  ["No.", "Criterion stated at the outset", "Evidence", "Met"],
@@ -61,6 +61,6 @@ P("Meeting a criterion is not the same as the system being correct, and the "
   "distinction matters. Objective O3 is met at 100 per cent, but Section 7.4.1 "
   "explains that the figure measures two implementations of one reading "
   "agreeing with each other. The criterion was well chosen for what it can "
-  "establish and poorly chosen as a proxy for correctness, which is why "
-  "objective O1 carries a provenance check and why the twenty-two independent "
+  "establish, and poorly chosen as a proxy for correctness. That is why "
+  "objective O1 carries a provenance check, and why the twenty-two independent "
   "golden cases exist at all.", indent=True)

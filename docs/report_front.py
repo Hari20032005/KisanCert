@@ -6,28 +6,34 @@ STUDENT, REGNO = "HARIHARAN S", "22MIS0340"
 GUIDE, DESIG = "Dr. Priya V", "Assistant Professor Senior Grade"
 
 def cover(page_two=False):
-    P(TITLE, bold=True, size=18, align=C, space_before=36, space_after=14, line=1.3)
+    P(TITLE, bold=True, size=18, align=C, space_before=18, space_after=10, line=1.15)
     P("SWE3004 – Software Design and Development Project", bold=True, size=16,
-      align=C, space_after=30, line=1.3)
+      align=C, space_after=22, line=1.15)
     P("Submitted in partial fulfillment of the requirements for the degree of",
-      size=13, align=C, space_after=12)
-    P("Master of Technology in Software Engineering", bold=True, size=17,
+      italic=True, size=13, align=C, space_after=10)
+    P("Master of Technology in Software Engineering", bold=True, size=18,
       align=C, space_after=6)
-    P("in", size=14, align=C, space_after=6)
-    P("Department of Software and Systems Engineering", bold=True, size=15,
-      align=C, space_after=26)
-    P("by", size=13, align=C, space_after=10)
-    P(STUDENT, bold=True, size=16, align=C, space_after=4)
-    P(REGNO, bold=True, size=15, align=C, space_after=26)
-    P("Under the guidance of", size=13, align=C, space_after=8)
-    P(GUIDE, bold=True, size=15, align=C, space_after=3)
-    P(DESIG, size=13, align=C, space_after=3)
-    P("Department of Software and Systems Engineering", size=13, align=C,
-      space_after=30)
+    P("in", size=14, align=C, space_after=4)
+    P("Department of Software and Systems Engineering", bold=True, size=16,
+      align=C, space_after=18)
+    P("by", italic=True, size=13, align=C, space_after=8)
+    P(STUDENT, bold=True, size=15, align=C, space_after=2)
+    P(REGNO, bold=True, size=15, align=C, space_after=18)
+    P("Under the guidance of", bold=True, size=14, align=C, space_after=6)
+    P(GUIDE, bold=True, size=15, align=C, space_after=2)
+    P(DESIG, size=13, align=C, space_after=2)
+    P("Department of Software and Systems Engineering", size=12, align=C,
+      space_after=16)
     P("School of Computer Science Engineering and Information Systems",
-      bold=True, size=12.5, align=C, space_after=4)
-    P("VIT, Vellore", bold=True, size=12.5, align=C, space_after=24)
-    P("October, 2026", size=12.5, align=C, space_after=0)
+      bold=True, size=11.5, align=C, space_after=3)
+    P("VIT, Vellore", bold=True, size=11.5, align=C, space_after=6)
+    logo = d.add_paragraph()
+    logo.alignment = C
+    logo.paragraph_format.line_spacing = 1.0
+    logo.paragraph_format.space_after = Pt(10)
+    logo.add_run().add_picture(os.path.join(PROJ, "docs", "vit_logo.jpeg"),
+                               width=Inches(2.4))
+    P("October, 2026", size=12, align=C, space_after=0)
 
 cover(); PAGEBREAK()
 cover(page_two=True); PAGEBREAK()
@@ -119,7 +125,7 @@ _run(p, "Date:"); _run(p, "\t\t\t\t\t\t"); _run(p, STUDENT, bold=True)
 PAGEBREAK()
 
 # ========================== EXECUTIVE SUMMARY ===============================
-BM(P("EXECUTIVE SUMMARY", bold=True, size=14, align=C, caps=True, space_after=20), "tocfmexec")
+BM(P("Executive Summary", bold=True, size=14, align=C, space_after=20), "tocfmexec")
 P("Indian banking law protects the smallest farmers: the Reserve Bank of "
   "India's Master Circular on the Kisan Credit Card Scheme covers tenant "
   "farmers, oral lessees and share croppers by name. Yet the National Sample "
@@ -143,7 +149,7 @@ P("Twenty-two hand-written golden cases pass, the right provision governs at "
 PAGEBREAK()
 
 # ================================ CONTENTS ==================================
-P("CONTENTS", bold=True, size=14, align=C, caps=True, space_after=16)
+BM(P("CONTENTS", bold=True, size=14, align=C, caps=True, space_after=16), "tocfmtoc")
 
 # The Contents is generated from the headings and their measured pages; see
 # fill_contents() in build_report.py.
@@ -158,8 +164,8 @@ LOT_ANCHOR = P("@@LIST_OF_TABLES@@", space_after=0)
 PAGEBREAK()
 
 # ========================= LIST OF ABBREVIATIONS ============================
-BM(P("LIST OF ABBREVIATIONS", bold=True, size=14, align=C, caps=True,
-  space_after=18), "tocfmabbr")
+BM(P("List of Abbreviations", bold=True, size=14, align=C, space_after=18),
+  "tocfmabbr")
 ABBR = [
  ("AgCensus", "Agriculture Census of India"),
  ("API", "Application Programming Interface"),
@@ -196,12 +202,12 @@ for a, full in ABBR:
     f = p.paragraph_format
     f.line_spacing = 1.5; f.space_after = Pt(1)
     f.tab_stops.add_tab_stop(Inches(1.5))
-    _run(p, a, bold=True); _run(p, "\t" + full)
+    _run(p, a); _run(p, "\t" + full)
 PAGEBREAK()
 
 # ========================= SYMBOLS AND NOTATIONS ============================
-BM(P("SYMBOLS AND NOTATIONS", bold=True, size=14, align=C, caps=True,
-  space_after=18), "tocfmsym")
+BM(P("Symbols and Notations", bold=True, size=14, align=C, space_after=18),
+  "tocfmsym")
 SYMS = [
  ("D", "the decision date of the lending decision under audit"),
  ("I", "an instrument in the registry, carrying a validity window"),
